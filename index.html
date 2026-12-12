@@ -18,6 +18,26 @@
 
     html {
       scroll-behavior: smooth;
+      /* Extra clearance below sticky header on both mobile (wrapped nav) and desktop */
+      scroll-padding-top: 8.5rem;
+    }
+
+    @media (min-width: 640px) {
+      html {
+        scroll-padding-top: 6rem;
+      }
+    }
+
+    section[id],
+    div[id] {
+      scroll-margin-top: 8.5rem;
+    }
+
+    @media (min-width: 640px) {
+      section[id],
+      div[id] {
+        scroll-margin-top: 6rem;
+      }
     }
 
     body {
@@ -45,7 +65,7 @@
         <span class="text-sm font-bold text-[#181b20]">Engagement Through Friendship</span>
       </a>
 
-      <nav class="flex flex-wrap items-center gap-4 text-xs sm:text-sm font-medium text-slate-600">
+      <nav class="flex flex-wrap items-center gap-3.5 sm:gap-4 text-xs sm:text-sm font-medium text-slate-600">
         <a href="#research" class="hover:text-[#181b20] transition">Research</a>
         <a href="#pentad" class="hover:text-[#181b20] transition">The Pentad</a>
         <a href="#about" class="hover:text-[#181b20] transition">Bio</a>
@@ -184,7 +204,7 @@
     </section>
 
     <!-- Bio & Writing Split Section -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div id="bio-writing" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
       <!-- Bio Card -->
       <section id="about" class="lg:col-span-7 bg-white rounded-3xl border border-[#e2e0d8] p-6 sm:p-8 shadow-xs flex flex-col justify-between gap-4">
