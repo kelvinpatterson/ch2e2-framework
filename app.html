@@ -1,0 +1,2126 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CH²E² Check-In &amp; Comparative Mapping Tool</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #f8f7f4;
+      --bg-surface: #ffffff;
+      --ink-primary: #181b20;
+      --ink-secondary: #475569;
+      --border-subtle: #e2e0d8;
+
+      /* Vantage Lens Colors */
+      --lens-self: #0f766e;   /* Teal */
+      --lens-team: #c2410c;   /* Terracotta */
+      --lens-dept: #7c3aed;   /* Violet */
+      --lens-org:  #1d4ed8;   /* Indigo */
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom Range Slider Styling */
+    input[type="range"].lens-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].lens-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--thumb-color, #181b20);
+      border: 3px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"].lens-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"].lens-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--thumb-color, #181b20);
+      border: 3px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+    }
+
+    input[type="range"].lens-slider:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .radar-poly {
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .radar-dot {
+      cursor: pointer;
+      transition: r 0.15s ease;
+    }
+
+    .radar-dot:hover {
+      r: 7;
+    }
+
+    /* Print / Save PDF Styling */
+    .print-header {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        font-size: 11pt;
+      }
+
+      .no-print,
+      #app-header,
+      #left-checkin-column,
+      #toast-banner {
+        display: none !important;
+      }
+
+      .print-header {
+        display: block !important;
+        border-bottom: 2px solid #181b20;
+        padding-bottom: 10px;
+        margin-bottom: 16px;
+      }
+
+      #main-grid {
+        display: block !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+
+      .report-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+        margin-bottom: 14px !important;
+        padding: 14px !important;
+      }
+
+      #pentad-svg {
+        max-width: 420px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Feedback Banner -->
+  <div id="toast-banner" role="status" aria-live="polite"
+       class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg">
+    <span class="text-emerald-400 font-bold">✓</span>
+    <span id="toast-message">Updated</span>
+  </div>
+
+  <!-- Printable Report Modal Fallback (for sandboxed iframes or blocked window.print) -->
+  <div id="print-fallback-modal" role="dialog" aria-modal="true" aria-labelledby="print-modal-title"
+       class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl border border-[#e2e0d8] max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#e2e0d8] flex items-start justify-between gap-3 bg-[#f8f7f4]">
+        <div>
+          <h2 id="print-modal-title" class="text-base font-bold text-[#181b20]">Print / Save as PDF Preview</h2>
+          <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+            Sandboxed preview frames often block the system print dialog—click Download PDF below to save a real .pdf file directly, or copy the text.
+          </p>
+        </div>
+        <button type="button" id="btn-close-print-modal" aria-label="Close print preview modal"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-[#e2e0d8] bg-white text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          Close
+        </button>
+      </div>
+
+      <div id="print-modal-body" class="p-5 overflow-y-auto text-xs sm:text-sm text-slate-800 space-y-4 leading-relaxed"></div>
+
+      <div class="px-5 py-3.5 border-t border-[#e2e0d8] bg-[#f8f7f4] flex flex-wrap items-center justify-end gap-2">
+        <button type="button" id="btn-modal-copy-text"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[#e2e0d8] bg-white text-slate-800 hover:bg-slate-100 transition cursor-pointer">
+          Copy Printable Text
+        </button>
+        <button type="button" id="btn-modal-trigger-print"
+                class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#181b20] text-white hover:bg-slate-800 transition cursor-pointer">
+          Download PDF (.pdf)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print-Only Report Header -->
+  <div class="print-header max-w-5xl mx-auto px-4 pt-4">
+    <div class="text-xs font-bold uppercase tracking-wider text-slate-500">
+      CH²E² (Pronounced “Chi”) · Perceived Alignment &amp; Comparative Mapping Summary
+    </div>
+    <h1 class="text-2xl font-bold text-slate-900 mt-1">CH²E² Check-In &amp; Comparative Mapping Report</h1>
+    <p id="print-meta" class="text-xs text-slate-600 mt-1"></p>
+  </div>
+
+  <!-- Sticky Application Header -->
+  <header id="app-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#e2e0d8]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="max-w-3xl">
+        <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase bg-[#181b20] text-white font-mono-num">
+            CH²E² CHECK-IN
+          </span>
+          <span class="text-xs font-semibold text-slate-600">
+            CH²E² (pronounced “Chi”) · Team &amp; Organization Relationship Check-In
+          </span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#181b20]">
+          CH²E² Check-In &amp; Comparative Mapping Tool
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+          Compare how you experience day-to-day work across your own practice, your immediate team, and the broader organization—clearly framed as <strong class="font-semibold text-slate-800">perceived vantage points</strong> rather than absolutes.
+        </p>
+      </div>
+
+      <!-- Top-Right Action Controls -->
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button type="button" id="btn-reset"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-[#e2e0d8] bg-[#f8f7f4] text-slate-700 hover:bg-slate-200/70 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4 9a9 9 0 0115-6.7L20 4M20 15a9 9 0 01-15 6.7L4 20" />
+          </svg>
+          Reset Check-In
+        </button>
+
+        <button type="button" id="btn-print"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-[#e2e0d8] bg-white text-slate-800 hover:bg-slate-50 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+          </svg>
+          Print / Save PDF
+        </button>
+
+        <button type="button" id="btn-word"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-[#e2e0d8] bg-white text-slate-800 hover:bg-slate-50 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+          </svg>
+          Download Word (.doc)
+        </button>
+
+        <button type="button" id="btn-copy"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#181b20] text-white hover:bg-slate-800 transition cursor-pointer shadow-xs">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+          </svg>
+          Copy Summary
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Responsive Two-Column Layout -->
+  <main id="main-grid" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- =====================================================================
+         LEFT COLUMN: VANTAGE LENS SELECTOR, CHECK-IN STEPPER & FRICTION NOTE
+         ===================================================================== -->
+    <div id="left-checkin-column" class="lg:col-span-5 flex flex-col gap-5">
+
+      <!-- 1. Upfront Selectable Vantage Lenses (Opt-In Level Control) -->
+      <section class="bg-white rounded-2xl border border-[#e2e0d8] p-5 shadow-xs" aria-label="Select Your Check-In Vantage Lenses">
+        <div class="mb-3">
+          <h2 class="text-base font-bold text-[#181b20]">Select Your Check-In Vantage Lenses</h2>
+          <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+            Toggle on the organizational levels you can meaningfully rate from where you sit.
+          </p>
+        </div>
+
+        <div id="lens-selector-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </section>
+
+      <!-- 2. Rating Scale Guide & Factor Navigation -->
+      <section class="bg-white rounded-2xl border border-[#e2e0d8] p-5 shadow-xs" aria-label="Rating Scale Guide and Factor Navigation">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-[#181b20]">Factor Check-In</h2>
+            <p class="text-xs text-slate-600 mt-0.5">Rate each factor across your active vantage lenses.</p>
+          </div>
+          <button type="button" id="btn-expand-all"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#e2e0d8] bg-[#f8f7f4] text-slate-800 hover:bg-slate-200/70 transition cursor-pointer">
+            View All 5 Factors
+          </button>
+        </div>
+
+        <!-- Pinned 1-to-5 Rating Scale Guide -->
+        <div class="rounded-xl bg-[#f8f7f4] border border-[#e2e0d8] p-3 mb-4">
+          <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-2">
+            <span>Rating Scale Guide</span>
+            <span class="font-mono-num">1 = Low / Negative → 5 = High / Positive</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1 text-center">
+            <div class="rounded-lg bg-white border border-rose-200 p-1.5">
+              <div class="font-mono-num text-xs font-bold text-rose-700">1</div>
+              <div class="text-[10px] leading-tight text-slate-600 mt-0.5">Rarely true / High friction</div>
+            </div>
+            <div class="rounded-lg bg-white border border-[#e2e0d8] p-1.5">
+              <div class="font-mono-num text-xs font-bold text-slate-800">2</div>
+              <div class="text-[10px] leading-tight text-slate-600 mt-0.5">Occasionally true / Frequent strain</div>
+            </div>
+            <div class="rounded-lg bg-white border border-[#e2e0d8] p-1.5">
+              <div class="font-mono-num text-xs font-bold text-slate-800">3</div>
+              <div class="text-[10px] leading-tight text-slate-600 mt-0.5">Mixed / Hit-or-miss</div>
+            </div>
+            <div class="rounded-lg bg-white border border-[#e2e0d8] p-1.5">
+              <div class="font-mono-num text-xs font-bold text-slate-800">4</div>
+              <div class="text-[10px] leading-tight text-slate-600 mt-0.5">Usually true / Minor gaps</div>
+            </div>
+            <div class="rounded-lg bg-white border border-emerald-200 p-1.5">
+              <div class="font-mono-num text-xs font-bold text-emerald-700">5</div>
+              <div class="text-[10px] leading-tight text-slate-600 mt-0.5">Consistently true / Strong</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Factor Stepper Tabs -->
+        <div id="factor-stepper-tabs" class="grid grid-cols-5 gap-1.5" role="tablist" aria-label="CH²E² Factors"></div>
+      </section>
+
+      <!-- 3. Active Factor Card(s) Mount -->
+      <div id="factor-cards-container" class="flex flex-col gap-4"></div>
+
+      <!-- Step-by-Step Prev / Next Controls -->
+      <div id="stepper-nav-bar" class="flex items-center justify-between gap-3">
+        <button type="button" id="btn-prev-factor"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[#e2e0d8] bg-white text-slate-800 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+          ← Previous Factor
+        </button>
+        <span id="stepper-progress-text" class="font-mono-num text-xs font-semibold text-slate-600">
+          Factor 1 of 5
+        </span>
+        <button type="button" id="btn-next-factor"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#181b20] text-white hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+          Next Factor →
+        </button>
+      </div>
+
+      <!-- 4. Visually Distinct "Recommended Concrete Friction Note" -->
+      <section class="rounded-2xl bg-[#fffbeb] border-2 border-[#fcd34d] p-5 shadow-xs" aria-label="Recommended Concrete Friction Note">
+        <div class="flex items-start justify-between gap-3 mb-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-400/50 flex items-center justify-center text-amber-800 shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-sm font-bold text-amber-950">Concrete Friction Note</h2>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-500 text-white">
+                  Recommended
+                </span>
+              </div>
+              <p class="text-xs text-amber-900/85 mt-0.5 leading-relaxed">
+                Capture one real example behind your lowest score or steepest gap so the chart stays grounded in everyday work.
+              </p>
+            </div>
+          </div>
+          <span id="friction-char-count" class="font-mono-num text-[11px] font-semibold text-amber-900/75 shrink-0">
+            0 / 280
+          </span>
+        </div>
+
+        <textarea id="friction-note-textarea" maxlength="280" rows="3"
+                  class="w-full mt-2 rounded-xl bg-white border border-amber-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500"
+                  placeholder="e.g., Leadership emphasizes sustainable pace, yet cross-team requests regularly arrive without clear priority or extra capacity."></textarea>
+      </section>
+
+    </div>
+
+    <!-- =====================================================================
+         RIGHT COLUMN: PENTAD MAP, ALIGNMENT INDEX, BREAKDOWN & DIAGNOSTICS
+         ===================================================================== -->
+    <div id="right-results-column" class="lg:col-span-7 flex flex-col gap-5">
+
+      <!-- SECTION A: Comparative Pentad Map (Perceived Vantage Points) -->
+      <section class="report-card bg-white rounded-2xl border border-[#e2e0d8] p-5 sm:p-6 shadow-xs" aria-label="Comparative Pentad Map">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-[#181b20]">Comparative Pentad Map (Perceived Vantage Points)</h2>
+            <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+              Toggle visible polygons on or off to isolate gaps between your active vantage lenses.
+            </p>
+          </div>
+          <div id="radar-legend-toggles" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Toggle Pentad Layers"></div>
+        </div>
+
+        <div class="relative flex items-center justify-center py-2">
+          <div id="radar-tooltip" class="hidden absolute z-20 pointer-events-none rounded-xl bg-slate-900 text-white px-3 py-2 text-xs shadow-xl max-w-xs"></div>
+          <svg id="pentad-svg" class="w-full max-w-[540px] h-auto select-none" viewBox="0 0 580 460" role="img" aria-label="CH²E² Five-Factor Comparative Pentad Radar Chart"></svg>
+        </div>
+
+        <div class="rounded-xl bg-[#f8f7f4] border border-[#e2e0d8] px-3.5 py-2.5 text-xs text-slate-700 flex items-start gap-2.5 leading-relaxed">
+          <span class="font-bold text-slate-900 mt-0.5">ⓘ</span>
+          <p>
+            <strong class="text-slate-900">Structural Note:</strong> All five axes are drawn symmetrically. In the CH²E² model, <strong class="text-slate-900">Endurance</strong> acts as the primary stabilizing bridge that correlates strongly with how well the other four factors hold up over time.
+          </p>
+        </div>
+      </section>
+
+      <!-- SECTION B: CH²E² Perceived Alignment Index (0-100) -->
+      <section class="report-card bg-white rounded-2xl border border-[#e2e0d8] p-5 sm:p-6 shadow-xs" aria-label="CH²E² Perceived Alignment Index">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-[#181b20]">CH²E² Perceived Alignment Index (0–100)</h2>
+            <p id="weighting-subtitle" class="text-xs text-slate-600 mt-0.5">
+              Weighted model: <strong class="text-slate-800">Endurance (1.5×)</strong> &amp; <strong class="text-slate-800">Harmony (1.5×)</strong>; Honour, Cooperation &amp; Enthusiasm (1.0×).
+            </p>
+          </div>
+
+          <div class="inline-flex rounded-xl bg-[#f8f7f4] border border-[#e2e0d8] p-1 self-start" role="group" aria-label="Weighting Formula Toggle">
+            <button type="button" id="btn-weight-core" aria-pressed="true"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+              Weighted (1.5× E_end &amp; Ha)
+            </button>
+            <button type="button" id="btn-weight-equal" aria-pressed="false"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+              Equal Pulse (1.0×)
+            </button>
+          </div>
+        </div>
+
+        <div id="index-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- SECTION C: Factor-by-Factor Perceived Breakdown -->
+      <section class="report-card bg-white rounded-2xl border border-[#e2e0d8] p-5 sm:p-6 shadow-xs" aria-label="Factor-by-Factor Perceived Breakdown">
+        <div class="mb-3">
+          <h2 class="text-base sm:text-lg font-bold text-[#181b20]">Factor-by-Factor Perceived Breakdown</h2>
+          <p class="text-xs text-slate-600 mt-0.5">
+            Side-by-side comparison of perceived ratings (1–5 scale) across your active vantage lenses.
+          </p>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead id="breakdown-thead"></thead>
+            <tbody id="breakdown-tbody" class="divide-y divide-[#e2e0d8]"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION D: Rule-Based Diagnostic Readout (Placed BELOW Factor Breakdown) -->
+      <section class="report-card bg-white rounded-2xl border border-[#e2e0d8] p-5 sm:p-6 shadow-xs" aria-label="Rule-Based Diagnostic Readout">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-[#181b20]">Rule-Based Diagnostic Readout</h2>
+            <p class="text-xs text-slate-600 mt-0.5">
+              Grounded observations derived directly from the scores and gaps in your table above.
+            </p>
+          </div>
+          <span id="diagnostic-badge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#f8f7f4] border border-[#e2e0d8] text-slate-800">
+            Perceived Pattern
+          </span>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700 mb-4 leading-relaxed">
+          <strong class="text-slate-900">Perceived Vantage Reminder:</strong> Every observation below reflects how work is perceived from your seat—not an objective audit. Divergences highlight where expectations, visibility, or support differ across levels.
+        </div>
+
+        <div id="diagnostic-cards-container" class="flex flex-col gap-3"></div>
+
+        <!-- Recorded Concrete Friction Note Preview inside Report -->
+        <div id="report-note-preview" class="hidden mt-4 rounded-xl bg-[#fffbeb] border border-[#fcd34d] p-3.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-900 mb-1">
+            Recorded Concrete Friction Note
+          </div>
+          <p id="report-note-text" class="text-xs sm:text-sm italic text-slate-900 leading-relaxed"></p>
+        </div>
+
+        <!-- Bottom Export Bar -->
+        <div class="no-print mt-5 pt-4 border-t border-[#e2e0d8] flex flex-wrap items-center justify-between gap-3">
+          <span class="text-xs text-slate-500">Export or save your check-in report:</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-bottom-print"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#e2e0d8] bg-white text-slate-800 hover:bg-slate-50 transition cursor-pointer">
+              Print / Save PDF
+            </button>
+            <button type="button" id="btn-bottom-word"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#e2e0d8] bg-white text-slate-800 hover:bg-slate-50 transition cursor-pointer">
+              Download Word (.doc)
+            </button>
+            <button type="button" id="btn-bottom-copy"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#181b20] text-white hover:bg-slate-800 transition cursor-pointer">
+              Copy Summary
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * CH²E² Check-In & Comparative Mapping Tool — Draft 3
+     * Single-Respondent Comparative Reflection Across Selectable Vantage Lenses
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'ch2e2_draft3_state';
+
+    const LENSES = [
+      {
+        key: 'self',
+        name: 'Myself',
+        perceivedTitle: 'Perceived Self-Practice',
+        shortLabel: 'Self',
+        anchor: 'In my own daily work and decisions...',
+        description: 'How I see myself showing up day to day',
+        color: '#0f766e',
+        fill: 'rgba(15, 118, 110, 0.16)',
+        badgeBg: 'bg-teal-50 text-teal-900 border-teal-200',
+        optional: false,
+        supportsVisibilitySkip: false
+      },
+      {
+        key: 'team',
+        name: 'My Team',
+        perceivedTitle: 'Perceived Team Reality',
+        shortLabel: 'Team',
+        anchor: 'In my immediate team and day-to-day collaboration...',
+        description: 'How I experience my immediate team',
+        color: '#c2410c',
+        fill: 'rgba(194, 65, 12, 0.16)',
+        badgeBg: 'bg-orange-50 text-orange-900 border-orange-200',
+        optional: false,
+        supportsVisibilitySkip: false
+      },
+      {
+        key: 'dept',
+        name: 'My Department / Unit',
+        perceivedTitle: 'Perceived Dept / Unit Reality',
+        shortLabel: 'Dept / Unit',
+        anchor: 'Across my broader department or unit...',
+        description: 'Optional layer between team and org',
+        color: '#7c3aed',
+        fill: 'rgba(124, 58, 237, 0.14)',
+        badgeBg: 'bg-violet-50 text-violet-900 border-violet-200',
+        optional: true,
+        supportsVisibilitySkip: true
+      },
+      {
+        key: 'org',
+        name: 'The Organization',
+        perceivedTitle: 'Perceived Org Posture',
+        shortLabel: 'Organization',
+        anchor: 'Across leadership messaging, policy, and org-wide systems...',
+        description: 'How I read broader organizational direction',
+        color: '#1d4ed8',
+        fill: 'rgba(29, 78, 216, 0.13)',
+        badgeBg: 'bg-blue-50 text-blue-900 border-blue-200',
+        optional: false,
+        supportsVisibilitySkip: true
+      }
+    ];
+
+    const FACTORS = [
+      {
+        id: 'honour',
+        symbol: 'H',
+        name: 'Honour',
+        subtitle: 'Trust & Follow-Through',
+        weight: 1.0,
+        prompt: 'Do everyday actions and decisions match stated commitments, even when no one is watching?',
+        startingQuestion: 'Where do stated commitments quietly slip in everyday work, and what would make follow-through clearer?'
+      },
+      {
+        id: 'cooperation',
+        symbol: 'C',
+        name: 'Cooperation',
+        subtitle: 'Sharing the Load',
+        weight: 1.0,
+        prompt: 'Do people and groups share work fairly where responsibilities meet, rather than pushing friction onto others?',
+        startingQuestion: 'Where does friction routinely get passed from one person or group to another, and what shared expectation would reduce it?'
+      },
+      {
+        id: 'endurance',
+        symbol: 'E_end',
+        name: 'Endurance',
+        subtitle: 'Holding Up Under Pressure',
+        weight: 1.5,
+        prompt: 'Can day-to-day work hold up under sustained pressure without burning people out or breaking down?',
+        startingQuestion: 'What recurring workaround or sustained workload is currently relying on extra personal effort rather than sustainable capacity?'
+      },
+      {
+        id: 'enthusiasm',
+        symbol: 'E_ent',
+        name: 'Enthusiasm',
+        subtitle: 'Constructive Energy',
+        weight: 1.0,
+        prompt: 'Do people bring genuine, constructive energy to shared work rather than merely going through the motions?',
+        startingQuestion: 'What unnecessary approval, check-in, or constraint is draining constructive energy from people doing the work?'
+      },
+      {
+        id: 'harmony',
+        symbol: 'Ha',
+        name: 'Harmony',
+        subtitle: 'Working Through Friction',
+        weight: 1.5,
+        prompt: 'Can people work through disagreements and edge cases smoothly without rigid pushback or forced agreement?',
+        startingQuestion: 'When an unusual case or disagreement comes up, how can people resolve it directly without rigid escalation or gridlock?'
+      }
+    ];
+
+    const SCALE_LABELS = {
+      1: '1 — Rarely true / High friction (Negative)',
+      2: '2 — Occasionally true / Frequent strain',
+      3: '3 — Mixed / Hit-or-miss',
+      4: '4 — Usually true / Minor gaps',
+      5: '5 — Consistently true / Strong alignment (Positive)'
+    };
+
+    function createDefaultScores() {
+      const scores = {};
+      FACTORS.forEach((f) => {
+        scores[f.id] = {
+          self: 3,
+          team: 3,
+          dept: 3,
+          org: 3,
+          skip_dept: false,
+          skip_org: false
+        };
+      });
+      return scores;
+    }
+
+    let state = {
+      enabledLenses: {
+        self: true,
+        team: true,
+        dept: false,
+        org: true
+      },
+      visiblePolygons: {
+        self: true,
+        team: true,
+        dept: true,
+        org: true
+      },
+      currentStep: 0,
+      expandAll: false,
+      useWeighted: true,
+      scores: createDefaultScores(),
+      frictionNote: ''
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.scores && parsed.enabledLenses) {
+          const anyEnabled = Object.values(parsed.enabledLenses).some(Boolean);
+          if (anyEnabled) {
+            state = { ...state, ...parsed };
+          }
+        }
+      } catch (e) {
+        // Fallback to clean defaults if storage is blocked
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function getActiveLenses() {
+      return LENSES.filter((l) => state.enabledLenses[l.key]);
+    }
+
+    function computeLensScore(lensKey) {
+      let weightedSum = 0;
+      let totalWeight = 0;
+      let visibleCount = 0;
+
+      FACTORS.forEach((f) => {
+        const entry = state.scores[f.id];
+        if (!entry) return;
+        const isSkipped = (lensKey === 'dept' && entry.skip_dept) || (lensKey === 'org' && entry.skip_org);
+        if (isSkipped) return;
+
+        const val = Number(entry[lensKey]);
+        const w = state.useWeighted ? f.weight : 1.0;
+        weightedSum += w * val;
+        totalWeight += w;
+        visibleCount++;
+      });
+
+      if (totalWeight === 0 || visibleCount === 0) {
+        return { index: null, avg5: null, visibleCount: 0 };
+      }
+
+      const avg5 = weightedSum / totalWeight;
+      const index = Math.round(avg5 * 20 * 10) / 10;
+      return { index, avg5: Math.round(avg5 * 100) / 100, visibleCount };
+    }
+
+    function getMaturityBand(score) {
+      if (score === null) {
+        return {
+          label: 'Not Visible',
+          badgeClass: 'bg-slate-100 text-slate-600 border-slate-200',
+          summary: 'Marked “Not visible from my seat” across all five factors.'
+        };
+      }
+      if (score >= 85) {
+        return {
+          label: 'Aligned & Durable',
+          badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+          summary: 'Perceived commitments, daily habits, and capacity reinforce one another.'
+        };
+      }
+      if (score >= 70) {
+        return {
+          label: 'Functional but Strained',
+          badgeClass: 'bg-blue-50 text-blue-800 border-blue-200',
+          summary: 'Work holds together overall, though targeted friction absorbs extra effort.'
+        };
+      }
+      if (score >= 50) {
+        return {
+          label: 'Fragmented / Reactive',
+          badgeClass: 'bg-amber-50 text-amber-900 border-amber-200',
+          summary: 'Noticeable gaps between perceived direction, team norms, and daily effort.'
+        };
+      }
+      return {
+        label: 'High Friction / Misaligned',
+        badgeClass: 'bg-rose-50 text-rose-800 border-rose-200',
+        summary: 'Substantial perceived strain; structural conversation recommended.'
+      };
+    }
+
+    function buildRuleBasedDiagnostics() {
+      const activeLenses = getActiveLenses();
+      const cards = [];
+      let statusPill = 'Perceived Profile';
+
+      const selfRes = state.enabledLenses.self ? computeLensScore('self') : { index: null };
+      const teamRes = state.enabledLenses.team ? computeLensScore('team') : { index: null };
+      const deptRes = state.enabledLenses.dept ? computeLensScore('dept') : { index: null };
+      const orgRes  = state.enabledLenses.org  ? computeLensScore('org')  : { index: null };
+
+      const livedCandidates = [
+        { label: 'Perceived Self-Practice', score: selfRes.index },
+        { label: 'Perceived Team Reality', score: teamRes.index },
+        { label: 'Perceived Dept / Unit Reality', score: deptRes.index }
+      ].filter((x) => x.score !== null);
+
+      const allScoredLenses = activeLenses
+        .map((l) => ({ lens: l, score: computeLensScore(l.key).index }))
+        .filter((x) => x.score !== null);
+
+      if (orgRes.index !== null && livedCandidates.length > 0) {
+        const highestLived = livedCandidates.reduce((a, b) => (b.score > a.score ? b : a));
+        const diffAboveOrg = +(highestLived.score - orgRes.index).toFixed(1);
+        const diffOrgAbove = +(orgRes.index - highestLived.score).toFixed(1);
+
+        const bothSelfAndTeamHigh =
+          selfRes.index !== null &&
+          teamRes.index !== null &&
+          selfRes.index - orgRes.index >= 12 &&
+          teamRes.index - orgRes.index >= 12;
+
+        if (bothSelfAndTeamHigh) {
+          statusPill = 'Lived Practice > Perceived Org';
+          cards.push({
+            tone: 'amber',
+            tag: 'Cross-Level Gap Signal',
+            title: `Perceived Self-Practice (${selfRes.index}) & Team Reality (${teamRes.index}) sit above Perceived Org Posture (${orgRes.index})`,
+            body: `Your perceived self-practice and team reality sit higher than your perceived organizational posture (+${diffAboveOrg} pts). In practice, this usually points to one of two dynamics worth checking: (1) you and your immediate team may be stretching or overcompensating to keep work smooth despite broader organizational friction—which can wear down Endurance over time—or (2) broader organizational support and priorities are not clearly visible from your seat.`
+          });
+        } else if (diffAboveOrg >= 12) {
+          statusPill = 'Lived Reality > Perceived Org';
+          cards.push({
+            tone: 'amber',
+            tag: 'Cross-Level Gap Signal',
+            title: `${highestLived.label} (${highestLived.score}) sits +${diffAboveOrg} pts above Perceived Org Posture (${orgRes.index})`,
+            body: `Your ${highestLived.label.toLowerCase()} sits higher than your perceived organizational posture (+${diffAboveOrg} pts). In practice, this usually points to one of two dynamics worth checking: (1) local effort or team norms are compensating for broader organizational friction—which can wear down Endurance over time—or (2) broader organizational support and priorities are not clearly visible from your seat.`
+          });
+        } else if (diffOrgAbove >= 12) {
+          statusPill = 'Perceived Org > Lived Reality';
+          cards.push({
+            tone: 'rose',
+            tag: 'Cross-Level Gap Signal',
+            title: `Perceived Org Posture (${orgRes.index}) sits +${diffOrgAbove} pts above ${highestLived.label} (${highestLived.score})`,
+            body: `Your perceived organizational posture sits higher than perceived day-to-day reality (+${diffOrgAbove} pts). Stated commitments or policies appear stronger on paper than how they currently land in everyday work.`
+          });
+        } else if (allScoredLenses.length >= 2) {
+          const maxS = Math.max(...allScoredLenses.map((x) => x.score));
+          const minS = Math.min(...allScoredLenses.map((x) => x.score));
+          const span = +(maxS - minS).toFixed(1);
+          statusPill = 'Consistent Across Levels';
+          cards.push({
+            tone: 'emerald',
+            tag: 'Cross-Level Gap Signal',
+            title: `Perceived ratings stay within a ${span}-point span across active lenses`,
+            body: `Your perceived ratings stay relatively consistent across levels (within ${span} pts), indicating minimal gap between stated direction and lived daily experience.`
+          });
+        }
+      } else if (allScoredLenses.length >= 2) {
+        const maxS = Math.max(...allScoredLenses.map((x) => x.score));
+        const minS = Math.min(...allScoredLenses.map((x) => x.score));
+        const span = +(maxS - minS).toFixed(1);
+        cards.push({
+          tone: 'slate',
+          tag: 'Cross-Level Gap Signal',
+          title: `Active lenses span ${span} points (${minS} to ${maxS} / 100)`,
+          body: span >= 12
+            ? `There is a noticeable ${span}-point gap between your highest and lowest active vantage lenses—worth comparing where day-to-day habits diverge.`
+            : `Your perceived ratings across active lenses remain close together (within ${span} pts).`
+        });
+      }
+
+      if (state.enabledLenses.team && state.enabledLenses.org) {
+        const bubbleFactors = FACTORS.filter((f) => {
+          const s = state.scores[f.id];
+          if (s.skip_org) return false;
+          return (s.team - s.org) >= 1.0;
+        });
+
+        if (bubbleFactors.length > 0) {
+          const names = bubbleFactors.map((f) => `${f.name} (+${(state.scores[f.id].team - state.scores[f.id].org).toFixed(1)})`).join(', ');
+          cards.push({
+            tone: 'indigo',
+            tag: 'Healthy Team Bubble',
+            title: `Immediate team rated noticeably higher than the organization on ${bubbleFactors.map((f) => f.name).join(', ')}`,
+            body: `Healthy Team Bubble: You rate your immediate team noticeably higher than the broader organization on ${names}. Strong local team norms are currently buffering day-to-day work from wider organizational drag.`
+          });
+        }
+      }
+
+      let skippedCount = 0;
+      const skippedDetails = [];
+      FACTORS.forEach((f) => {
+        const s = state.scores[f.id];
+        if (state.enabledLenses.dept && s.skip_dept) {
+          skippedCount++;
+          skippedDetails.push(`${f.name} (Dept / Unit)`);
+        }
+        if (state.enabledLenses.org && s.skip_org) {
+          skippedCount++;
+          skippedDetails.push(`${f.name} (Organization)`);
+        }
+      });
+
+      if (skippedCount > 0) {
+        cards.push({
+          tone: 'slate',
+          tag: 'Visibility Check',
+          title: `${skippedCount} rating${skippedCount === 1 ? '' : 's'} marked “Not visible from my seat”`,
+          body: `Visibility Gap Noted: ${skippedCount} factor rating${skippedCount === 1 ? ' was' : 's were'} marked “Not visible from my seat” on broader layers (${skippedDetails.join(', ')})—highlighting where organizational decision-making or follow-through isn't visible at the working level.`
+        });
+      }
+
+      const anchorLens = activeLenses.find((l) => l.key === 'team')
+        || activeLenses.find((l) => l.key === 'self')
+        || activeLenses[0];
+
+      const validFactorScores = FACTORS.map((f) => {
+        const s = state.scores[f.id];
+        const isSkipped = (anchorLens.key === 'dept' && s.skip_dept) || (anchorLens.key === 'org' && s.skip_org);
+        return {
+          factor: f,
+          val: isSkipped ? null : s[anchorLens.key]
+        };
+      }).filter((x) => x.val !== null);
+
+      if (validFactorScores.length > 0) {
+        const minVal = Math.min(...validFactorScores.map((x) => x.val));
+        const lowestItems = validFactorScores.filter((x) => x.val === minVal);
+        const primaryLowest = lowestItems[0].factor;
+        const lowestListText = lowestItems.map((x) => `${x.factor.name} (${x.val}.0 / 5)`).join(', ');
+
+        cards.push({
+          tone: 'dark',
+          tag: 'Lowest-Rated Anchor & Starting Conversation',
+          title: `Lowest score on ${anchorLens.perceivedTitle}: ${lowestListText}`,
+          body: `Starting prompt for ${primaryLowest.name}: “${primaryLowest.startingQuestion}”`
+        });
+      }
+
+      return { statusPill, cards };
+    }
+
+    function renderLensSelector() {
+      const mount = document.getElementById('lens-selector-grid');
+      const activeCount = getActiveLenses().length;
+
+      mount.innerHTML = LENSES.map((lens) => {
+        const isOn = !!state.enabledLenses[lens.key];
+        const isOnlyOneLeft = isOn && activeCount === 1;
+
+        return `
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border transition select-none cursor-pointer ${
+            isOn
+              ? 'bg-white border-slate-300 shadow-2xs'
+              : 'bg-[#f8f7f4] border-[#e2e0d8] opacity-75 hover:opacity-100'
+          }">
+            <input type="checkbox"
+                   data-toggle-lens="${lens.key}"
+                   ${isOn ? 'checked' : ''}
+                   ${isOnlyOneLeft ? 'disabled' : ''}
+                   class="mt-0.5 w-4 h-4 rounded accent-slate-900 cursor-pointer" />
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${lens.color};"></span>
+                <span class="text-xs font-bold text-slate-900">${lens.name}</span>
+                ${lens.optional ? '<span class="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-violet-100 text-violet-800">Optional</span>' : ''}
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">${lens.description}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      mount.querySelectorAll('input[data-toggle-lens]').forEach((cb) => {
+        cb.addEventListener('change', (e) => {
+          const key = e.target.dataset.toggleLens;
+          const nextVal = e.target.checked;
+          if (!nextVal && getActiveLenses().length <= 1) {
+            e.target.checked = true;
+            showToast('At least one vantage lens must stay active.');
+            return;
+          }
+          state.enabledLenses[key] = nextVal;
+          if (nextVal) {
+            state.visiblePolygons[key] = true;
+          }
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function renderFactorStepperAndCards() {
+      const tabsMount = document.getElementById('factor-stepper-tabs');
+      const cardsMount = document.getElementById('factor-cards-container');
+      const expandBtn = document.getElementById('btn-expand-all');
+      const navBar = document.getElementById('stepper-nav-bar');
+      const activeLenses = getActiveLenses();
+
+      expandBtn.textContent = state.expandAll ? 'Switch to Step-by-Step' : 'View All 5 Factors';
+
+      tabsMount.innerHTML = FACTORS.map((f, idx) => {
+        const isSelected = !state.expandAll && idx === state.currentStep;
+        const s = state.scores[f.id];
+
+        const activeVals = activeLenses
+          .filter((l) => !((l.key === 'dept' && s.skip_dept) || (l.key === 'org' && s.skip_org)))
+          .map((l) => s[l.key]);
+        const spread = activeVals.length >= 2 ? Math.max(...activeVals) - Math.min(...activeVals) : 0;
+        const hasStrain = spread >= 1.5 || (activeVals.length > 0 && Math.min(...activeVals) <= 2);
+
+        return `
+          <button type="button" role="tab" aria-selected="${isSelected}" data-step="${idx}"
+                  class="flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-center transition cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#181b20] text-white border-[#181b20] shadow-xs'
+                      : 'bg-[#f8f7f4] text-slate-800 border-[#e2e0d8] hover:bg-slate-200/60'
+                  }">
+            <span class="font-mono-num text-[11px] font-bold">${f.symbol}</span>
+            <span class="text-[11px] font-semibold truncate max-w-full mt-0.5">${f.name}</span>
+            <span class="w-1.5 h-1.5 rounded-full mt-1 ${hasStrain ? 'bg-amber-400' : 'bg-emerald-500'}"></span>
+          </button>
+        `;
+      }).join('');
+
+      tabsMount.querySelectorAll('button[data-step]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.expandAll = false;
+          state.currentStep = Number(btn.dataset.step);
+          saveState();
+          renderFactorStepperAndCards();
+        });
+      });
+
+      const factorsToRender = state.expandAll
+        ? FACTORS.map((f, idx) => ({ factor: f, idx }))
+        : [{ factor: FACTORS[state.currentStep], idx: state.currentStep }];
+
+      cardsMount.innerHTML = factorsToRender.map(({ factor, idx }) => {
+        const s = state.scores[factor.id];
+
+        const sliderRowsHtml = activeLenses.map((lens) => {
+          const val = s[lens.key];
+          const skipKey = `skip_${lens.key}`;
+          const isSkipped = lens.supportsVisibilitySkip && !!s[skipKey];
+
+          return `
+            <div class="rounded-xl bg-white border border-slate-200/90 p-3.5 transition ${isSkipped ? 'opacity-60 bg-slate-50' : ''}">
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${lens.color};"></span>
+                    <span class="text-xs font-bold text-slate-900">${lens.name}</span>
+                    <span class="text-[11px] font-medium text-slate-500">(${lens.perceivedTitle})</span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1 pl-4.5">${lens.anchor}</p>
+                </div>
+                <span class="font-mono-num text-xs font-bold px-2.5 py-1 rounded-lg bg-[#f8f7f4] border border-[#e2e0d8] shrink-0"
+                      style="color: ${isSkipped ? '#64748b' : lens.color};">
+                  ${isSkipped ? 'N/A' : `${val}.0 / 5`}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-2.5 my-2">
+                <span class="font-mono-num text-[10px] font-semibold text-slate-400">1</span>
+                <input type="range" class="lens-slider" min="1" max="5" step="1"
+                       value="${val}"
+                       ${isSkipped ? 'disabled' : ''}
+                       style="--thumb-color: ${lens.color};"
+                       aria-label="${factor.name} — ${lens.perceivedTitle}"
+                       data-factor="${factor.id}"
+                       data-lens="${lens.key}" />
+                <span class="font-mono-num text-[10px] font-semibold text-slate-400">5</span>
+              </div>
+
+              <div class="grid grid-cols-5 gap-1.5 mb-2">
+                ${[1, 2, 3, 4, 5].map((num) => {
+                  const selected = !isSkipped && val === num;
+                  return `
+                    <button type="button"
+                            data-factor="${factor.id}"
+                            data-lens="${lens.key}"
+                            data-val="${num}"
+                            ${isSkipped ? 'disabled' : ''}
+                            style="${selected ? `background-color: ${lens.color}; border-color: ${lens.color};` : ''}"
+                            class="quick-num-btn py-1 rounded-lg font-mono-num text-xs font-bold border transition cursor-pointer ${
+                              selected
+                                ? 'text-white shadow-2xs'
+                                : 'bg-[#f8f7f4] text-slate-700 border-[#e2e0d8] hover:bg-slate-200/70'
+                            } disabled:opacity-40 disabled:cursor-not-allowed">
+                      ${num}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                <span>${isSkipped ? 'Excluded from averages for this factor' : SCALE_LABELS[val]}</span>
+                ${lens.supportsVisibilitySkip ? `
+                  <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer select-none">
+                    <input type="checkbox" data-skip-toggle="true" data-factor="${factor.id}" data-skip-key="${skipKey}"
+                           ${isSkipped ? 'checked' : ''}
+                           class="w-3.5 h-3.5 rounded accent-slate-900 cursor-pointer" />
+                    <span>Not visible from my seat</span>
+                  </label>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article class="bg-white rounded-2xl border border-[#e2e0d8] p-5 shadow-xs">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                Factor ${idx + 1} of 5 · ${factor.subtitle}
+              </span>
+              <span class="font-mono-num text-[11px] font-semibold px-2 py-0.5 rounded-md border ${
+                factor.weight > 1
+                  ? 'bg-amber-50 text-amber-900 border-amber-200'
+                  : 'bg-[#f8f7f4] text-slate-600 border-[#e2e0d8]'
+              }">
+                ${factor.weight > 1 ? '1.5× Core Weight' : '1.0× Weight'}
+              </span>
+            </div>
+
+            <h3 class="text-lg font-bold text-[#181b20] flex items-center gap-2 mb-2.5">
+              <span>${factor.name}</span>
+              <span class="font-mono-num text-xs font-semibold px-2 py-0.5 rounded-md bg-[#f8f7f4] border border-[#e2e0d8] text-slate-600">
+                ${factor.symbol}
+              </span>
+            </h3>
+
+            <div class="rounded-r-xl border-l-4 border-[#181b20] bg-[#f8f7f4] px-3.5 py-2.5 text-sm font-medium text-slate-900 mb-4 leading-relaxed">
+              “${factor.prompt}”
+            </div>
+
+            <div class="rounded-xl bg-[#f8fafc] border border-slate-200 p-3.5 flex flex-col gap-2.5">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-dashed border-slate-300">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  Your Perceived Ratings Across Active Levels
+                </span>
+                <span class="font-mono-num text-[11px] font-semibold text-slate-500">
+                  1 (Low) → 5 (High)
+                </span>
+              </div>
+              ${sliderRowsHtml}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      cardsMount.querySelectorAll('input.lens-slider').forEach((slider) => {
+        slider.addEventListener('input', (e) => {
+          const { factor, lens } = e.target.dataset;
+          state.scores[factor][lens] = Number(e.target.value);
+          saveState();
+          renderAll();
+        });
+      });
+
+      cardsMount.querySelectorAll('button.quick-num-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const { factor, lens, val } = e.currentTarget.dataset;
+          state.scores[factor][lens] = Number(val);
+          saveState();
+          renderAll();
+        });
+      });
+
+      cardsMount.querySelectorAll('input[data-skip-toggle="true"]').forEach((cb) => {
+        cb.addEventListener('change', (e) => {
+          const { factor, skipKey } = e.target.dataset;
+          state.scores[factor][skipKey] = e.target.checked;
+          saveState();
+          renderAll();
+        });
+      });
+
+      navBar.classList.toggle('hidden', state.expandAll);
+      document.getElementById('btn-prev-factor').disabled = state.currentStep === 0;
+      document.getElementById('btn-next-factor').disabled = state.currentStep === FACTORS.length - 1;
+      document.getElementById('stepper-progress-text').textContent = `Factor ${state.currentStep + 1} of ${FACTORS.length}`;
+    }
+
+    function renderPentadRadar() {
+      const activeLenses = getActiveLenses();
+      const togglesMount = document.getElementById('radar-legend-toggles');
+
+      togglesMount.innerHTML = activeLenses.map((lens) => {
+        const isVisible = !!state.visiblePolygons[lens.key];
+        return `
+          <button type="button" data-poly-toggle="${lens.key}" aria-pressed="${isVisible}"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border border-[#e2e0d8] bg-white transition cursor-pointer ${
+                    isVisible ? 'opacity-100 shadow-2xs' : 'opacity-40'
+                  }">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${lens.color};"></span>
+            <span>${lens.perceivedTitle}</span>
+          </button>
+        `;
+      }).join('');
+
+      togglesMount.querySelectorAll('button[data-poly-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.polyToggle;
+          state.visiblePolygons[k] = !state.visiblePolygons[k];
+          saveState();
+          renderPentadRadar();
+        });
+      });
+
+      const svg = document.getElementById('pentad-svg');
+      const cx = 290;
+      const cy = 232;
+      const maxR = 152;
+      const rings = [1, 2, 3, 4, 5];
+
+      const axes = FACTORS.map((f, i) => {
+        const angle = (-Math.PI / 2) + (i * 2 * Math.PI) / FACTORS.length;
+        return {
+          factor: f,
+          cos: Math.cos(angle),
+          sin: Math.sin(angle)
+        };
+      });
+
+      let svgContent = '';
+
+      rings.forEach((lvl) => {
+        const r = (lvl / 5) * maxR;
+        const pts = axes.map((a) => `${(cx + r * a.cos).toFixed(1)},${(cy + r * a.sin).toFixed(1)}`).join(' ');
+        svgContent += `<polygon points="${pts}" fill="${lvl % 2 === 1 ? '#faf9f6' : '#ffffff'}" stroke="${lvl === 5 ? '#cbd5e1' : '#e2e8f0'}" stroke-width="${lvl === 5 ? '1.6' : '1'}" />`;
+      });
+
+      axes.forEach((a) => {
+        svgContent += `<line x1="${cx}" y1="${cy}" x2="${(cx + maxR * a.cos).toFixed(1)}" y2="${(cy + maxR * a.sin).toFixed(1)}" stroke="#e2e8f0" stroke-width="1" />`;
+      });
+
+      rings.forEach((lvl) => {
+        const r = (lvl / 5) * maxR;
+        svgContent += `<text x="${cx + 6}" y="${(cy - r + 4).toFixed(1)}" font-size="10" font-family="JetBrains Mono, monospace" fill="#94a3b8">${lvl}</text>`;
+      });
+
+      const drawOrder = [...activeLenses].reverse();
+      drawOrder.forEach((lens) => {
+        if (!state.visiblePolygons[lens.key]) return;
+
+        const pts = axes.map((a) => {
+          const s = state.scores[a.factor.id];
+          const isSkipped = (lens.key === 'dept' && s.skip_dept) || (lens.key === 'org' && s.skip_org);
+          const val = isSkipped ? 0 : s[lens.key];
+          const r = (val / 5) * maxR;
+          return {
+            x: cx + r * a.cos,
+            y: cy + r * a.sin,
+            val,
+            isSkipped,
+            factor: a.factor
+          };
+        });
+
+        const polyPoints = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const dashAttr = lens.key === 'org' ? 'stroke-dasharray="6 4"' : (lens.key === 'dept' ? 'stroke-dasharray="3 3"' : '');
+
+        svgContent += `<polygon class="radar-poly" points="${polyPoints}" fill="${lens.fill}" stroke="${lens.color}" stroke-width="2.4" stroke-linejoin="round" ${dashAttr} />`;
+
+        pts.forEach((p) => {
+          if (p.isSkipped) return;
+          svgContent += `<circle class="radar-dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.8" fill="#ffffff" stroke="${lens.color}" stroke-width="2.5" data-fid="${p.factor.id}" />`;
+        });
+      });
+
+      axes.forEach((a, idx) => {
+        const labelR = maxR + 36;
+        const lx = cx + labelR * a.cos;
+        const ly = cy + labelR * a.sin;
+
+        let anchor = 'middle';
+        if (idx === 1 || idx === 2) anchor = 'start';
+        if (idx === 3 || idx === 4) anchor = 'end';
+        const dy = idx === 0 ? -8 : (idx === 2 || idx === 3 ? 12 : 2);
+
+        const s = state.scores[a.factor.id];
+        const scoreSpans = activeLenses.map((lens, lIdx) => {
+          const isSkipped = (lens.key === 'dept' && s.skip_dept) || (lens.key === 'org' && s.skip_org);
+          const txt = isSkipped ? '—' : s[lens.key];
+          const sep = lIdx > 0 ? `<tspan fill="#cbd5e1"> / </tspan>` : '';
+          return `${sep}<tspan fill="${lens.color}">${txt}</tspan>`;
+        }).join('');
+
+        svgContent += `
+          <g transform="translate(${lx.toFixed(1)}, ${(ly + dy).toFixed(1)})">
+            <text text-anchor="${anchor}" font-size="13" font-weight="700" fill="#181b20">
+              ${a.factor.name} (${a.factor.symbol})
+            </text>
+            <text text-anchor="${anchor}" y="15" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">
+              ${scoreSpans}
+            </text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = svgContent;
+
+      const tooltip = document.getElementById('radar-tooltip');
+      svg.querySelectorAll('.radar-dot').forEach((dot) => {
+        dot.addEventListener('mouseenter', (e) => {
+          const fid = e.target.dataset.fid;
+          const f = FACTORS.find((x) => x.id === fid);
+          const s = state.scores[fid];
+
+          const rows = activeLenses.map((lens) => {
+            const isSkipped = (lens.key === 'dept' && s.skip_dept) || (lens.key === 'org' && s.skip_org);
+            const valStr = isSkipped ? 'Not visible' : `${s[lens.key]} / 5`;
+            return `<div class="flex items-center justify-between gap-4">
+              <span style="color: #e2e8f0;">${lens.name}:</span>
+              <span class="font-mono-num font-bold" style="color: #ffffff;">${valStr}</span>
+            </div>`;
+          }).join('');
+
+          tooltip.innerHTML = `
+            <div class="font-bold text-white mb-1">${f.name} (${f.symbol})</div>
+            <div class="space-y-0.5 text-[11px]">${rows}</div>
+          `;
+          tooltip.classList.remove('hidden');
+        });
+
+        dot.addEventListener('mousemove', (e) => {
+          const rect = svg.parentElement.getBoundingClientRect();
+          const left = Math.min(rect.width - 180, Math.max(8, e.clientX - rect.left + 12));
+          const top = Math.max(8, e.clientY - rect.top - 12);
+          tooltip.style.left = `${left}px`;
+          tooltip.style.top = `${top}px`;
+        });
+
+        dot.addEventListener('mouseleave', () => {
+          tooltip.classList.add('hidden');
+        });
+      });
+    }
+
+    function renderAlignmentIndex() {
+      const activeLenses = getActiveLenses();
+      const grid = document.getElementById('index-cards-grid');
+
+      document.getElementById('weighting-subtitle').innerHTML = state.useWeighted
+        ? 'Weighted model: <strong class="text-slate-800">Endurance (1.5×)</strong> &amp; <strong class="text-slate-800">Harmony (1.5×)</strong>; Honour, Cooperation &amp; Enthusiasm (1.0×).'
+        : 'Equal-weight pulse: All five CH²E² factors weighted equally at <strong class="text-slate-800">1.0×</strong>.';
+
+      grid.className = activeLenses.length === 4
+        ? 'grid grid-cols-1 sm:grid-cols-2 gap-3'
+        : 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3';
+
+      grid.innerHTML = activeLenses.map((lens) => {
+        const { index, visibleCount } = computeLensScore(lens.key);
+        const band = getMaturityBand(index);
+        const scoreDisplay = index !== null ? index.toFixed(1) : '—';
+
+        return `
+          <div class="rounded-xl bg-[#f8f7f4] border border-[#e2e0d8] p-4 flex flex-col justify-between gap-2.5">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${lens.color};"></span>
+                <span class="text-xs font-bold uppercase tracking-wide text-slate-900">${lens.perceivedTitle}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${lens.name}</div>
+            </div>
+
+            <div class="flex items-baseline gap-1.5">
+              <span class="font-mono-num text-3xl font-bold" style="color: ${lens.color};">${scoreDisplay}</span>
+              <span class="font-mono-num text-xs text-slate-500">/ 100</span>
+            </div>
+
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold border ${band.badgeClass}">
+                ${band.label}
+              </span>
+              <p class="text-[11px] text-slate-600 mt-1.5 leading-snug">
+                ${lens.supportsVisibilitySkip && visibleCount > 0 && visibleCount < 5
+                  ? `Calculated across ${visibleCount} of 5 visible factors.`
+                  : band.summary}
+              </p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderFactorBreakdown() {
+      const activeLenses = getActiveLenses();
+      const thead = document.getElementById('breakdown-thead');
+      const tbody = document.getElementById('breakdown-tbody');
+
+      thead.innerHTML = `
+        <tr class="border-b border-[#e2e0d8] text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <th class="py-2.5 pr-3">Factor</th>
+          ${activeLenses.map((l) => `
+            <th class="py-2.5 px-2 text-center" style="color: ${l.color};">${l.shortLabel}</th>
+          `).join('')}
+          <th class="py-2.5 pl-3 text-right">Gap Readout</th>
+        </tr>
+      `;
+
+      tbody.innerHTML = FACTORS.map((f) => {
+        const s = state.scores[f.id];
+
+        const cellHtml = activeLenses.map((l) => {
+          const isSkipped = (l.key === 'dept' && s.skip_dept) || (l.key === 'org' && s.skip_org);
+          return `
+            <td class="py-3 px-2 text-center font-mono-num font-bold text-xs sm:text-sm" style="color: ${isSkipped ? '#94a3b8' : l.color};">
+              ${isSkipped ? '—' : `${s[l.key]}.0`}
+            </td>
+          `;
+        }).join('');
+
+        let badgeText = 'Aligned';
+        let badgeStyle = 'bg-[#f8f7f4] text-slate-600 border-[#e2e0d8]';
+
+        const orgSkipped = state.enabledLenses.org && s.skip_org;
+        const deptSkipped = state.enabledLenses.dept && s.skip_dept;
+
+        if (orgSkipped || deptSkipped) {
+          badgeText = 'Limited Visibility';
+          badgeStyle = 'bg-slate-100 text-slate-700 border-slate-300';
+        } else if (state.enabledLenses.team && state.enabledLenses.org) {
+          const teamVsOrg = s.team - s.org;
+          if (teamVsOrg >= 1.5) {
+            badgeText = `Healthy Team Bubble (+${teamVsOrg.toFixed(1)})`;
+            badgeStyle = 'bg-indigo-50 text-indigo-800 border-indigo-200';
+          } else if (teamVsOrg >= 1.0) {
+            badgeText = `Team +${teamVsOrg.toFixed(1)} above Org`;
+            badgeStyle = 'bg-amber-50 text-amber-900 border-amber-200';
+          } else if (teamVsOrg <= -1.0) {
+            badgeText = `Org +${Math.abs(teamVsOrg).toFixed(1)} above Team`;
+            badgeStyle = 'bg-rose-50 text-rose-800 border-rose-200';
+          } else if (state.enabledLenses.self && (s.self - s.team) >= 1.5) {
+            badgeText = `Self +${(s.self - s.team).toFixed(1)} above Team`;
+            badgeStyle = 'bg-amber-50 text-amber-900 border-amber-200';
+          }
+        } else if (state.enabledLenses.self && state.enabledLenses.team) {
+          const selfVsTeam = s.self - s.team;
+          if (selfVsTeam >= 1.5) {
+            badgeText = `Self +${selfVsTeam.toFixed(1)} above Team`;
+            badgeStyle = 'bg-amber-50 text-amber-900 border-amber-200';
+          } else if (selfVsTeam <= -1.5) {
+            badgeText = `Team +${Math.abs(selfVsTeam).toFixed(1)} above Self`;
+            badgeStyle = 'bg-teal-50 text-teal-800 border-teal-200';
+          }
+        }
+
+        return `
+          <tr>
+            <td class="py-3 pr-3">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-bold text-slate-900">${f.name}</span>
+                <span class="font-mono-num text-[11px] text-slate-500">(${f.symbol})</span>
+                ${f.weight > 1 ? '<span class="font-mono-num text-[10px] font-semibold px-1.5 py-0.2 rounded bg-amber-50 text-amber-900 border border-amber-200">1.5×</span>' : ''}
+              </div>
+              <div class="text-[11px] text-slate-500">${f.subtitle}</div>
+            </td>
+            ${cellHtml}
+            <td class="py-3 pl-3 text-right">
+              <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold border whitespace-nowrap ${badgeStyle}">
+                ${badgeText}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderDiagnostics() {
+      const { statusPill, cards } = buildRuleBasedDiagnostics();
+      document.getElementById('diagnostic-badge').textContent = statusPill;
+
+      const toneMap = {
+        amber:   { box: 'bg-amber-50/70 border-amber-200',     tag: 'bg-amber-100 text-amber-900' },
+        rose:    { box: 'bg-rose-50/70 border-rose-200',       tag: 'bg-rose-100 text-rose-900' },
+        indigo:  { box: 'bg-indigo-50/70 border-indigo-200',   tag: 'bg-indigo-100 text-indigo-900' },
+        emerald: { box: 'bg-emerald-50/70 border-emerald-200', tag: 'bg-emerald-100 text-emerald-900' },
+        slate:   { box: 'bg-slate-50 border-slate-200',         tag: 'bg-slate-200 text-slate-800' },
+        dark:    { box: 'bg-[#f8f7f4] border-[#e2e0d8]',       tag: 'bg-[#181b20] text-white' }
+      };
+
+      document.getElementById('diagnostic-cards-container').innerHTML = cards.map((c) => {
+        const style = toneMap[c.tone] || toneMap.slate;
+        return `
+          <div class="rounded-xl border p-4 ${style.box}">
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${style.tag}">
+                ${c.tag}
+              </span>
+              <h3 class="text-sm font-bold text-slate-900">${c.title}</h3>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${c.body}</p>
+          </div>
+        `;
+      }).join('');
+
+      const notePreview = document.getElementById('report-note-preview');
+      const noteTextEl = document.getElementById('report-note-text');
+      const trimmed = state.frictionNote.trim();
+      notePreview.classList.toggle('hidden', trimmed.length === 0);
+      noteTextEl.textContent = trimmed ? `“${trimmed}”` : '';
+    }
+
+    function renderAll() {
+      renderLensSelector();
+      renderFactorStepperAndCards();
+      renderPentadRadar();
+      renderAlignmentIndex();
+      renderFactorBreakdown();
+      renderDiagnostics();
+      updatePrintMetadata();
+    }
+
+    /**
+     * =========================================================================
+     * EXPORT & REPORT UTILITIES (DIRECT .PDF FILE, WORD .RTF, CLIPBOARD)
+     * =========================================================================
+     */
+    function buildReportData() {
+      const activeLenses = getActiveLenses();
+      const timestamp = new Date().toLocaleString();
+      const weightDesc = state.useWeighted
+        ? 'Weighted Model (Endurance 1.5x & Harmony 1.5x; Honour, Cooperation & Enthusiasm 1.0x)'
+        : 'Equal Pulse Model (All 5 Factors Weighted at 1.0x)';
+
+      const lensSummaries = activeLenses.map((l) => {
+        const res = computeLensScore(l.key);
+        const band = getMaturityBand(res.index);
+        return {
+          name: l.name,
+          perceivedTitle: l.perceivedTitle,
+          scoreText: res.index !== null ? `${res.index.toFixed(1)} / 100` : 'Not Visible',
+          bandLabel: band.label
+        };
+      });
+
+      const factorRows = FACTORS.map((f) => {
+        const s = state.scores[f.id];
+        const values = {};
+        activeLenses.forEach((l) => {
+          const isSkipped = (l.key === 'dept' && s.skip_dept) || (l.key === 'org' && s.skip_org);
+          values[l.key] = isSkipped ? 'Not visible' : `${s[l.key]}.0 / 5`;
+        });
+        return {
+          name: `${f.name} (${f.symbol})`,
+          weight: f.weight > 1 ? '1.5x' : '1.0x',
+          values
+        };
+      });
+
+      const { statusPill, cards } = buildRuleBasedDiagnostics();
+
+      return {
+        timestamp,
+        weightDesc,
+        activeLenses,
+        lensSummaries,
+        factorRows,
+        statusPill,
+        diagnostics: cards,
+        frictionNote: state.frictionNote.trim()
+      };
+    }
+
+    function updatePrintMetadata() {
+      const data = buildReportData();
+      document.getElementById('print-meta').textContent =
+        `Generated: ${data.timestamp} · Active Lenses: ${data.activeLenses.map((l) => l.name).join(', ')} · ${data.weightDesc}`;
+    }
+
+    /**
+     * Encodes text to WinAnsi / ASCII-safe PDF string literals so PDF viewers
+     * (macOS Preview, Chrome, Adobe Acrobat) render cleanly without encoding errors.
+     */
+    function toPdfLiteral(str) {
+      const normalized = String(str ?? '')
+        .replace(/²/g, '2')
+        .replace(/[“”]/g, '"')
+        .replace(/[‘’]/g, "'")
+        .replace(/[–—]/g, '-')
+        .replace(/•/g, '*')
+        .replace(/×/g, 'x')
+        .replace(/→/g, '->')
+        .replace(/[^\x20-\x7E]/g, '-');
+
+      return normalized
+        .replace(/\\/g, '\\\\')
+        .replace(/\(/g, '\\(')
+        .replace(/\)/g, '\\)');
+    }
+
+    function wrapPdfText(text, maxChars) {
+      const words = String(text ?? '').split(/\s+/).filter(Boolean);
+      if (words.length === 0) return [''];
+      const lines = [];
+      let current = words[0];
+
+      for (let i = 1; i < words.length; i++) {
+        const candidate = `${current} ${words[i]}`;
+        if (candidate.length <= maxChars) {
+          current = candidate;
+        } else {
+          lines.push(current);
+          current = words[i];
+        }
+      }
+      lines.push(current);
+      return lines;
+    }
+
+    /**
+     * Builds a valid multi-page PDF 1.4 byte array directly in the browser
+     * so saving/exporting a .pdf works even when sandboxed iframes block window.print().
+     */
+    function buildPdfBlob(data) {
+      const pageWidth = 612;
+      const pageHeight = 792;
+      const marginX = 50;
+      const topY = 742;
+      const bottomY = 54;
+      const maxChars = 86;
+
+      const entries = [];
+      function addLine(text, font = 'F1', size = 10, indent = 0, spaceAfter = 4) {
+        entries.push({ type: 'line', text, font, size, indent, spaceAfter });
+      }
+      function addGap(pts = 8) {
+        entries.push({ type: 'gap', pts });
+      }
+
+      addLine('CH2E2 (Pronounced "Chi") - Perceived Alignment Report', 'F2', 16, 0, 4);
+      addLine(`Generated: ${data.timestamp}`, 'F1', 9, 0, 2);
+      addLine(`Active Lenses: ${data.activeLenses.map((l) => `${l.perceivedTitle} (${l.name})`).join(', ')}`, 'F1', 9, 0, 2);
+      addLine(`Formula: ${data.weightDesc}`, 'F1', 9, 0, 8);
+
+      wrapPdfText(
+        'Perceived Vantage Reminder: Scores reflect perceived vantage points from your seat rather than objective absolutes.',
+        maxChars
+      ).forEach((l) => addLine(l, 'F1', 9.5, 0, 2));
+      addGap(8);
+
+      addLine('1. CH2E2 Perceived Alignment Index (0-100)', 'F2', 12, 0, 4);
+      data.lensSummaries.forEach((ls) => {
+        addLine(`* ${ls.perceivedTitle}: ${ls.scoreText} (${ls.bandLabel})`, 'F1', 10, 8, 3);
+      });
+      addGap(8);
+
+      addLine('2. Factor-by-Factor Perceived Breakdown (1-5 Scale)', 'F2', 12, 0, 4);
+      data.factorRows.forEach((fr) => {
+        const vals = data.activeLenses.map((l) => `${l.shortLabel}: ${fr.values[l.key]}`).join(' | ');
+        wrapPdfText(`* ${fr.name} [${fr.weight}] - ${vals}`, maxChars - 2).forEach((l) => {
+          addLine(l, 'F1', 9.5, 8, 2);
+        });
+      });
+      addGap(8);
+
+      addLine(`3. Rule-Based Diagnostic Readout (${data.statusPill})`, 'F2', 12, 0, 4);
+      data.diagnostics.forEach((d) => {
+        wrapPdfText(`* [${d.tag}] ${d.title}`, maxChars - 2).forEach((l) => {
+          addLine(l, 'F2', 9.5, 8, 2);
+        });
+        wrapPdfText(d.body, maxChars - 6).forEach((l) => {
+          addLine(l, 'F1', 9.5, 16, 2);
+        });
+        addGap(3);
+      });
+
+      if (data.frictionNote) {
+        addGap(4);
+        addLine('4. Recorded Concrete Friction Note', 'F2', 12, 0, 4);
+        wrapPdfText(`"${data.frictionNote}"`, maxChars - 4).forEach((l) => {
+          addLine(l, 'F1', 10, 8, 2);
+        });
+      }
+
+      addGap(8);
+      wrapPdfText(
+        'Structural Note: In the CH2E2 model, Endurance acts as the primary stabilizing bridge that correlates strongly with how well the other four factors hold up over time.',
+        maxChars
+      ).forEach((l) => addLine(l, 'F1', 9, 0, 2));
+
+      // Paginate entries
+      const pages = [];
+      let currentOps = [];
+      let y = topY;
+
+      function startNewPage() {
+        if (currentOps.length > 0) {
+          pages.push(currentOps.join('\n'));
+        }
+        currentOps = [];
+        y = topY;
+      }
+
+      entries.forEach((entry) => {
+        if (entry.type === 'gap') {
+          y -= entry.pts;
+          if (y < bottomY) startNewPage();
+          return;
+        }
+        const needed = entry.size * 1.3 + entry.spaceAfter;
+        if (y - needed < bottomY) {
+          startNewPage();
+        }
+        const x = marginX + entry.indent;
+        currentOps.push(`BT /${entry.font} ${entry.size} Tf ${x} ${y.toFixed(1)} Td (${toPdfLiteral(entry.text)}) Tj ET`);
+        y -= needed;
+      });
+
+      if (currentOps.length > 0) {
+        pages.push(currentOps.join('\n'));
+      }
+      if (pages.length === 0) {
+        pages.push(`BT /F1 11 Tf ${marginX} ${topY} Td (${toPdfLiteral('CH2E2 Report')}) Tj ET`);
+      }
+
+      // Assemble PDF 1.4 objects
+      // Object 1: Catalog, Object 2: Pages, Object 3: Helvetica, Object 4: Helvetica-Bold
+      const objects = [];
+      const pageObjNums = [];
+      let nextObjId = 5;
+
+      pages.forEach((streamText) => {
+        const contentObjId = nextObjId++;
+        const pageObjId = nextObjId++;
+        pageObjNums.push(pageObjId);
+        objects.push({ id: contentObjId, body: `<< /Length ${streamText.length} >>\nstream\n${streamText}\nendstream` });
+        objects.push({
+          id: pageObjId,
+          body: `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contentObjId} 0 R >>`
+        });
+      });
+
+      objects.unshift(
+        { id: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+        { id: 2, body: `<< /Type /Pages /Kids [${pageObjNums.map((n) => `${n} 0 R`).join(' ')}] /Count ${pageObjNums.length} >>` },
+        { id: 3, body: '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>' },
+        { id: 4, body: '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>' }
+      );
+
+      objects.sort((a, b) => a.id - b.id);
+
+      let pdf = '%PDF-1.4\n';
+      const offsets = [0];
+
+      objects.forEach((obj) => {
+        offsets[obj.id] = pdf.length;
+        pdf += `${obj.id} 0 obj\n${obj.body}\nendobj\n`;
+      });
+
+      const xrefStart = pdf.length;
+      const totalObjs = objects.length + 1;
+      pdf += `xref\n0 ${totalObjs}\n`;
+      pdf += '0000000000 65535 f \n';
+      for (let i = 1; i < totalObjs; i++) {
+        const off = String(offsets[i] || 0).padStart(10, '0');
+        pdf += `${off} 00000 n \n`;
+      }
+      pdf += `trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+
+      return new Blob([pdf], { type: 'application/pdf' });
+    }
+
+    function downloadPdfReport() {
+      const data = buildReportData();
+      const blob = buildPdfBlob(data);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `CH2E2-CheckIn-Report-${new Date().toISOString().slice(0, 10)}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast('PDF report (.pdf) downloaded.');
+    }
+
+    function escapeRtf(str) {
+      const text = String(str ?? '');
+      let out = '';
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        if (code === 13) continue;
+        if (code === 10) {
+          out += '\\line ';
+        } else if (text[i] === '\\' || text[i] === '{' || text[i] === '}') {
+          out += '\\' + text[i];
+        } else if (code >= 32 && code <= 126) {
+          out += text[i];
+        } else {
+          const signedCode = code > 32767 ? code - 65536 : code;
+          out += `\\u${signedCode}?`;
+        }
+      }
+      return out;
+    }
+
+    function buildPrintableText(data) {
+      const lines = [
+        'CH²E² (Pronounced “Chi”) — Perceived Alignment Report',
+        `Generated: ${data.timestamp}`,
+        `Active Lenses: ${data.activeLenses.map((l) => `${l.perceivedTitle} (${l.name})`).join(', ')}`,
+        `Scoring Formula: ${data.weightDesc}`,
+        'Perceived Vantage Note: Scores reflect perceived vantage points from your seat rather than objective absolutes.',
+        '',
+        '1. CH²E² Perceived Alignment Index (0–100)',
+        ...data.lensSummaries.map((ls) => `  • ${ls.perceivedTitle}: ${ls.scoreText} — ${ls.bandLabel}`),
+        '',
+        '2. Factor-by-Factor Perceived Breakdown (1–5 Scale)',
+        ...data.factorRows.map((fr) => {
+          const vals = data.activeLenses.map((l) => `${l.shortLabel}: ${fr.values[l.key]}`).join(' | ');
+          return `  • ${fr.name} [${fr.weight}]: ${vals}`;
+        }),
+        '',
+        `3. Rule-Based Diagnostic Readout (${data.statusPill})`,
+        ...data.diagnostics.map((d) => `  • [${d.tag}] ${d.title}\n    ${d.body}`)
+      ];
+
+      if (data.frictionNote) {
+        lines.push('', '4. Recorded Concrete Friction Note', `  “${data.frictionNote}”`);
+      }
+
+      lines.push(
+        '',
+        'Structural Note: In the CH²E² model, Endurance acts as the primary stabilizing bridge that correlates strongly with how well the other four factors hold up over time.'
+      );
+
+      return lines.join('\n');
+    }
+
+    function renderPrintFallbackModal(data) {
+      const modal = document.getElementById('print-fallback-modal');
+      const body = document.getElementById('print-modal-body');
+
+      body.innerHTML = `
+        <div class="rounded-xl bg-[#f8f7f4] border border-[#e2e0d8] p-3 text-xs text-slate-600">
+          <div><strong class="text-slate-900">Generated:</strong> ${escapeHtml(data.timestamp)}</div>
+          <div><strong class="text-slate-900">Active Lenses:</strong> ${escapeHtml(data.activeLenses.map((l) => l.perceivedTitle).join(', '))}</div>
+          <div><strong class="text-slate-900">Formula:</strong> ${escapeHtml(data.weightDesc)}</div>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700">
+          <strong class="text-slate-900">Perceived Vantage Reminder:</strong> Every rating below reflects how work is perceived from your seat—not an objective audit.
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">1. Perceived Alignment Index (0–100)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${data.lensSummaries.map((ls) => `
+              <div class="rounded-xl border border-[#e2e0d8] p-3 bg-white">
+                <div class="text-xs font-bold text-slate-900">${escapeHtml(ls.perceivedTitle)}</div>
+                <div class="font-mono-num text-base font-bold text-slate-900 mt-0.5">${escapeHtml(ls.scoreText)}</div>
+                <div class="text-xs text-slate-600">${escapeHtml(ls.bandLabel)}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">2. Factor-by-Factor Perceived Breakdown (1–5)</h3>
+          <div class="overflow-x-auto border border-[#e2e0d8] rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-[#f8f7f4] border-b border-[#e2e0d8]">
+                <tr>
+                  <th class="p-2 font-bold text-slate-700">Factor</th>
+                  <th class="p-2 font-bold text-slate-700">Weight</th>
+                  ${data.activeLenses.map((l) => `<th class="p-2 font-bold text-slate-700">${escapeHtml(l.shortLabel)}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#e2e0d8]">
+                ${data.factorRows.map((fr) => `
+                  <tr>
+                    <td class="p-2 font-semibold text-slate-900">${escapeHtml(fr.name)}</td>
+                    <td class="p-2 font-mono-num text-slate-600">${escapeHtml(fr.weight)}</td>
+                    ${data.activeLenses.map((l) => `<td class="p-2 font-mono-num text-slate-800">${escapeHtml(fr.values[l.key])}</td>`).join('')}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">3. Rule-Based Diagnostic Readout (${escapeHtml(data.statusPill)})</h3>
+          <div class="space-y-2">
+            ${data.diagnostics.map((d) => `
+              <div class="rounded-xl border border-[#e2e0d8] bg-[#faf9f6] p-3">
+                <div class="text-xs font-bold text-slate-900">[${escapeHtml(d.tag)}] ${escapeHtml(d.title)}</div>
+                <p class="text-xs text-slate-700 mt-1">${escapeHtml(d.body)}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        ${data.frictionNote ? `
+          <div class="rounded-xl bg-[#fffbeb] border border-[#fcd34d] p-3">
+            <div class="text-xs font-bold text-amber-950 mb-1">4. Recorded Concrete Friction Note</div>
+            <p class="text-xs italic text-slate-900">“${escapeHtml(data.frictionNote)}”</p>
+          </div>
+        ` : ''}
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePrintFallbackModal() {
+      const modal = document.getElementById('print-fallback-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function triggerPrintPdf() {
+      updatePrintMetadata();
+      const data = buildReportData();
+      const inIframe = window.self !== window.top;
+
+      if (inIframe) {
+        // In sandboxed preview frames where window.print() is blocked, generate a real .pdf
+        // download right away and show the preview modal for quick inspection/copying.
+        downloadPdfReport();
+        renderPrintFallbackModal(data);
+        return;
+      }
+
+      try {
+        window.print();
+        showToast('Print dialog triggered.');
+      } catch (err) {
+        downloadPdfReport();
+      }
+    }
+
+    function downloadWordDoc() {
+      const data = buildReportData();
+
+      const rtfParts = [
+        '{\\rtf1\\ansi\\deff0',
+        '{\\fonttbl{\\f0\\fnil\\fcharset0 Calibri;}{\\f1\\fnil\\fcharset0 Arial;}}',
+        '\\f0\\fs22',
+        `\\b\\fs32 ${escapeRtf('CH²E² (Pronounced “Chi”) — Perceived Alignment Report')}\\b0\\fs22\\line `,
+        `\\fs19\\cf1 ${escapeRtf(`Generated: ${data.timestamp}`)}\\line `,
+        `${escapeRtf(`Active Lenses: ${data.activeLenses.map((l) => `${l.perceivedTitle} (${l.name})`).join(', ')}`)}\\line `,
+        `${escapeRtf(`Formula: ${data.weightDesc}`)}\\fs22\\cf0\\par `,
+        `\\b ${escapeRtf('Perceived Vantage Reminder:')}\\b0 ${escapeRtf('All scores in this report reflect perceived vantage points from your seat rather than objective absolutes. Divergences highlight where expectations, visibility, or support differ across levels.')}\\par `,
+        `\\b\\fs26 ${escapeRtf('1. CH²E² Perceived Alignment Index (0–100)')}\\b0\\fs22\\par `,
+        ...data.lensSummaries.map((ls) =>
+          `\\bullet  \\b ${escapeRtf(ls.perceivedTitle)}\\b0 : \\b ${escapeRtf(ls.scoreText)}\\b0  (${escapeRtf(ls.bandLabel)})\\par `
+        ),
+        `\\par \\b\\fs26 ${escapeRtf('2. Factor-by-Factor Perceived Breakdown (1–5 Scale)')}\\b0\\fs22\\par `,
+        ...data.factorRows.map((fr) => {
+          const vals = data.activeLenses.map((l) => `${l.shortLabel}: ${fr.values[l.key]}`).join(' | ');
+          return `\\bullet  \\b ${escapeRtf(fr.name)}\\b0  [${escapeRtf(fr.weight)}] — ${escapeRtf(vals)}\\par `;
+        }),
+        `\\par \\b\\fs26 ${escapeRtf(`3. Rule-Based Diagnostic Readout (${data.statusPill})` )}\\b0\\fs22\\par `,
+        ...data.diagnostics.map((d) =>
+          `\\bullet  \\b [${escapeRtf(d.tag)}] ${escapeRtf(d.title)}\\b0 \\line     ${escapeRtf(d.body)}\\par `
+        ),
+        data.frictionNote
+          ? `\\par \\b\\fs26 ${escapeRtf('4. Recorded Concrete Friction Note')}\\b0\\fs22\\par \\i ${escapeRtf(`“${data.frictionNote}”`)}\\i0\\par `
+          : '',
+        `\\par \\fs19 ${escapeRtf('Structural Note: In the CH²E² model, Endurance acts as the primary stabilizing bridge that correlates strongly with how well the other four factors hold up over time.')}\\fs22\\par `,
+        '}'
+      ];
+
+      const rtfContent = rtfParts.join('');
+      const blob = new Blob([rtfContent], { type: 'application/rtf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `CH2E2-CheckIn-Report-${new Date().toISOString().slice(0, 10)}.rtf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Rich text report (.rtf) downloaded for Word & Pages.');
+    }
+
+    function copySummaryToClipboard() {
+      const data = buildReportData();
+      const text = buildPrintableText(data);
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Summary copied to clipboard.');
+      } catch (err) {
+        showToast('Unable to copy automatically in this browser.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimeoutId = null;
+    function showToast(message) {
+      const banner = document.getElementById('toast-banner');
+      const msgEl = document.getElementById('toast-message');
+      if (!banner || !msgEl) return;
+
+      msgEl.textContent = message;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+
+      if (toastTimeoutId) {
+        clearTimeout(toastTimeoutId);
+      }
+      toastTimeoutId = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 2800);
+    }
+
+    function resetCheckIn() {
+      state = {
+        enabledLenses: {
+          self: true,
+          team: true,
+          dept: false,
+          org: true
+        },
+        visiblePolygons: {
+          self: true,
+          team: true,
+          dept: true,
+          org: true
+        },
+        currentStep: 0,
+        expandAll: false,
+        useWeighted: true,
+        scores: createDefaultScores(),
+        frictionNote: ''
+      };
+
+      const noteTextarea = document.getElementById('friction-note-textarea');
+      const charCounter = document.getElementById('friction-char-count');
+      if (noteTextarea) noteTextarea.value = '';
+      if (charCounter) charCounter.textContent = '0 / 280';
+
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {
+        // Ignore storage errors
+      }
+
+      renderAll();
+      showToast('Check-in reset to defaults.');
+    }
+
+    function bindEvents() {
+      document.getElementById('btn-reset').addEventListener('click', resetCheckIn);
+
+      document.getElementById('btn-expand-all').addEventListener('click', () => {
+        state.expandAll = !state.expandAll;
+        saveState();
+        renderFactorStepperAndCards();
+      });
+
+      document.getElementById('btn-prev-factor').addEventListener('click', () => {
+        if (state.currentStep > 0) {
+          state.expandAll = false;
+          state.currentStep--;
+          saveState();
+          renderFactorStepperAndCards();
+        }
+      });
+
+      document.getElementById('btn-next-factor').addEventListener('click', () => {
+        if (state.currentStep < FACTORS.length - 1) {
+          state.expandAll = false;
+          state.currentStep++;
+          saveState();
+          renderFactorStepperAndCards();
+        }
+      });
+
+      const btnWeightCore = document.getElementById('btn-weight-core');
+      const btnWeightEqual = document.getElementById('btn-weight-equal');
+
+      function syncWeightButtons() {
+        btnWeightCore.setAttribute('aria-pressed', String(state.useWeighted));
+        btnWeightEqual.setAttribute('aria-pressed', String(!state.useWeighted));
+
+        btnWeightCore.className = state.useWeighted
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+
+        btnWeightEqual.className = !state.useWeighted
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      }
+
+      btnWeightCore.addEventListener('click', () => {
+        state.useWeighted = true;
+        saveState();
+        syncWeightButtons();
+        renderAlignmentIndex();
+        updatePrintMetadata();
+      });
+
+      btnWeightEqual.addEventListener('click', () => {
+        state.useWeighted = false;
+        saveState();
+        syncWeightButtons();
+        renderAlignmentIndex();
+        updatePrintMetadata();
+      });
+
+      syncWeightButtons();
+
+      const noteTextarea = document.getElementById('friction-note-textarea');
+      const charCounter = document.getElementById('friction-char-count');
+      noteTextarea.value = state.frictionNote || '';
+      charCounter.textContent = `${(state.frictionNote || '').length} / 280`;
+
+      noteTextarea.addEventListener('input', (e) => {
+        state.frictionNote = e.target.value;
+        charCounter.textContent = `${state.frictionNote.length} / 280`;
+        saveState();
+        renderDiagnostics();
+        updatePrintMetadata();
+      });
+
+      document.getElementById('btn-print').addEventListener('click', triggerPrintPdf);
+      document.getElementById('btn-bottom-print').addEventListener('click', triggerPrintPdf);
+
+      document.getElementById('btn-close-print-modal').addEventListener('click', closePrintFallbackModal);
+      document.getElementById('print-fallback-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'print-fallback-modal') closePrintFallbackModal();
+      });
+      document.getElementById('btn-modal-trigger-print').addEventListener('click', () => {
+        downloadPdfReport();
+      });
+      document.getElementById('btn-modal-copy-text').addEventListener('click', () => {
+        const text = buildPrintableText(buildReportData());
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Printable report text copied to clipboard.');
+        } catch (err) {
+          showToast('Clipboard access unavailable in this browser.');
+        }
+        document.body.removeChild(ta);
+      });
+
+      document.getElementById('btn-word').addEventListener('click', downloadWordDoc);
+      document.getElementById('btn-bottom-word').addEventListener('click', downloadWordDoc);
+
+      document.getElementById('btn-copy').addEventListener('click', copySummaryToClipboard);
+      document.getElementById('btn-bottom-copy').addEventListener('click', copySummaryToClipboard);
+    }
+
+    // Initialize Application
+    loadState();
+    bindEvents();
+    renderAll();
+  </script>
+</body>
+</html>
+```
