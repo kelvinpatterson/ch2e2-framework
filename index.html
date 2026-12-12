@@ -1,0 +1,265 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CH²E² Framework · Closing the Intent–Reality Gap</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #f8f7f4;
+      --bg-surface: #ffffff;
+      --ink-primary: #181b20;
+      --border-subtle: #e2e0d8;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#e2e0d8]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <a href="#" class="flex items-center gap-2.5">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase bg-[#181b20] text-white font-mono-num">
+          CH²E²
+        </span>
+        <span class="text-sm font-bold text-[#181b20]">Engagement Through Friendship</span>
+      </a>
+
+      <nav class="flex flex-wrap items-center gap-4 text-xs sm:text-sm font-medium text-slate-600">
+        <a href="#research" class="hover:text-[#181b20] transition">Research</a>
+        <a href="#pentad" class="hover:text-[#181b20] transition">The Pentad</a>
+        <a href="#about" class="hover:text-[#181b20] transition">Bio</a>
+        <a href="#writing" class="hover:text-[#181b20] transition">Writing</a>
+        <a href="./app.html"
+           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#181b20] text-white hover:bg-slate-800 transition shadow-xs">
+          Launch Check-In Tool →
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
+
+    <!-- Hero Section -->
+    <section class="bg-white rounded-3xl border border-[#e2e0d8] p-6 sm:p-10 shadow-xs">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f8f7f4] border border-[#e2e0d8] text-xs font-semibold text-slate-700 mb-4">
+        <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+        <span>CH²E² (pronounced “Chi”) · Relational Alignment Research &amp; Diagnostic Tool</span>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-[#181b20] leading-tight max-w-3xl">
+        Closing the Intent–Reality Gap in Modern Organizations
+      </h1>
+
+      <p class="text-sm sm:text-base text-slate-600 mt-4 leading-relaxed max-w-3xl">
+        Organizations routinely articulate high-minded commitments around trust, care, and human connection—yet people experience a sharp gap between stated intent and lived daily reality. <strong class="text-slate-900 font-semibold">CH²E²</strong> and the five-factor <strong class="text-slate-900 font-semibold">Friendship Pentad</strong> offer a practical diagnostic mirror to locate where alignment holds up—and where friction builds—across organizational vantage points.
+      </p>
+
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <a href="./app.html"
+           class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-[#181b20] text-white hover:bg-slate-800 transition shadow-xs">
+          Open Interactive Check-In Tool →
+        </a>
+        <a href="#research"
+           class="inline-flex items-center justify-center px-5 py-3 rounded-xl text-sm font-semibold border border-[#e2e0d8] bg-[#f8f7f4] text-slate-800 hover:bg-slate-200/70 transition">
+          Explore the Research Context
+        </a>
+      </div>
+    </section>
+
+    <!-- Research Context Section -->
+    <section id="research" class="bg-white rounded-3xl border border-[#e2e0d8] p-6 sm:p-8 shadow-xs space-y-6">
+      <div>
+        <div class="font-mono-num text-xs font-bold uppercase tracking-wider text-slate-500">01 · Research Lineage</div>
+        <h2 class="text-xl sm:text-2xl font-bold text-[#181b20] mt-1">Why Relational Alignment Matters</h2>
+      </div>
+
+      <p class="text-sm text-slate-700 leading-relaxed">
+        Originating in Kelvin Patterson’s 2013–2014 SCAD MFA Design Management thesis, <em>Engagement Through Friendship</em>, the CH²E² framework evaluates relational health across internal teams, external stakeholders, and the people sitting right on the boundary—<strong>the insider at the seam</strong>—where organizational policies and automated workflows meet real human consequences.
+      </p>
+
+      <!-- Three Lenses of Friction -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+        <div class="rounded-2xl bg-[#f8f7f4] border border-[#e2e0d8] p-4">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#c2410c]"></span>
+            <h3 class="text-sm font-bold text-slate-900">1. Internal Friction (Inside-Out)</h3>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Misaligned goals, fragmented handoffs, and rigid internal rules create quiet drag across teams long before external stakeholders see a symptom.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-[#f8f7f4] border border-[#e2e0d8] p-4">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#1d4ed8]"></span>
+            <h3 class="text-sm font-bold text-slate-900">2. External Perception (Outside-In)</h3>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            When automated gates, opaque decisions, or rigid processes collide with stated promises, external trust and harmony erode quickly.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-[#f8f7f4] border border-[#e2e0d8] p-4">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#0f766e]"></span>
+            <h3 class="text-sm font-bold text-slate-900">3. The Insider at the Seam</h3>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Frontline and boundary roles sit where internal constraints meet human impact—spotting gaps first while absorbing the strain of misalignment.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Five-Factor Friendship Pentad -->
+    <section id="pentad" class="bg-white rounded-3xl border border-[#e2e0d8] p-6 sm:p-8 shadow-xs space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div class="font-mono-num text-xs font-bold uppercase tracking-wider text-slate-500">02 · Diagnostic Framework</div>
+          <h2 class="text-xl sm:text-2xl font-bold text-[#181b20] mt-1">The Five-Factor Friendship Pentad</h2>
+        </div>
+        <a href="./app.html" class="text-xs font-semibold text-teal-800 hover:underline">
+          Map your own vantage points in the tool →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="rounded-2xl border border-[#e2e0d8] bg-[#faf9f6] p-4">
+          <span class="font-mono-num text-xs font-bold px-2 py-0.5 rounded bg-white border border-[#e2e0d8] text-slate-800">H</span>
+          <h3 class="text-sm font-bold text-slate-900 mt-2">Honour</h3>
+          <p class="text-xs text-slate-600 mt-1 leading-relaxed">Matching everyday actions to stated commitments, even when no one is watching.</p>
+        </div>
+
+        <div class="rounded-2xl border border-[#e2e0d8] bg-[#faf9f6] p-4">
+          <span class="font-mono-num text-xs font-bold px-2 py-0.5 rounded bg-white border border-[#e2e0d8] text-slate-800">C</span>
+          <h3 class="text-sm font-bold text-slate-900 mt-2">Cooperation</h3>
+          <p class="text-xs text-slate-600 mt-1 leading-relaxed">Sharing the load fairly across boundaries rather than pushing friction onto others.</p>
+        </div>
+
+        <div class="rounded-2xl border border-amber-300 bg-amber-50/50 p-4">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-mono-num text-xs font-bold px-2 py-0.5 rounded bg-white border border-amber-200 text-amber-900">E_end</span>
+            <span class="font-mono-num text-[10px] font-bold text-amber-900">1.5×</span>
+          </div>
+          <h3 class="text-sm font-bold text-slate-900 mt-2">Endurance</h3>
+          <p class="text-xs text-slate-600 mt-1 leading-relaxed">Holding up under sustained pressure without relying on burnout or heroics.</p>
+        </div>
+
+        <div class="rounded-2xl border border-[#e2e0d8] bg-[#faf9f6] p-4">
+          <span class="font-mono-num text-xs font-bold px-2 py-0.5 rounded bg-white border border-[#e2e0d8] text-slate-800">E_ent</span>
+          <h3 class="text-sm font-bold text-slate-900 mt-2">Enthusiasm</h3>
+          <p class="text-xs text-slate-600 mt-1 leading-relaxed">Bringing genuine, constructive energy rather than merely going through the motions.</p>
+        </div>
+
+        <div class="rounded-2xl border border-amber-300 bg-amber-50/50 p-4">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-mono-num text-xs font-bold px-2 py-0.5 rounded bg-white border border-amber-200 text-amber-900">Ha</span>
+            <span class="font-mono-num text-[10px] font-bold text-amber-900">1.5×</span>
+          </div>
+          <h3 class="text-sm font-bold text-slate-900 mt-2">Harmony</h3>
+          <p class="text-xs text-slate-600 mt-1 leading-relaxed">Navigating disagreements and edge cases smoothly without rigid gridlock.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bio & Writing Split Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Bio Card -->
+      <section id="about" class="lg:col-span-7 bg-white rounded-3xl border border-[#e2e0d8] p-6 sm:p-8 shadow-xs flex flex-col justify-between gap-4">
+        <div>
+          <div class="font-mono-num text-xs font-bold uppercase tracking-wider text-slate-500">03 · About the Author</div>
+          <h2 class="text-xl font-bold text-[#181b20] mt-1">Kelvin Patterson</h2>
+          <p class="text-xs font-semibold text-slate-500 mt-0.5">Design Management · Organizational Alignment · Human-Centered Systems</p>
+
+          <p class="text-sm text-slate-700 mt-4 leading-relaxed">
+            Kelvin Patterson is a design leader and researcher exploring how organizational systems, service workflows, and emerging AI tools either strengthen or strain human trust. He holds an MFA in Design Management from the Savannah College of Art and Design (SCAD), where he originally formulated the CH²E² framework and Friendship Pentad.
+          </p>
+          <p class="text-sm text-slate-700 mt-3 leading-relaxed">
+            His work focuses on translating abstract organizational values into practical, observable habits—giving teams and leaders clear mirrors to spot intent–reality gaps before they harden into systemic friction.
+          </p>
+        </div>
+
+        <div class="pt-3 border-t border-[#e2e0d8] flex flex-wrap items-center gap-3 text-xs text-slate-600">
+          <span>Questions or pilot feedback?</span>
+          <a href="https://github.com/kelvinpatterson/ch2e2-framework" target="_blank" rel="noopener noreferrer"
+             class="font-semibold text-[#181b20] underline hover:text-teal-800">
+            View Repository on GitHub ↗
+          </a>
+        </div>
+      </section>
+
+      <!-- Writing & Future Articles Card -->
+      <section id="writing" class="lg:col-span-5 bg-white rounded-3xl border border-[#e2e0d8] p-6 sm:p-8 shadow-xs flex flex-col justify-between gap-4">
+        <div>
+          <div class="font-mono-num text-xs font-bold uppercase tracking-wider text-slate-500">04 · Writing &amp; Essays</div>
+          <h2 class="text-xl font-bold text-[#181b20] mt-1">Articles &amp; Working Papers</h2>
+          <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+            Ongoing reflections on relational alignment, design systems, and AI-mediated workflows.
+          </p>
+
+          <div class="mt-4 space-y-3">
+            <div class="rounded-2xl bg-[#f8f7f4] border border-[#e2e0d8] p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Working White Paper</div>
+              <div class="text-sm font-bold text-slate-900 mt-0.5">
+                Engagement Through Friendship: Closing the Intent–Reality Gap in Modern Organizations
+              </div>
+              <p class="text-xs text-slate-600 mt-1">
+                Foundational paper introducing CH²E², three friction lenses, and contemporary case studies.
+              </p>
+            </div>
+
+            <div class="rounded-2xl border border-dashed border-slate-300 p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Upcoming on Medium</div>
+              <div class="text-sm font-semibold text-slate-800 mt-0.5">
+                More essays &amp; field notes coming soon
+              </div>
+              <p class="text-xs text-slate-500 mt-1">
+                Future Medium articles and case reflections will be linked directly here as they publish.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <a href="./app.html"
+           class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#f8f7f4] border border-[#e2e0d8] text-slate-900 hover:bg-slate-200/70 transition">
+          Try the CH²E² Check-In Prototype →
+        </a>
+      </section>
+
+    </div>
+
+  </main>
+
+  <footer class="border-t border-[#e2e0d8] bg-white py-5 mt-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>© Kelvin Patterson · CH²E² Framework &amp; Comparative Mapping Tool</span>
+      <span>Built for reflection, dialogue, and practical alignment.</span>
+    </div>
+  </footer>
+
+</body>
+</html>
+```
