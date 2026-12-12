@@ -3,47 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CH²E² Framework · Closing the Intent–Reality Gap</title>
+  <title>CH²E² (Chi) · Engagement Through Friendship &amp; Relational Alignment</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg-canvas: #f8f7f4;
-      --bg-surface: #ffffff;
-      --ink-primary: #181b20;
-      --border-subtle: #e2e0d8;
-    }
-
     html {
       scroll-behavior: smooth;
-      /* Balanced clearance below sticky header on mobile and desktop */
-      scroll-padding-top: 6rem;
+      --header-height: 112px;
+      --grid-gap: 24px;
+      scroll-padding-top: calc(var(--header-height) + var(--grid-gap));
     }
 
-    @media (min-width: 640px) {
-      html {
-        scroll-padding-top: 4rem;
-      }
-    }
-
-    section[id],
-    div[id] {
-      scroll-margin-top: 6rem;
-    }
-
-    @media (min-width: 640px) {
-      section[id],
-      div[id] {
-        scroll-margin-top: 4rem;
-      }
+    /* Native fallback if JS is disabled */
+    section[id] {
+      scroll-margin-top: calc(var(--header-height) + var(--grid-gap));
     }
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-canvas);
-      color: var(--ink-primary);
+      background-color: #f8f7f4;
+      color: #181b20;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -55,21 +36,31 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Sticky Navigation Header -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#e2e0d8]">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <a href="#" class="flex items-center gap-2.5">
-        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase bg-[#181b20] text-white font-mono-num">
+  <!-- Sticky Top Navigation Shell -->
+  <header id="site-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#e2e0d8]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2.5 min-w-0">
+        <span class="font-mono-num text-xs font-bold px-2.5 py-1 rounded-full bg-[#181b20] text-white shrink-0">
           CH²E²
         </span>
-        <span class="text-sm font-bold text-[#181b20]">Engagement Through Friendship</span>
+        <span class="text-sm sm:text-base font-bold tracking-tight text-[#181b20] truncate">
+          Engagement Through Friendship
+        </span>
       </a>
 
-      <nav class="flex flex-wrap items-center gap-3.5 sm:gap-4 text-xs sm:text-sm font-medium text-slate-600">
-        <a href="#research" class="hover:text-[#181b20] transition">Research</a>
-        <a href="#pentad" class="hover:text-[#181b20] transition">The Pentad</a>
-        <a href="#about" class="hover:text-[#181b20] transition">Bio</a>
-        <a href="#writing" class="hover:text-[#181b20] transition">Writing</a>
+      <nav aria-label="Primary Navigation" class="flex flex-wrap items-center gap-2 sm:gap-4 text-xs sm:text-sm font-medium text-slate-700">
+        <a href="#research" class="px-2 py-1 rounded-lg hover:text-[#181b20] hover:bg-[#f8f7f4] transition">
+          Research
+        </a>
+        <a href="#pentad" class="px-2 py-1 rounded-lg hover:text-[#181b20] hover:bg-[#f8f7f4] transition">
+          The Pentad
+        </a>
+        <a href="#about" class="px-2 py-1 rounded-lg hover:text-[#181b20] hover:bg-[#f8f7f4] transition">
+          Bio
+        </a>
+        <a href="#writing" class="px-2 py-1 rounded-lg hover:text-[#181b20] hover:bg-[#f8f7f4] transition">
+          Writing
+        </a>
         <a href="./app.html"
            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#181b20] text-white hover:bg-slate-800 transition shadow-xs">
           Launch Check-In Tool →
@@ -78,7 +69,8 @@
     </div>
   </header>
 
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
+  <!-- Main Content: Consistent 24px (3 × 8px) vertical spacing between all cards -->
+  <main id="top" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-6 pb-24 flex flex-col gap-6">
 
     <!-- Hero Section -->
     <section class="bg-white rounded-3xl border border-[#e2e0d8] p-6 sm:p-10 shadow-xs">
@@ -107,7 +99,7 @@
       </div>
     </section>
 
-    <!-- Research Context Section -->
+    <!-- Section 01: Research Context -->
     <section id="research" class="bg-white rounded-3xl border border-[#e2e0d8] p-6 sm:p-8 shadow-xs space-y-6">
       <div>
         <div class="font-mono-num text-xs font-bold uppercase tracking-wider text-slate-500">01 · Research Lineage</div>
@@ -152,7 +144,7 @@
       </div>
     </section>
 
-    <!-- Five-Factor Friendship Pentad -->
+    <!-- Section 02: Five-Factor Friendship Pentad -->
     <section id="pentad" class="bg-white rounded-3xl border border-[#e2e0d8] p-6 sm:p-8 shadow-xs space-y-5">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -203,10 +195,10 @@
       </div>
     </section>
 
-    <!-- Bio & Writing Split Section -->
-    <div id="bio-writing" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Sections 03 & 04: Bio & Writing (24px gap on mobile and desktop) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-      <!-- Bio Card -->
+      <!-- Section 03: Bio Card -->
       <section id="about" class="lg:col-span-7 bg-white rounded-3xl border border-[#e2e0d8] p-6 sm:p-8 shadow-xs flex flex-col justify-between gap-4">
         <div>
           <div class="font-mono-num text-xs font-bold uppercase tracking-wider text-slate-500">03 · About the Author</div>
@@ -230,7 +222,7 @@
         </div>
       </section>
 
-      <!-- Writing & Future Articles Card -->
+      <!-- Section 04: Writing & Future Articles Card -->
       <section id="writing" class="lg:col-span-5 bg-white rounded-3xl border border-[#e2e0d8] p-6 sm:p-8 shadow-xs flex flex-col justify-between gap-4">
         <div>
           <div class="font-mono-num text-xs font-bold uppercase tracking-wider text-slate-500">04 · Writing &amp; Essays</div>
@@ -272,12 +264,87 @@
 
   </main>
 
-  <footer class="border-t border-[#e2e0d8] bg-white py-5 mt-8">
+  <footer class="border-t border-[#e2e0d8] bg-white pt-6 pb-48">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <span>© Kelvin Patterson · CH²E² Framework &amp; Comparative Mapping Tool</span>
-      <span>Built for reflection, dialogue, and practical alignment.</span>
+      <span>CH²E² (pronounced “Chi”) · Engagement Through Friendship Framework</span>
+      <a href="./app.html" class="font-semibold text-slate-700 hover:text-[#181b20] transition">
+        Launch Check-In Tool →
+      </a>
     </div>
   </footer>
 
+  <script>
+    /**
+     * Exact 24px (3 × 8px grid) anchor alignment below the sticky header.
+     * Intercepts in-page #hash clicks and initial hash URLs so every section
+     * card's top border lands exactly 24px below the live bottom edge of #site-header.
+     */
+    (function exactHeaderAnchorScroll() {
+      const GAP_PX = 24;
+      const header = document.getElementById('site-header');
+      const root = document.documentElement;
+      if (!header || !root) return;
+
+      function getHeaderBottom() {
+        const rect = header.getBoundingClientRect();
+        const h = Math.ceil(rect.bottom > 0 ? rect.bottom : rect.height);
+        if (h > 0) {
+          root.style.setProperty('--header-height', `${h}px`);
+        }
+        return h;
+      }
+
+      function scrollToTarget(targetEl, smooth) {
+        if (!targetEl) return;
+        const headerBottom = getHeaderBottom();
+        const targetTop = targetEl.getBoundingClientRect().top + window.pageYOffset;
+        const destination = Math.max(0, Math.round(targetTop - headerBottom - GAP_PX));
+
+        window.scrollTo({
+          top: destination,
+          behavior: smooth ? 'smooth' : 'auto'
+        });
+      }
+
+      document.querySelectorAll('a[href^="#"]').forEach((link) => {
+        link.addEventListener('click', (e) => {
+          const hash = link.getAttribute('href');
+          if (!hash || hash === '#') return;
+          if (hash === '#top') {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            history.replaceState(null, '', '#top');
+            return;
+          }
+          const targetEl = document.getElementById(hash.slice(1));
+          if (!targetEl) return;
+
+          e.preventDefault();
+          scrollToTarget(targetEl, true);
+          history.replaceState(null, '', hash);
+        });
+      });
+
+      getHeaderBottom();
+
+      if (window.location.hash && window.location.hash.length > 1) {
+        const initialTarget = document.getElementById(window.location.hash.slice(1));
+        if (initialTarget) {
+          requestAnimationFrame(() => scrollToTarget(initialTarget, false));
+          window.addEventListener('load', () => scrollToTarget(initialTarget, false), { once: true });
+        }
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const observer = new ResizeObserver(() => getHeaderBottom());
+        observer.observe(header);
+      }
+
+      window.addEventListener('resize', getHeaderBottom, { passive: true });
+      window.addEventListener('orientationchange', () => {
+        setTimeout(getHeaderBottom, 120);
+      }, { passive: true });
+    })();
+  </script>
 </body>
 </html>
