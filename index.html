@@ -19,7 +19,6 @@
   />
   <style>
     :root {
-      /* 8px Grid Vertical Rhythm */
       --grid-unit: 8px;
       --section-gap: 24px;
       --header-height: 76px;
@@ -36,7 +35,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* High-contrast active state for single-word section navigation links */
     .nav-link-active {
       background-color: #111315 !important;
       color: #ffffff !important;
@@ -88,24 +86,25 @@
     </div>
   </header>
 
-  <!-- Main Content (strict 24px / 3 × 8px vertical spacing scale) -->
+  <!-- Main Content -->
   <main id="top" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-6 pb-8 space-y-6">
 
     <!-- Hero Section -->
     <section class="bg-white border border-[#e2e0d8] rounded-3xl p-6 sm:p-10 shadow-sm">
       <div class="max-w-3xl">
-        <p class="text-xs font-bold uppercase tracking-widest text-[#4a4f57] mb-3">
-          CH²E² (pronounced “Chi”) · Relational Alignment Research &amp; Diagnostic Tool
-        </p>
+        <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-[#f8f7f4] border border-[#e2e0d8] mb-4">
+          <span class="text-xs font-extrabold tracking-wide text-[#111315]">
+            CH²E² (pronounced “Chi”)
+          </span>
+          <span class="text-xs text-[#4a4f57]">
+            · <strong class="text-[#111315]">C</strong>ooperation, <strong class="text-[#111315]">H</strong>onour, <strong class="text-[#111315]">H</strong>armony, <strong class="text-[#111315]">E</strong>ndurance, <strong class="text-[#111315]">E</strong>nthusiasm — inspired by <em>Chi</em> (vital relational energy and healthy flow)
+          </span>
+        </div>
         <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#111315] leading-[1.12] mb-5">
-          Closing the Intent–Reality Gap in Modern Organizations
+          Check If Your Organization’s Promise Matches Daily Reality
         </h1>
         <p class="text-base sm:text-lg text-[#4a4f57] leading-relaxed mb-7">
-          Organizations rarely fail from a lack of stated values. They falter in the daily gap between
-          <strong class="font-semibold text-[#111315]">strategic intent</strong>,
-          <strong class="font-semibold text-[#111315]">frontline reality</strong>, and
-          <strong class="font-semibold text-[#111315]">external experience</strong>.
-          The <strong class="font-semibold text-[#111315]">CH²E²</strong> framework operationalizes five observable factors—grounded in classical friendship ethics—to surface blind spots across roles before friction hardens into distrust.
+          <strong class="font-semibold text-[#111315]">CH²E²</strong> helps check if what your organization promises matches daily reality—and if <strong class="font-semibold text-[#111315]">you, your team, or department</strong> are in sync on that promise—so you can spot friction early, see where you stand, and decide what to do next.
         </p>
 
         <div class="flex flex-wrap items-center gap-3">
@@ -113,7 +112,7 @@
             href="./app.html"
             class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl text-sm sm:text-base font-bold bg-[#111315] text-white hover:bg-[#262a2f] transition shadow-sm"
           >
-            <span>Open Interactive Check-In Tool</span>
+            <span>Start Your Alignment Check-In</span>
             <span aria-hidden="true">→</span>
           </a>
           <a
@@ -130,14 +129,17 @@
     <section id="research" class="bg-white border border-[#e2e0d8] rounded-3xl p-6 sm:p-8 shadow-sm">
       <div class="max-w-3xl mb-6">
         <p class="text-xs font-bold uppercase tracking-widest text-[#4a4f57] mb-2">
-          01 · Research Lineage
+          01 · Three Vantage Points
         </p>
         <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111315] mb-3">
-          Why Relational Alignment Matters
+          Seeing Where Promise and Reality Align
         </h2>
-        <p class="text-sm sm:text-base text-[#4a4f57] leading-relaxed">
+        <p class="text-sm sm:text-base text-[#4a4f57] leading-relaxed mb-2">
+          Depending on where you sit, you see a different side of whether your organization’s promise matches reality.
+        </p>
+        <p class="text-xs sm:text-sm text-[#4a4f57] leading-relaxed">
           Originating in Kelvin Patterson’s 2013–2014 SCAD MFA Design Management thesis,
-          <em>Engagement Through Friendship</em>, the CH²E² framework evaluates relational health across internal teams, external stakeholders, and the people sitting right on the boundary—<strong class="font-semibold text-[#111315]">the insider at the seam</strong>—where organizational policies and automated workflows meet real human consequences.
+          <em>Engagement Through Friendship</em>, the CH²E² framework evaluates relational alignment across internal teams, external perception, and the people standing right at the boundary.
         </p>
       </div>
 
@@ -145,30 +147,36 @@
         <div class="bg-[#f8f7f4] border border-[#e2e0d8] rounded-2xl p-5">
           <div class="flex items-center gap-2 mb-2">
             <span class="w-2.5 h-2.5 rounded-full bg-[#c2410c]"></span>
-            <h3 class="text-sm font-bold text-[#111315]">1. Internal Friction (Inside-Out)</h3>
+            <h3 class="text-sm font-bold text-[#111315]">
+              1. Looking from the Inside Out <span class="font-normal text-[#4a4f57]">(Your Team &amp; Internal Work)</span>
+            </h3>
           </div>
           <p class="text-xs sm:text-sm text-[#4a4f57] leading-relaxed">
-            Misaligned goals, fragmented handoffs, and rigid internal rules create quiet drag across teams long before external stakeholders see a symptom.
+            How well do your day-to-day workflows, tools, and team habits actually match what the organization says it values?
           </p>
         </div>
 
         <div class="bg-[#f8f7f4] border border-[#e2e0d8] rounded-2xl p-5">
           <div class="flex items-center gap-2 mb-2">
             <span class="w-2.5 h-2.5 rounded-full bg-[#1d4ed8]"></span>
-            <h3 class="text-sm font-bold text-[#111315]">2. External Perception (Outside-In)</h3>
+            <h3 class="text-sm font-bold text-[#111315]">
+              2. Looking from the Outside In <span class="font-normal text-[#4a4f57]">(Customers, Media &amp; the Public)</span>
+            </h3>
           </div>
           <p class="text-xs sm:text-sm text-[#4a4f57] leading-relaxed">
-            When automated gates, opaque decisions, or rigid processes collide with stated promises, external trust and harmony erode quickly.
+            When someone outside your organization interacts with it—or when you hear or read about your organization in the news or media—does that outward experience and public perception align with the promise your organization makes to the world?
           </p>
         </div>
 
         <div class="bg-[#f8f7f4] border border-[#e2e0d8] rounded-2xl p-5">
           <div class="flex items-center gap-2 mb-2">
             <span class="w-2.5 h-2.5 rounded-full bg-[#15803d]"></span>
-            <h3 class="text-sm font-bold text-[#111315]">3. The Insider at the Seam</h3>
+            <h3 class="text-sm font-bold text-[#111315]">
+              3. Standing at the Seam <span class="font-normal text-[#4a4f57]">(Where Rules Meet Real People)</span>
+            </h3>
           </div>
           <p class="text-xs sm:text-sm text-[#4a4f57] leading-relaxed">
-            Frontline and boundary roles sit where internal constraints meet human impact—spotting gaps first while absorbing the strain of misalignment.
+            If your role sits right where company policies, systems, or automated tools meet real human needs, you see both sides—spotting gaps first and feeling the strain when promises and daily reality don’t line up.
           </p>
         </div>
       </div>
@@ -195,12 +203,15 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-        <!-- Factor 1: Honour -->
-        <div class="bg-[#f8f7f4] border border-[#e2e0d8] rounded-2xl p-4 flex flex-col justify-between">
+        <!-- Factor 1: Honour (1.5x Anchor) -->
+        <div class="bg-[#fefce8]/70 border border-[#fde047] rounded-2xl p-4 flex flex-col justify-between">
           <div>
-            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white border border-[#e2e0d8] text-xs font-extrabold text-[#111315] mb-3">
-              H
-            </span>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white border border-[#fde047] text-xs font-extrabold text-[#854d0e]">
+                H
+              </span>
+              <span class="text-[11px] font-bold text-[#854d0e]">Core · 1.5×</span>
+            </div>
             <h3 class="text-base font-bold text-[#111315] mb-1.5">Honour</h3>
             <p class="text-xs text-[#4a4f57] leading-relaxed">
               Matching everyday actions to stated commitments, even when no one is watching.
@@ -211,9 +222,12 @@
         <!-- Factor 2: Cooperation -->
         <div class="bg-[#f8f7f4] border border-[#e2e0d8] rounded-2xl p-4 flex flex-col justify-between">
           <div>
-            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white border border-[#e2e0d8] text-xs font-extrabold text-[#111315] mb-3">
-              C
-            </span>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white border border-[#e2e0d8] text-xs font-extrabold text-[#111315]">
+                C
+              </span>
+              <span class="text-[11px] font-semibold text-[#4a4f57]">Shared Load</span>
+            </div>
             <h3 class="text-base font-bold text-[#111315] mb-1.5">Cooperation</h3>
             <p class="text-xs text-[#4a4f57] leading-relaxed">
               Sharing the load fairly across boundaries rather than pushing friction onto others.
@@ -225,10 +239,10 @@
         <div class="bg-[#fefce8]/70 border border-[#fde047] rounded-2xl p-4 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="inline-flex items-center px-2 h-7 rounded-lg bg-white border border-[#fde047] text-xs font-extrabold text-[#854d0e]">
-                E_end
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white border border-[#fde047] text-xs font-extrabold text-[#854d0e]">
+                E
               </span>
-              <span class="text-[11px] font-bold text-[#854d0e]">1.5×</span>
+              <span class="text-[11px] font-bold text-[#854d0e]">Core · 1.5×</span>
             </div>
             <h3 class="text-base font-bold text-[#111315] mb-1.5">Endurance</h3>
             <p class="text-xs text-[#4a4f57] leading-relaxed">
@@ -237,18 +251,18 @@
           </div>
         </div>
 
-        <!-- Factor 4: Enterprise (1.5x Anchor) -->
-        <div class="bg-[#fefce8]/70 border border-[#fde047] rounded-2xl p-4 flex flex-col justify-between">
+        <!-- Factor 4: Enthusiasm -->
+        <div class="bg-[#f8f7f4] border border-[#e2e0d8] rounded-2xl p-4 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="inline-flex items-center px-2 h-7 rounded-lg bg-white border border-[#fde047] text-xs font-extrabold text-[#854d0e]">
-                E_ent
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white border border-[#e2e0d8] text-xs font-extrabold text-[#111315]">
+                E
               </span>
-              <span class="text-[11px] font-bold text-[#854d0e]">1.5×</span>
+              <span class="text-[11px] font-semibold text-[#4a4f57]">Vital Energy</span>
             </div>
-            <h3 class="text-base font-bold text-[#111315] mb-1.5">Enterprise</h3>
+            <h3 class="text-base font-bold text-[#111315] mb-1.5">Enthusiasm</h3>
             <p class="text-xs text-[#4a4f57] leading-relaxed">
-              Adapting proactively and thoughtfully when conditions shift or constraints tighten.
+              Bringing genuine, constructive energy to the work rather than merely going through the motions.
             </p>
           </div>
         </div>
@@ -256,9 +270,12 @@
         <!-- Factor 5: Harmony -->
         <div class="bg-[#f8f7f4] border border-[#e2e0d8] rounded-2xl p-4 flex flex-col justify-between">
           <div>
-            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white border border-[#e2e0d8] text-xs font-extrabold text-[#111315] mb-3">
-              Ha
-            </span>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white border border-[#e2e0d8] text-xs font-extrabold text-[#111315]">
+                H
+              </span>
+              <span class="text-[11px] font-semibold text-[#4a4f57]">Smooth Fit</span>
+            </div>
             <h3 class="text-base font-bold text-[#111315] mb-1.5">Harmony</h3>
             <p class="text-xs text-[#4a4f57] leading-relaxed">
               Navigating disagreements and edge cases smoothly without rigid gridlock.
@@ -364,7 +381,7 @@
     </div>
   </main>
 
-  <!-- Footer (includes bottom scroll runway so #writing can land cleanly 24px below sticky header on mobile) -->
+  <!-- Footer -->
   <footer class="border-t border-[#e2e0d8] bg-white mt-auto min-h-[48vh]">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#4a4f57]">
       <p>CH²E² (pronounced “Chi”) · Engagement Through Friendship Framework</p>
@@ -375,10 +392,9 @@
     </div>
   </footer>
 
-  <!-- Viewport-Responsive Exact Header-to-Card Anchor Alignment & Active Nav Sync -->
   <script>
     (function () {
-      const GAP_PX = 24; // Exact 3 × 8px clearance below bottom edge of sticky header
+      const GAP_PX = 24;
       const header = document.getElementById('site-header');
       const sectionIds = ['research', 'pentad', 'about', 'writing'];
       const navLinks = Array.from(document.querySelectorAll('.nav-link'));
@@ -428,7 +444,6 @@
         });
       }
 
-      // Intercept internal section links so every viewport lands cleanly 24px below header
       document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
         anchor.addEventListener('click', (event) => {
           const href = anchor.getAttribute('href');
@@ -442,7 +457,6 @@
         });
       });
 
-      // Sync active pill smoothly while scrolling manually
       function updateActiveOnScroll() {
         if (Date.now() < manualLockUntil) return;
         const headerHeight = getHeaderHeight();
@@ -469,7 +483,6 @@
 
       syncHeaderToken();
 
-      // Handle direct URL hash on page load
       if (window.location.hash && window.location.hash.length > 1) {
         const initialId = window.location.hash.slice(1);
         requestAnimationFrame(() => scrollToSectionExact(initialId, false));
