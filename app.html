@@ -114,38 +114,18 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-   <!-- Top Header Bar -->
-  <header class="bg-white border-b border-[#e2e0d8] sticky top-0 z-30 no-print">
+  <!-- Top Header Bar -->
+  <header id="app-header" class="bg-white border-b border-[#e2e0d8] sticky top-0 z-30 no-print">
 
-<div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-      <a href="#top" class="flex items-center gap-2 sm:gap-2.5 group min-w-0 flex-1 sm:flex-initial">
+    <div id="app-header-main" class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+      <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 sm:flex-initial">
         <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold tracking-wide bg-[#111315] text-white shrink-0">
           CH²E²
         </span>
-        <span style="font-size: clamp(0.6875rem, 1.9vw, 0.875rem);" class="font-medium tracking-tight leading-snug text-[#4a4f57] group-hover:text-[#111315] transition">
-          (pronounced “Chi”) — The <h1 class="inline font-bold text-[#111315]">Alignment Check-In</h1> tool for values alignment &amp; gap assessment from your vantage point.
+        <span style="font-size: clamp(0.6875rem, 1.9vw, 0.875rem);" class="font-medium tracking-tight leading-snug text-[#4a4f57] transition">
+          (pronounced “Chi”) — The <span class="font-bold text-[#111315]">Alignment Check-In</span> tool for values alignment &amp; gap assessment from your vantage point.
         </span>
-      </a>
-
-<!--
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wide bg-[#111315] text-white">
-            CH²E²
-          </span>
-          <span class="text-xs sm:text-sm font-medium text-[#4a4f57]">
-            (pronounced “Chi”)
-          </span>
-          <h1 class="text-xs sm:text-sm semibold text-[#111315]">
-           — Alignment Check-In
-          </h1>
-        </div>
-        <p class="text-xs text-[#4a4f57] sm:block mt-0.5">
-    Check-in tool for values alignment &amp; gap assessment
-  </span>
-</div>
--->
+      </div>
 
       <!-- Action Toolbar -->
       <div class="flex flex-wrap items-center gap-2">
@@ -183,13 +163,31 @@
         >
           Copy Summary
         </button>
+        <button
+          id="btn-collapse-header"
+          type="button"
+          aria-expanded="true"
+          class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#4a4f57] hover:text-[#111315] bg-[#faf9f6] hover:bg-[#f1efe9] border border-[#e2e0d8] transition cursor-pointer"
+        >
+          Collapse Header
+        </button>
       </div>
     </div>
 
-    <!-- Step Progress Bar -->
+    <!-- Step Progress Bar + Compact Expand Trigger When Collapsed -->
     <div class="bg-[#faf9f6] border-t border-[#eceae2]">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-2 grid grid-cols-4 gap-1.5" id="wizard-progress-bar">
-        <!-- Populated by JS -->
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2">
+        <div class="flex-1 grid grid-cols-4 gap-1.5" id="wizard-progress-bar">
+          <!-- Populated by JS -->
+        </div>
+        <button
+          id="btn-expand-header-compact"
+          type="button"
+          aria-expanded="true"
+          class="hidden shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-[#111315] bg-white hover:bg-[#f1efe9] border border-[#d4d1c7] transition cursor-pointer"
+        >
+          Expand Header
+        </button>
       </div>
     </div>
   </header>
@@ -204,11 +202,11 @@
 
   <!-- Print-Only Header -->
   <div class="hidden print-only max-w-4xl mx-auto px-6 pt-6 pb-2 border-b border-gray-300">
-    <h1 class="text-2xl font-extrabold">CH²E² (“Chi”) Alignment Check-In Report</h1>
+    <h2 class="text-2xl font-extrabold">CH²E² (“Chi”) Alignment Check-In Report</h2>
     <p class="text-xs text-gray-600 mt-1" id="print-timestamp"></p>
   </div>
 
-  <!-- Print / Save PDF Preview Modal (Works in both standalone browsers and sandboxed previews) -->
+  <!-- Print / Save PDF Preview Modal -->
   <div
     id="pdf-preview-modal"
     role="dialog"
@@ -262,7 +260,7 @@
   </div>
 
   <!-- Main Wizard Container -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6">
+  <main id="top" class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6">
 
     <!-- =========================================================
          STAGE 0: WELCOME / START HERE
@@ -272,23 +270,23 @@
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f8f7f4] border border-[#e2e0d8] text-xs font-bold text-[#111315]">
           <span>Start Here · Welcome to CH²E² (“Chi”)</span>
         </div>
-        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#111315] leading-tight">
-          Welcome to Your Chi Alignment Check-In
-        </h2>
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#111315] leading-tight">
+          Welcome to Your CH²E² Alignment Check-In
+        </h1>
         <p class="text-base sm:text-lg text-[#32363c] leading-relaxed">
           <strong>CH²E²</strong> (pronounced <em>“Chi”</em>) helps check if what your organization promises matches daily reality—and if <strong>you, your team, or department</strong> are in sync on that promise—so you can spot friction early and decide what to do next.
         </p>
         <p class="text-xs sm:text-sm text-[#4a4f57] leading-relaxed bg-[#f8f7f4] border border-[#e2e0d8] rounded-2xl p-4">
-          <strong class="text-[#111315]">What “Chi” stands for:</strong> <strong>C</strong>ooperation, <strong>H</strong>onour, <strong>H</strong>armony, <strong>E</strong>ndurance, and <strong>E</strong>nthusiasm—inspired by <em>Chi</em> (vital energy and healthy flow). This is a non-judgmental mirror to check alignment, not a scorecard judging individuals.
+          <strong class="text-[#111315]">How CH²E² maps to the five factors:</strong> <strong>C</strong>ooperation, <strong>H²</strong> (<strong>H</strong>onour and <strong>H</strong>armony), and <strong>E²</strong> (<strong>E</strong>ndurance and <strong>E</strong>nthusiasm)—pronounced <em>“Chi”</em> (vital energy and healthy flow). This is a non-judgmental diagnostic mirror to check alignment, not a scorecard judging individuals.
         </p>
       </div>
 
       <!-- What to Expect (Light, Compact 3-Step Strip) -->
       <div class="border-t border-[#e2e0d8] pt-4">
         <div class="flex items-center justify-between gap-2 mb-2.5">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-[#4a4f57]">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[#4a4f57]">
             3 Quick Steps (~3 Minutes)
-          </h3>
+          </h2>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div class="bg-[#faf9f6] border border-[#e2e0d8] rounded-xl px-3.5 py-2.5 flex items-center gap-2.5">
@@ -413,13 +411,13 @@
               Step 2 of 3 · Rate the Five Factors
             </span>
             <p class="text-xs sm:text-sm text-[#4a4f57] mt-1 leading-relaxed">
-              These five factors combine into your overall check-in picture, while your map highlights where gaps or friction appear across the lenses you selected. Tap any factor below or move step by step.
+              These five factors combine into your overall CH²E² score picture, while your map highlights where gaps or friction appear across the lenses you selected. Tap any factor below or move step by step.
             </p>
           </div>
         </div>
 
-        <!-- Factor Progress & Jump Strip -->
-        <div class="mt-4 grid grid-cols-5 gap-1.5" id="factor-tabs" role="tablist" aria-label="CH2E2 Factors">
+        <!-- Factor Progress & Jump Strip (Mobile-safe compact labels + full desktop labels) -->
+        <div class="mt-4 grid grid-cols-5 gap-1 sm:gap-1.5" id="factor-tabs" role="tablist" aria-label="CH²E² Factors">
           <!-- Populated by JS -->
         </div>
       </div>
@@ -439,10 +437,10 @@
             </span>
           </div>
           <h2 id="factor-title" class="text-2xl font-extrabold text-[#111315] mt-1">
-            Honour (H)
+            Cooperation (C)
           </h2>
           <p id="factor-subtitle" class="text-sm text-[#4a4f57] mt-1 leading-relaxed">
-            Trust &amp; respect—do everyday actions match stated promises, even when no one is watching?
+            Sharing the load—do people and teams help each other solve problems rather than passing friction along?
           </p>
         </div>
 
@@ -523,7 +521,7 @@
           Your Check-In Is Ready to Map
         </h2>
         <p class="text-sm text-[#4a4f57] leading-relaxed">
-          You have rated Honour, Cooperation, Endurance, Enthusiasm, and Harmony across your selected viewpoints. Ready to see where your alignment and gaps stand?
+          You have rated Cooperation, Honour, Harmony, Endurance, and Enthusiasm across your selected viewpoints. Ready to see where your alignment and gaps stand?
         </p>
       </div>
 
@@ -585,7 +583,7 @@
         <!-- Plain-Language At-a-Glance Summary Strip -->
         <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="bg-[#f8f7f4] border border-[#e2e0d8] rounded-2xl p-3.5">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-[#4a4f57]">Overall Sync Score</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#4a4f57]">CH²E² Score</div>
             <div id="metric-weighted-avg" class="font-mono-num text-xl font-extrabold text-[#111315] mt-0.5">
               3.0 / 5
             </div>
@@ -621,9 +619,8 @@
             </p>
           </div>
 
-          <!-- Shared View Controls (Chip Show/Hide Visual Language + Pin Trigger) -->
+          <!-- Shared View Controls -->
           <div class="flex flex-wrap items-center gap-2 no-print">
-            <!-- Show / Hide Numbers Flip Chip -->
             <button
               id="btn-flip-view"
               type="button"
@@ -637,7 +634,6 @@
               </span>
             </button>
 
-            <!-- Pin Table Below Map Trigger -->
             <button
               id="btn-pin-table"
               type="button"
@@ -689,14 +685,14 @@
               viewBox="0 0 420 400"
               class="w-full max-w-[400px] h-auto select-none"
               role="img"
-              aria-label="CH2E2 Five-Factor Pentad Comparative Alignment Map"
+              aria-label="CH²E² Five-Factor Pentad Comparative Alignment Map"
             >
               <!-- Rendered dynamically by JS -->
             </svg>
           </div>
         </div>
 
-        <!-- FRAME CONTENT: NUMBERS TABLE VIEW (Shown in-frame when flipped OR below map when pinned/expanded) -->
+        <!-- FRAME CONTENT: NUMBERS TABLE VIEW -->
         <div id="frame-table-view" class="hidden mt-4 pt-4 border-t border-[#e2e0d8] print-show-both">
           <div class="flex items-center justify-between gap-2 mb-2.5">
             <div>
@@ -720,7 +716,7 @@
           </div>
         </div>
 
-        <!-- Expandable Accordion Drawer Below Map (Uses same shared triggers) -->
+        <!-- Expandable Accordion Drawer Below Map -->
         <div id="numbers-accordion-bar" class="mt-4 pt-3 border-t border-[#eceae2] flex items-center justify-between gap-2 no-print">
           <button
             id="btn-accordion-toggle"
@@ -736,7 +732,7 @@
         </div>
       </div>
 
-      <!-- PLAIN-LANGUAGE CHECK-IN REVIEW & NEXT STEPS (Always Visible) -->
+      <!-- PLAIN-LANGUAGE CHECK-IN REVIEW & NEXT STEPS -->
       <div class="bg-white border border-[#e2e0d8] rounded-3xl p-5 sm:p-7 shadow-sm print-card space-y-4">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-[#4a4f57]">
@@ -802,7 +798,6 @@
     (function () {
       const STORAGE_KEY = 'ch2e2_checkin_state_v4';
 
-      // Four Everyday Lenses ("You" as primary title; thesis terms in parentheses)
       const PERSPECTIVES = [
         {
           id: 'insideOut',
@@ -850,25 +845,12 @@
         },
       ];
 
-      // Five CH2E2 Pentad Factors
+      // Five CH²E² Pentad Factors ordered C -> H -> H -> E -> E
       const FACTORS = [
-        {
-          id: 'honour',
-          code: 'H',
-          name: 'Honour',
-          weight: 1.5,
-          isAnchor: true,
-          subtitle: 'Keeping promises—do everyday actions match what is promised, even when no one is watching?',
-          prompts: {
-            insideOut: 'For you: Can you stand behind the promises your work makes without cutting corners?',
-            insiderSeam: 'For your team: Do everyday team decisions match the values and promises you tell people?',
-            outsideIn: 'For your department: Does outward-facing work deliver faithfully on what is promised?',
-            leadership: 'For leadership / organization: Do leaders reward what they publicly say matters most?',
-          },
-        },
         {
           id: 'cooperation',
           code: 'C',
+          shortMobile: 'Coop.',
           name: 'Cooperation',
           weight: 1.0,
           isAnchor: false,
@@ -881,8 +863,39 @@
           },
         },
         {
+          id: 'honour',
+          code: 'H',
+          shortMobile: 'Honour',
+          name: 'Honour',
+          weight: 1.5,
+          isAnchor: true,
+          subtitle: 'Keeping promises—do everyday actions match what is promised, even when no one is watching?',
+          prompts: {
+            insideOut: 'For you: Can you stand behind the promises your work makes without cutting corners?',
+            insiderSeam: 'For your team: Do everyday team decisions match the values and promises you tell people?',
+            outsideIn: 'For your department: Does outward-facing work deliver faithfully on what is promised?',
+            leadership: 'For leadership / organization: Do leaders reward what they publicly say matters most?',
+          },
+        },
+        {
+          id: 'harmony',
+          code: 'Ha',
+          shortMobile: 'Harmony',
+          name: 'Harmony',
+          weight: 1.0,
+          isAnchor: false,
+          subtitle: 'Working through differences—can disagreements and edge cases be resolved smoothly without rigid gridlock?',
+          prompts: {
+            insideOut: 'For you: Can you raise concerns or edge cases openly without fear of blowback?',
+            insiderSeam: 'For your team: Can your team disagree constructively and reach clear, fair decisions?',
+            outsideIn: 'For your department: Are rules and processes flexible enough to handle real human needs?',
+            leadership: 'For leadership / organization: Does the organization balance clear standards with common sense and empathy?',
+          },
+        },
+        {
           id: 'endurance',
           code: 'E_end',
+          shortMobile: 'Endur.',
           name: 'Endurance',
           weight: 1.5,
           isAnchor: true,
@@ -897,6 +910,7 @@
         {
           id: 'enthusiasm',
           code: 'E_ent',
+          shortMobile: 'Enth.',
           name: 'Enthusiasm',
           weight: 1.0,
           isAnchor: false,
@@ -906,20 +920,6 @@
             insiderSeam: 'For your team: Does your team bring genuine care and energy rather than feeling worn down?',
             outsideIn: 'For your department: Do interactions feel attentive and human rather than mechanical or scripted?',
             leadership: 'For leadership / organization: Does the culture encourage real ownership and constructive energy?',
-          },
-        },
-        {
-          id: 'harmony',
-          code: 'Ha',
-          name: 'Harmony',
-          weight: 1.0,
-          isAnchor: false,
-          subtitle: 'Working through differences—can disagreements and edge cases be resolved smoothly without rigid gridlock?',
-          prompts: {
-            insideOut: 'For you: Can you raise concerns or edge cases openly without fear of blowback?',
-            insiderSeam: 'For your team: Can your team disagree constructively and reach clear, fair decisions?',
-            outsideIn: 'For your department: Are rules and processes flexible enough to handle real human needs?',
-            leadership: 'For leadership / organization: Does the organization balance clear standards with common sense and empathy?',
           },
         },
       ];
@@ -935,7 +935,7 @@
           };
         });
         return {
-          stage: 'welcome', // 'welcome' | 'lenses' | 'factors' | 'results'
+          stage: 'welcome',
           context: '',
           activeFactorIndex: 0,
           completedFactors: {},
@@ -953,6 +953,7 @@
           },
           tableFlipped: false,
           tablePinned: false,
+          headerCollapsed: false,
           scores,
         };
       }
@@ -991,6 +992,10 @@
       }
 
       // DOM References
+      const appHeaderMain = document.getElementById('app-header-main');
+      const btnCollapseHeader = document.getElementById('btn-collapse-header');
+      const btnExpandHeaderCompact = document.getElementById('btn-expand-header-compact');
+
       const wizardProgressBar = document.getElementById('wizard-progress-bar');
       const stageWelcome = document.getElementById('stage-welcome');
       const stageLenses = document.getElementById('stage-lenses');
@@ -1039,9 +1044,36 @@
       const accordionLabel = document.getElementById('accordion-label');
       const toastBanner = document.getElementById('toast-banner');
 
-      // PDF Preview Modal DOM
       const pdfModal = document.getElementById('pdf-preview-modal');
       const pdfModalBody = document.getElementById('pdf-modal-body');
+
+      function syncHeaderCollapseState() {
+        const isCollapsed = !!state.headerCollapsed;
+        if (appHeaderMain) {
+          appHeaderMain.classList.toggle('hidden', isCollapsed);
+        }
+        if (btnCollapseHeader) {
+          btnCollapseHeader.setAttribute('aria-expanded', String(!isCollapsed));
+          btnCollapseHeader.textContent = isCollapsed ? 'Expand Header' : 'Collapse Header';
+        }
+        if (btnExpandHeaderCompact) {
+          btnExpandHeaderCompact.classList.toggle('hidden', !isCollapsed);
+          btnExpandHeaderCompact.setAttribute('aria-expanded', String(!isCollapsed));
+        }
+      }
+
+      function setHeaderCollapsed(collapsed) {
+        state.headerCollapsed = !!collapsed;
+        saveState();
+        syncHeaderCollapseState();
+      }
+
+      if (btnCollapseHeader) {
+        btnCollapseHeader.addEventListener('click', () => setHeaderCollapsed(!state.headerCollapsed));
+      }
+      if (btnExpandHeaderCompact) {
+        btnExpandHeaderCompact.addEventListener('click', () => setHeaderCollapsed(false));
+      }
 
       let toastTimer = null;
       function showToast(message) {
@@ -1089,7 +1121,7 @@
               <button
                 type="button"
                 data-jump-stage="${s.id}"
-                class="py-1.5 px-2 rounded-lg text-[11px] font-bold text-center truncate transition cursor-pointer ${
+                class="py-1.5 px-1.5 sm:px-2 rounded-lg text-[10px] sm:text-[11px] font-bold text-center truncate transition cursor-pointer ${
                   isCurrent
                     ? 'bg-[#111315] text-white'
                     : isPast
@@ -1115,6 +1147,7 @@
 
       function renderStage() {
         renderWizardProgress();
+        syncHeaderCollapseState();
         stageWelcome.classList.add('hidden');
         stageLenses.classList.add('hidden');
         stageFactors.classList.add('hidden');
@@ -1215,7 +1248,7 @@
               role="tab"
               aria-selected="${isActive}"
               data-factor-index="${idx}"
-              class="px-1.5 py-2 rounded-xl text-center transition border cursor-pointer ${
+              class="px-1 sm:px-1.5 py-2 rounded-xl text-center transition border cursor-pointer min-w-0 ${
                 isActive
                   ? 'bg-[#111315] text-white border-[#111315] shadow-sm'
                   : isDone
@@ -1223,11 +1256,12 @@
                   : 'bg-[#f8f7f4] text-[#111315] border-transparent hover:bg-[#efede6]'
               }"
             >
-              <div class="text-[11px] sm:text-xs font-extrabold truncate">
-                ${isDone && !isActive ? '✓ ' : ''}${f.name}
+              <div class="text-[10px] sm:text-xs font-extrabold leading-tight truncate">
+                <span class="sm:hidden">${isDone && !isActive ? '✓' : ''}${f.shortMobile}</span>
+                <span class="hidden sm:inline">${isDone && !isActive ? '✓ ' : ''}${f.name}</span>
               </div>
-              <div class="font-mono-num text-[10px] mt-0.5 ${isActive ? 'text-gray-300' : 'text-[#4a4f57]'}">
-                ${avg} / 5
+              <div class="font-mono-num text-[9px] sm:text-[10px] mt-0.5 leading-tight ${isActive ? 'text-gray-300' : 'text-[#4a4f57]'}">
+                ${avg}/5${f.isAnchor ? ' · 1.5×' : ''}
               </div>
             </button>
           `;
@@ -1794,7 +1828,7 @@
           'CH²E² (“CHI”) RELATIONAL ALIGNMENT CHECK-IN SUMMARY',
           `Context: ${contextLine}`,
           `Date: ${dateStr}`,
-          `Overall Sync Score: ${diag.overallWeightedIndex.toFixed(1)} / 5.0`,
+          `CH²E² Score: ${diag.overallWeightedIndex.toFixed(1)} / 5.0`,
           `Biggest Gap: ${diag.largestGapFactor.factor.name} (${diag.largestGapFactor.spread} pts)`,
           '',
           `FACTOR SCORES (${diag.activeLenses.map((p) => p.primaryTitle).join(' | ')}):`,
@@ -1833,7 +1867,7 @@
           `\\par ` +
           `\\b Context:\\b0  ${contextLine}\\par ` +
           `\\b Date:\\b0  ${dateStr}\\par ` +
-          `\\b Overall Sync Score:\\b0  ${diag.overallWeightedIndex.toFixed(1)} / 5.0\\par ` +
+          `\\b CH2E2 Score:\\b0  ${diag.overallWeightedIndex.toFixed(1)} / 5.0\\par ` +
           `\\b Biggest Gap:\\b0  ${diag.largestGapFactor.factor.name} (${diag.largestGapFactor.spread} pts)\\par ` +
           `\\par ` +
           `\\fs24\\b Check-In by the Numbers\\b0\\fs22\\par ` +
@@ -1882,7 +1916,7 @@
 
           <div class="grid grid-cols-3 gap-3 text-center">
             <div class="bg-[#faf9f6] border border-[#e2e0d8] rounded-xl p-3">
-              <div class="text-[11px] font-bold uppercase text-[#4a4f57]">Overall Sync</div>
+              <div class="text-[11px] font-bold uppercase text-[#4a4f57]">CH²E² Score</div>
               <div class="font-mono-num text-lg font-extrabold text-[#111315]">${diag.overallWeightedIndex.toFixed(1)} / 5</div>
             </div>
             <div class="bg-[#faf9f6] border border-[#e2e0d8] rounded-xl p-3">
