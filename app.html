@@ -20,6 +20,7 @@
       --ink-primary: #111315;
       --ink-secondary: #4a4f57;
       --border-subtle: #e2e0d8;
+      --app-header-height: 112px;
     }
 
     body {
@@ -31,6 +32,41 @@
 
     .font-mono-num {
       font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Programmatic scroll condensation for sticky app header */
+    #app-header-main {
+      transition: padding 0.18s ease, opacity 0.18s ease;
+    }
+
+    #app-header-tagline {
+      transition: max-height 0.18s ease, opacity 0.18s ease;
+      max-height: 48px;
+      overflow: hidden;
+    }
+
+    #app-header.is-compact #app-header-main {
+      padding-top: 0.45rem;
+      padding-bottom: 0.45rem;
+      gap: 0.5rem;
+    }
+
+    #app-header.is-compact #app-header-tagline {
+      max-height: 0;
+      opacity: 0;
+    }
+
+    #app-header.is-compact #app-header-progress-wrap {
+      padding-top: 0.25rem;
+      padding-bottom: 0.25rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #app-header-main,
+      #app-header-tagline,
+      #app-header-progress-wrap {
+        transition: none !important;
+      }
     }
 
     input[type='range'].pentad-slider {
@@ -116,16 +152,15 @@
 
   <!-- Top Header Bar -->
   <header id="app-header" class="bg-white border-b border-[#e2e0d8] sticky top-0 z-30 no-print">
-
-    <div id="app-header-main" class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
-      <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 sm:flex-initial">
+    <div id="app-header-main" class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2 sm:gap-2.5 group min-w-0 flex-1 sm:flex-initial">
         <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold tracking-wide bg-[#111315] text-white shrink-0">
           CH²E²
         </span>
-        <span style="font-size: clamp(0.6875rem, 1.9vw, 0.875rem);" class="font-medium tracking-tight leading-snug text-[#4a4f57] transition">
-          (pronounced “Chi”) — The <span class="font-bold text-[#111315]">Alignment Check-In</span> tool for values alignment &amp; gap assessment from your vantage point.
+        <span style="font-size: clamp(0.6875rem, 1.9vw, 0.875rem);" class="font-medium tracking-tight leading-snug text-[#4a4f57] group-hover:text-[#111315] transition">
+          (pronounced “Chi”) — <h1 class="inline font-bold text-[#111315]">Alignment Check-In</h1><span id="app-header-tagline"> tool for values alignment &amp; gap assessment from your vantage point.</span>
         </span>
-      </div>
+      </a>
 
       <!-- Action Toolbar -->
       <div class="flex flex-wrap items-center gap-2">
@@ -163,31 +198,13 @@
         >
           Copy Summary
         </button>
-        <button
-          id="btn-collapse-header"
-          type="button"
-          aria-expanded="true"
-          class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#4a4f57] hover:text-[#111315] bg-[#faf9f6] hover:bg-[#f1efe9] border border-[#e2e0d8] transition cursor-pointer"
-        >
-          Collapse Header
-        </button>
       </div>
     </div>
 
-    <!-- Step Progress Bar + Compact Expand Trigger When Collapsed -->
+    <!-- Step Progress Bar -->
     <div class="bg-[#faf9f6] border-t border-[#eceae2]">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2">
-        <div class="flex-1 grid grid-cols-4 gap-1.5" id="wizard-progress-bar">
-          <!-- Populated by JS -->
-        </div>
-        <button
-          id="btn-expand-header-compact"
-          type="button"
-          aria-expanded="true"
-          class="hidden shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-[#111315] bg-white hover:bg-[#f1efe9] border border-[#d4d1c7] transition cursor-pointer"
-        >
-          Expand Header
-        </button>
+      <div id="app-header-progress-wrap" class="max-w-4xl mx-auto px-4 sm:px-6 py-2 grid grid-cols-4 gap-1.5 transition-all" id="wizard-progress-bar">
+        <!-- Populated by JS -->
       </div>
     </div>
   </header>
@@ -202,7 +219,7 @@
 
   <!-- Print-Only Header -->
   <div class="hidden print-only max-w-4xl mx-auto px-6 pt-6 pb-2 border-b border-gray-300">
-    <h2 class="text-2xl font-extrabold">CH²E² (“Chi”) Alignment Check-In Report</h2>
+    <h1 class="text-2xl font-extrabold">CH²E² (“Chi”) Alignment Check-In Report</h1>
     <p class="text-xs text-gray-600 mt-1" id="print-timestamp"></p>
   </div>
 
@@ -262,31 +279,29 @@
   <!-- Main Wizard Container -->
   <main id="top" class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6">
 
-    <!-- =========================================================
-         STAGE 0: WELCOME / START HERE
-         ========================================================= -->
+    <!-- STAGE 0: WELCOME / START HERE -->
     <section id="stage-welcome" class="bg-white border border-[#e2e0d8] rounded-3xl p-6 sm:p-9 shadow-sm space-y-6 no-print">
       <div class="space-y-3">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f8f7f4] border border-[#e2e0d8] text-xs font-bold text-[#111315]">
           <span>Start Here · Welcome to CH²E² (“Chi”)</span>
         </div>
-        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#111315] leading-tight">
-          Welcome to Your CH²E² Alignment Check-In
-        </h1>
+        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#111315] leading-tight">
+          Welcome to Your Chi Alignment Check-In
+        </h2>
         <p class="text-base sm:text-lg text-[#32363c] leading-relaxed">
           <strong>CH²E²</strong> (pronounced <em>“Chi”</em>) helps check if what your organization promises matches daily reality—and if <strong>you, your team, or department</strong> are in sync on that promise—so you can spot friction early and decide what to do next.
         </p>
         <p class="text-xs sm:text-sm text-[#4a4f57] leading-relaxed bg-[#f8f7f4] border border-[#e2e0d8] rounded-2xl p-4">
-          <strong class="text-[#111315]">How CH²E² maps to the five factors:</strong> <strong>C</strong>ooperation, <strong>H²</strong> (<strong>H</strong>onour and <strong>H</strong>armony), and <strong>E²</strong> (<strong>E</strong>ndurance and <strong>E</strong>nthusiasm)—pronounced <em>“Chi”</em> (vital energy and healthy flow). This is a non-judgmental diagnostic mirror to check alignment, not a scorecard judging individuals.
+          <strong class="text-[#111315]">What “Chi” stands for:</strong> <strong>C</strong>ooperation, <strong>H</strong>onour, <strong>H</strong>armony, <strong>E</strong>ndurance, and <strong>E</strong>nthusiasm—inspired by <em>Chi</em> (vital energy and healthy flow). This is a non-judgmental mirror to check alignment, not a scorecard judging individuals.
         </p>
       </div>
 
       <!-- What to Expect (Light, Compact 3-Step Strip) -->
       <div class="border-t border-[#e2e0d8] pt-4">
         <div class="flex items-center justify-between gap-2 mb-2.5">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-[#4a4f57]">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#4a4f57]">
             3 Quick Steps (~3 Minutes)
-          </h2>
+          </h3>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div class="bg-[#faf9f6] border border-[#e2e0d8] rounded-xl px-3.5 py-2.5 flex items-center gap-2.5">
@@ -342,9 +357,7 @@
       </div>
     </section>
 
-    <!-- =========================================================
-         STAGE 1: STEP 1 — SELECT YOUR LENSES (PERSPECTIVES)
-         ========================================================= -->
+    <!-- STAGE 1: STEP 1 — SELECT YOUR LENSES -->
     <section id="stage-lenses" class="hidden bg-white border border-[#e2e0d8] rounded-3xl p-6 sm:p-8 shadow-sm space-y-6 no-print">
       <div>
         <span class="text-xs font-bold uppercase tracking-wider text-[#4a4f57]">
@@ -358,7 +371,6 @@
         </p>
       </div>
 
-      <!-- Quick Select Presets -->
       <div class="flex flex-wrap items-center gap-2">
         <button
           id="btn-select-all-lenses"
@@ -376,7 +388,6 @@
         </button>
       </div>
 
-      <!-- Interactive Lens Selection Chips/Cards -->
       <div id="step1-lens-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <!-- Populated by JS -->
       </div>
@@ -399,11 +410,8 @@
       </div>
     </section>
 
-    <!-- =========================================================
-         STAGE 2: STEP 2 — RATE THE 5 FACTORS
-         ========================================================= -->
+    <!-- STAGE 2: STEP 2 — RATE THE 5 FACTORS -->
     <section id="stage-factors" class="hidden space-y-5 no-print">
-      <!-- Explanation Banner -->
       <div class="bg-white border border-[#e2e0d8] rounded-2xl p-4 sm:p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -411,18 +419,16 @@
               Step 2 of 3 · Rate the Five Factors
             </span>
             <p class="text-xs sm:text-sm text-[#4a4f57] mt-1 leading-relaxed">
-              These five factors combine into your overall CH²E² score picture, while your map highlights where gaps or friction appear across the lenses you selected. Tap any factor below or move step by step.
+              These five factors combine into your overall check-in picture, while your map highlights where gaps or friction appear across the lenses you selected. Tap any factor below or move step by step.
             </p>
           </div>
         </div>
 
-        <!-- Factor Progress & Jump Strip (Mobile-safe compact labels + full desktop labels) -->
-        <div class="mt-4 grid grid-cols-5 gap-1 sm:gap-1.5" id="factor-tabs" role="tablist" aria-label="CH²E² Factors">
+        <div class="mt-4 grid grid-cols-5 gap-1.5" id="factor-tabs" role="tablist" aria-label="CH2E2 Factors">
           <!-- Populated by JS -->
         </div>
       </div>
 
-      <!-- Active Factor Card -->
       <div id="active-factor-card" class="bg-white border border-[#e2e0d8] rounded-3xl p-5 sm:p-7 shadow-sm space-y-5">
         <div class="pb-4 border-b border-[#e2e0d8]">
           <div class="flex flex-wrap items-center gap-2">
@@ -444,7 +450,6 @@
           </p>
         </div>
 
-        <!-- 1–5 Scale Reference Strip -->
         <div class="bg-[#f8f7f4] border border-[#e2e0d8] rounded-xl p-3">
           <div class="flex flex-wrap items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#4a4f57] mb-2 gap-1">
             <span>How to Score (1 to 5)</span>
@@ -474,12 +479,10 @@
           </div>
         </div>
 
-        <!-- Selected Lenses Sliders -->
         <div id="perspectives-container" class="space-y-4">
           <!-- Populated by JS -->
         </div>
 
-        <!-- Local Step Cue + Stepper Navigation -->
         <div class="pt-4 border-t border-[#e2e0d8] space-y-3">
           <div id="factor-step-cue" class="text-xs font-medium text-[#15803d] bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl px-3 py-2">
             Factor 1 of 5 · Rate each selected viewpoint below, then tap Next Factor.
@@ -506,9 +509,7 @@
       </div>
     </section>
 
-    <!-- =========================================================
-         STAGE 2.5: ALL 5 FACTORS COMPLETE — ACKNOWLEDGMENT & RESULTS CTA
-         ========================================================= -->
+    <!-- STAGE 2.5: ALL 5 FACTORS COMPLETE -->
     <section id="stage-generating" class="hidden bg-white border border-[#e2e0d8] rounded-3xl p-8 sm:p-12 shadow-sm text-center space-y-5 no-print">
       <div class="w-16 h-16 mx-auto rounded-full bg-[#15803d] text-white flex items-center justify-center font-extrabold text-xl shadow-sm">
         ✓
@@ -543,12 +544,8 @@
       </div>
     </section>
 
-    <!-- =========================================================
-         STAGE 3: STEP 3 — RESULTS (MAP / NUMBERS FLIP + PIN + REPORT)
-         ========================================================= -->
+    <!-- STAGE 3: STEP 3 — RESULTS -->
     <section id="stage-results" class="hidden space-y-6">
-
-      <!-- Results Header Banner -->
       <div class="bg-white border border-[#e2e0d8] rounded-3xl p-5 sm:p-7 shadow-sm print-card">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -580,10 +577,9 @@
           </div>
         </div>
 
-        <!-- Plain-Language At-a-Glance Summary Strip -->
         <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="bg-[#f8f7f4] border border-[#e2e0d8] rounded-2xl p-3.5">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-[#4a4f57]">CH²E² Score</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#4a4f57]">Overall Sync Score</div>
             <div id="metric-weighted-avg" class="font-mono-num text-xl font-extrabold text-[#111315] mt-0.5">
               3.0 / 5
             </div>
@@ -608,7 +604,6 @@
 
       <!-- PRIMARY FRAME / CARD: MAP <-> NUMBERS FLIP + PIN CONTROL -->
       <div class="bg-white border border-[#e2e0d8] rounded-3xl p-5 sm:p-7 shadow-sm print-card">
-        <!-- Card Header & Shared Show/Hide + Pin Triggers -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#e2e0d8]">
           <div>
             <h3 id="primary-card-title" class="text-lg font-extrabold text-[#111315]">
@@ -619,7 +614,6 @@
             </p>
           </div>
 
-          <!-- Shared View Controls -->
           <div class="flex flex-wrap items-center gap-2 no-print">
             <button
               id="btn-flip-view"
@@ -649,7 +643,6 @@
           </div>
         </div>
 
-        <!-- Localized Pinned-State Tooltip / Notice -->
         <div
           id="pin-notice-banner"
           role="status"
@@ -667,7 +660,6 @@
           </button>
         </div>
 
-        <!-- Perspective Layer Show/Hide Chips -->
         <div class="mt-4 no-print">
           <div class="text-[11px] font-bold uppercase tracking-wider text-[#4a4f57] mb-2">
             Tap a Lens to Show or Hide Its Layer:
@@ -679,13 +671,13 @@
 
         <!-- FRAME CONTENT: MAP VIEW -->
         <div id="frame-map-view" class="mt-4 print-show-both">
-          <div class="w-full flex items-center justify-center bg-[#faf9f6] border border-[#eceae2] rounded-2xl p-3">
+          <div class="w-full flex items-center justify-center bg-[#faf9f6] border border-[#eceae2] rounded-2xl p-3 sm:p-4 overflow-x-auto">
             <svg
               id="pentad-svg"
-              viewBox="0 0 420 400"
-              class="w-full max-w-[400px] h-auto select-none"
+              viewBox="0 0 480 420"
+              class="w-full max-w-[360px] sm:max-w-[440px] lg:max-w-[500px] max-h-[62vh] h-auto select-none"
               role="img"
-              aria-label="CH²E² Five-Factor Pentad Comparative Alignment Map"
+              aria-label="CH2E2 Five-Factor Pentad Comparative Alignment Map"
             >
               <!-- Rendered dynamically by JS -->
             </svg>
@@ -716,7 +708,6 @@
           </div>
         </div>
 
-        <!-- Expandable Accordion Drawer Below Map -->
         <div id="numbers-accordion-bar" class="mt-4 pt-3 border-t border-[#eceae2] flex items-center justify-between gap-2 no-print">
           <button
             id="btn-accordion-toggle"
@@ -750,7 +741,6 @@
           <!-- Populated dynamically by JS -->
         </div>
 
-        <!-- Save / Print / Export Bar Right Inside Results -->
         <div class="pt-4 border-t border-[#e2e0d8] flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
           <div>
             <div class="text-xs font-bold text-[#111315]">Save or Share Your Check-In</div>
@@ -781,7 +771,6 @@
           </div>
         </div>
       </div>
-
     </section>
   </main>
 
@@ -797,6 +786,8 @@
   <script>
     (function () {
       const STORAGE_KEY = 'ch2e2_checkin_state_v4';
+      const COMPACT_ENTER_Y = 80;
+      const COMPACT_EXIT_Y = 24;
 
       const PERSPECTIVES = [
         {
@@ -845,12 +836,11 @@
         },
       ];
 
-      // Five CH²E² Pentad Factors ordered C -> H -> H -> E -> E
+      // Five CH2E2 Pentad Factors in CH2E2 spelling order (C -> H -> H -> E -> E)
       const FACTORS = [
         {
           id: 'cooperation',
           code: 'C',
-          shortMobile: 'Coop.',
           name: 'Cooperation',
           weight: 1.0,
           isAnchor: false,
@@ -865,7 +855,6 @@
         {
           id: 'honour',
           code: 'H',
-          shortMobile: 'Honour',
           name: 'Honour',
           weight: 1.5,
           isAnchor: true,
@@ -879,8 +868,7 @@
         },
         {
           id: 'harmony',
-          code: 'Ha',
-          shortMobile: 'Harmony',
+          code: 'H',
           name: 'Harmony',
           weight: 1.0,
           isAnchor: false,
@@ -894,8 +882,7 @@
         },
         {
           id: 'endurance',
-          code: 'E_end',
-          shortMobile: 'Endur.',
+          code: 'E',
           name: 'Endurance',
           weight: 1.5,
           isAnchor: true,
@@ -909,8 +896,7 @@
         },
         {
           id: 'enthusiasm',
-          code: 'E_ent',
-          shortMobile: 'Enth.',
+          code: 'E',
           name: 'Enthusiasm',
           weight: 1.0,
           isAnchor: false,
@@ -953,7 +939,6 @@
           },
           tableFlipped: false,
           tablePinned: false,
-          headerCollapsed: false,
           scores,
         };
       }
@@ -992,11 +977,8 @@
       }
 
       // DOM References
-      const appHeaderMain = document.getElementById('app-header-main');
-      const btnCollapseHeader = document.getElementById('btn-collapse-header');
-      const btnExpandHeaderCompact = document.getElementById('btn-expand-header-compact');
-
-      const wizardProgressBar = document.getElementById('wizard-progress-bar');
+      const appHeader = document.getElementById('app-header');
+      const wizardProgressBar = document.getElementById('app-header-progress-wrap');
       const stageWelcome = document.getElementById('stage-welcome');
       const stageLenses = document.getElementById('stage-lenses');
       const stageFactors = document.getElementById('stage-factors');
@@ -1026,7 +1008,6 @@
       const scoreMatrixHead = document.getElementById('score-matrix-head');
       const scoreMatrixBody = document.getElementById('score-matrix-body');
 
-      // Shared Flip & Pin Controls
       const primaryCardTitle = document.getElementById('primary-card-title');
       const primaryCardDesc = document.getElementById('primary-card-desc');
       const btnFlipView = document.getElementById('btn-flip-view');
@@ -1047,32 +1028,43 @@
       const pdfModal = document.getElementById('pdf-preview-modal');
       const pdfModalBody = document.getElementById('pdf-modal-body');
 
-      function syncHeaderCollapseState() {
-        const isCollapsed = !!state.headerCollapsed;
-        if (appHeaderMain) {
-          appHeaderMain.classList.toggle('hidden', isCollapsed);
-        }
-        if (btnCollapseHeader) {
-          btnCollapseHeader.setAttribute('aria-expanded', String(!isCollapsed));
-          btnCollapseHeader.textContent = isCollapsed ? 'Expand Header' : 'Collapse Header';
-        }
-        if (btnExpandHeaderCompact) {
-          btnExpandHeaderCompact.classList.toggle('hidden', !isCollapsed);
-          btnExpandHeaderCompact.setAttribute('aria-expanded', String(!isCollapsed));
+      let isHeaderCompact = false;
+      let scrollTicking = false;
+
+      function syncHeaderToken() {
+        if (!appHeader) return;
+        const h = Math.ceil(appHeader.getBoundingClientRect().height);
+        document.documentElement.style.setProperty('--app-header-height', `${h}px`);
+      }
+
+      function updateHeaderCompactOnScroll() {
+        if (!appHeader) return;
+        const y = window.scrollY || 0;
+        if (!isHeaderCompact && y > COMPACT_ENTER_Y) {
+          isHeaderCompact = true;
+          appHeader.classList.add('is-compact');
+          syncHeaderToken();
+        } else if (isHeaderCompact && y < COMPACT_EXIT_Y) {
+          isHeaderCompact = false;
+          appHeader.classList.remove('is-compact');
+          syncHeaderToken();
         }
       }
 
-      function setHeaderCollapsed(collapsed) {
-        state.headerCollapsed = !!collapsed;
-        saveState();
-        syncHeaderCollapseState();
-      }
+      window.addEventListener('scroll', () => {
+        if (!scrollTicking) {
+          scrollTicking = true;
+          requestAnimationFrame(() => {
+            updateHeaderCompactOnScroll();
+            scrollTicking = false;
+          });
+        }
+      }, { passive: true });
 
-      if (btnCollapseHeader) {
-        btnCollapseHeader.addEventListener('click', () => setHeaderCollapsed(!state.headerCollapsed));
-      }
-      if (btnExpandHeaderCompact) {
-        btnExpandHeaderCompact.addEventListener('click', () => setHeaderCollapsed(false));
+      window.addEventListener('resize', syncHeaderToken, { passive: true });
+      window.addEventListener('orientationchange', () => setTimeout(syncHeaderToken, 120), { passive: true });
+      if (appHeader && 'ResizeObserver' in window) {
+        new ResizeObserver(syncHeaderToken).observe(appHeader);
       }
 
       let toastTimer = null;
@@ -1121,7 +1113,7 @@
               <button
                 type="button"
                 data-jump-stage="${s.id}"
-                class="py-1.5 px-1.5 sm:px-2 rounded-lg text-[10px] sm:text-[11px] font-bold text-center truncate transition cursor-pointer ${
+                class="py-1.5 px-2 rounded-lg text-[11px] font-bold text-center truncate transition cursor-pointer ${
                   isCurrent
                     ? 'bg-[#111315] text-white'
                     : isPast
@@ -1147,7 +1139,6 @@
 
       function renderStage() {
         renderWizardProgress();
-        syncHeaderCollapseState();
         stageWelcome.classList.add('hidden');
         stageLenses.classList.add('hidden');
         stageFactors.classList.add('hidden');
@@ -1168,6 +1159,7 @@
           stageResults.classList.remove('hidden');
         }
         window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(syncHeaderToken, 60);
       }
 
       function showCompletionScreen() {
@@ -1248,7 +1240,7 @@
               role="tab"
               aria-selected="${isActive}"
               data-factor-index="${idx}"
-              class="px-1 sm:px-1.5 py-2 rounded-xl text-center transition border cursor-pointer min-w-0 ${
+              class="px-1.5 py-2 rounded-xl text-center transition border cursor-pointer ${
                 isActive
                   ? 'bg-[#111315] text-white border-[#111315] shadow-sm'
                   : isDone
@@ -1256,12 +1248,11 @@
                   : 'bg-[#f8f7f4] text-[#111315] border-transparent hover:bg-[#efede6]'
               }"
             >
-              <div class="text-[10px] sm:text-xs font-extrabold leading-tight truncate">
-                <span class="sm:hidden">${isDone && !isActive ? '✓' : ''}${f.shortMobile}</span>
-                <span class="hidden sm:inline">${isDone && !isActive ? '✓ ' : ''}${f.name}</span>
+              <div class="text-[11px] sm:text-xs font-extrabold truncate">
+                ${isDone && !isActive ? '✓ ' : ''}${f.name}
               </div>
-              <div class="font-mono-num text-[9px] sm:text-[10px] mt-0.5 leading-tight ${isActive ? 'text-gray-300' : 'text-[#4a4f57]'}">
-                ${avg}/5${f.isAnchor ? ' · 1.5×' : ''}
+              <div class="font-mono-num text-[10px] mt-0.5 ${isActive ? 'text-gray-300' : 'text-[#4a4f57]'}">
+                ${avg} / 5${f.isAnchor ? ' · 1.5×' : ''}
               </div>
             </button>
           `;
@@ -1366,7 +1357,6 @@
             : 'Next Factor →';
       }
 
-      // Shared Flip & Pin View Synchronizer
       function syncCardAndTableLayout() {
         const isPinned = !!state.tablePinned;
         const isFlipped = !!state.tableFlipped;
@@ -1514,10 +1504,11 @@
         });
       }
 
+      // Responsive pentad coordinate space sized so 1.5x core axes and labels never clip on right/left
       function renderPentadChart() {
-        const cx = 210;
-        const cy = 205;
-        const baseMaxRadius = 115;
+        const cx = 240;
+        const cy = 212;
+        const baseMaxRadius = 108;
         const totalVertices = FACTORS.length;
         const activeLenses = getActiveLenses();
 
@@ -1556,7 +1547,7 @@
         FACTORS.forEach((f, idx) => {
           const outerRadius = baseMaxRadius * f.weight;
           const endPt = polarToCartesian(idx, outerRadius);
-          const labelPt = polarToCartesian(idx, outerRadius + 26);
+          const labelPt = polarToCartesian(idx, outerRadius + 22);
 
           svgParts.push(`
             <line
@@ -1828,7 +1819,7 @@
           'CH²E² (“CHI”) RELATIONAL ALIGNMENT CHECK-IN SUMMARY',
           `Context: ${contextLine}`,
           `Date: ${dateStr}`,
-          `CH²E² Score: ${diag.overallWeightedIndex.toFixed(1)} / 5.0`,
+          `Overall Sync Score: ${diag.overallWeightedIndex.toFixed(1)} / 5.0`,
           `Biggest Gap: ${diag.largestGapFactor.factor.name} (${diag.largestGapFactor.spread} pts)`,
           '',
           `FACTOR SCORES (${diag.activeLenses.map((p) => p.primaryTitle).join(' | ')}):`,
@@ -1867,7 +1858,7 @@
           `\\par ` +
           `\\b Context:\\b0  ${contextLine}\\par ` +
           `\\b Date:\\b0  ${dateStr}\\par ` +
-          `\\b CH2E2 Score:\\b0  ${diag.overallWeightedIndex.toFixed(1)} / 5.0\\par ` +
+          `\\b Overall Sync Score:\\b0  ${diag.overallWeightedIndex.toFixed(1)} / 5.0\\par ` +
           `\\b Biggest Gap:\\b0  ${diag.largestGapFactor.factor.name} (${diag.largestGapFactor.spread} pts)\\par ` +
           `\\par ` +
           `\\fs24\\b Check-In by the Numbers\\b0\\fs22\\par ` +
@@ -1916,7 +1907,7 @@
 
           <div class="grid grid-cols-3 gap-3 text-center">
             <div class="bg-[#faf9f6] border border-[#e2e0d8] rounded-xl p-3">
-              <div class="text-[11px] font-bold uppercase text-[#4a4f57]">CH²E² Score</div>
+              <div class="text-[11px] font-bold uppercase text-[#4a4f57]">Overall Sync</div>
               <div class="font-mono-num text-lg font-extrabold text-[#111315]">${diag.overallWeightedIndex.toFixed(1)} / 5</div>
             </div>
             <div class="bg-[#faf9f6] border border-[#e2e0d8] rounded-xl p-3">
@@ -1930,7 +1921,7 @@
           </div>
 
           <div class="bg-[#faf9f6] border border-[#e2e0d8] rounded-2xl p-3 flex justify-center">
-            <svg viewBox="0 0 420 400" class="w-full max-w-[320px] h-auto" role="img" aria-label="Alignment Map Preview">
+            <svg viewBox="0 0 480 420" class="w-full max-w-[360px] h-auto" role="img" aria-label="Alignment Map Preview">
               ${svgMarkup}
             </svg>
           </div>
@@ -2112,6 +2103,7 @@
       document.getElementById('btn-copy').addEventListener('click', triggerCopySummary);
       document.getElementById('btn-results-copy').addEventListener('click', triggerCopySummary);
 
+      syncHeaderToken();
       renderStage();
     })();
   </script>
