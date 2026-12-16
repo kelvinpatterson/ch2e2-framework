@@ -1,15 +1,19 @@
-# System and OS Files
+# OS & editor artifacts
 .DS_Store
 Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
 
-# Dependencies & Build Artefacts
+# Dependencies & build outputs
 node_modules/
 dist/
 build/
+coverage/
 *.log
 
-# Environment & Local Configuration
+# Environment & local secrets
 .env
-.env.local
-.idea/
-.vscode/
+.env.*
+!.env.example
