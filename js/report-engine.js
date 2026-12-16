@@ -1,8 +1,8 @@
 /**
- * CH²E² Diagnostic Report Engine (V10)
+ * CH²E² Diagnostic Report Engine (V12)
  * Evaluates assessment metrics, identifies stance asymmetries, and formats outputs.
  */
-(function() {
+(function () {
   'use strict';
 
   function getCopyEngine() {
@@ -43,8 +43,8 @@
     let outsideTotal = 0;
     let outsideCount = 0;
 
-    const qualitySummaries = qualities.map(quality => {
-      const qPerspectives = perspectives.filter(p => p.qualityId === quality.id);
+    const qualitySummaries = qualities.map((quality) => {
+      const qPerspectives = perspectives.filter((p) => p.qualityId === quality.id);
       let qTotal = 0;
       let qCount = 0;
       let qInsideTotal = 0;
@@ -53,7 +53,7 @@
       let qOutsideCount = 0;
       const perspectiveIdsPresent = [];
 
-      qPerspectives.forEach(p => {
+      qPerspectives.forEach((p) => {
         const val = Number(ratings[p.id]);
         if (!isNaN(val) && val > 0) {
           qTotal += val;
@@ -134,7 +134,7 @@
     const copy = getCopyEngine();
     const balanceCopy = copy.TEMPLATES.vantageBalances[analysisData.balanceProfile] || copy.TEMPLATES.vantageBalances.balanced;
 
-    const cards = analysisData.qualitySummaries.map(qs => {
+    const cards = analysisData.qualitySummaries.map((qs) => {
       const template = copy.TEMPLATES.qualityCards[qs.tier] || copy.TEMPLATES.qualityCards.moderate;
       const vantagePhrase = copy.getVantagePhrase(qs.perspectiveIds, 'positional');
       const headline = copy.interpolate(template.headline, { vantagePhrase });
@@ -187,7 +187,7 @@
       </div>
     `;
 
-    const cardsHtml = diagReport.cards.map(card => {
+    const cardsHtml = diagReport.cards.map((card) => {
       const divergenceHtml = card.divergenceNote ? `
         <div class="card-divergence-block">
           <span class="divergence-tag">${card.divergenceNote.tag}</span>
@@ -226,7 +226,7 @@
     lines.push(diagReport.balanceSection.body);
     lines.push('--------------------------------------------------');
     lines.push('QUALITY SUMMARIES:');
-    diagReport.cards.forEach(c => {
+    diagReport.cards.forEach((c) => {
       lines.push('');
       lines.push('[' + c.qualityName.toUpperCase() + '] — ' + c.average.toFixed(2) + ' / 5.00 (' + c.status + ')');
       lines.push('Observation: ' + c.headline);
@@ -236,12 +236,15 @@
       lines.push('Next step: ' + c.nextStep);
     });
     lines.push('==================================================');
-    return lines.join('\n');
+    return lines.join('
+');
   }
 
   function buildPrintReportHtml(analysisData, diagReport, contextText, svgChartHtml) {
     const cardsHtml = buildInsightCardsHtml(diagReport);
-    const escapedContext = contextText ? String(contextText).replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c])) : '';
+    const escapedContext = contextText
+      ? String(contextText).replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]))
+      : '';
 
     return `
       <!DOCTYPE html>
@@ -250,18 +253,18 @@
         <meta charset="utf-8">
         <title>CH²E² Diagnostic Summary</title>
         <style>
-          body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; margin: 2rem; }
-          .header { border-bottom: 2px solid #0f172a; padding-bottom: 0.75rem; margin-bottom: 1.5rem; }
+          body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #111315; margin: 2rem; }
+          .header { border-bottom: 2px solid #111315; padding-bottom: 0.75rem; margin-bottom: 1.5rem; }
           .header h1 { margin: 0 0 0.25rem 0; font-size: 1.5rem; }
-          .header p { margin: 0; color: #475569; font-size: 0.95rem; }
+          .header p { margin: 0; color: #4b525a; font-size: 0.95rem; }
           .chart-container { text-align: center; margin: 1.5rem 0; page-break-inside: avoid; }
-          .diagnostic-balance-callout { background: #f8fafc; border-left: 4px solid #3b82f6; padding: 1rem; margin-bottom: 1.5rem; }
-          .diagnostic-card { border: 1px solid #e2e8f0; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; page-break-inside: avoid; }
+          .diagnostic-balance-callout { background: #f8f7f4; border-left: 4px solid #111315; padding: 1rem; margin-bottom: 1.5rem; }
+          .diagnostic-card { border: 1px solid #e2e0d8; border-radius: 12px; padding: 1rem; margin-bottom: 1rem; page-break-inside: avoid; }
           .card-top-row { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 0.5rem; }
-          .card-status-badge { font-size: 0.85rem; color: #475569; }
+          .card-status-badge { font-size: 0.85rem; color: #4b525a; }
           .card-divergence-block { margin: 0.5rem 0; font-size: 0.9rem; color: #334155; }
-          .divergence-tag { font-weight: 600; font-size: 0.8rem; background: #e2e8f0; padding: 2px 6px; border-radius: 4px; }
-          .card-next-step { margin-top: 0.5rem; font-size: 0.9rem; border-top: 1px dashed #cbd5e1; padding-top: 0.5rem; }
+          .divergence-tag { font-weight: 600; font-size: 0.8rem; background: #f1efe9; padding: 2px 6px; border-radius: 6px; }
+          .card-next-step { margin-top: 0.5rem; font-size: 0.9rem; border-top: 1px dashed #e2e0d8; padding-top: 0.5rem; }
         </style>
       </head>
       <body>
