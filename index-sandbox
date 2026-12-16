@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CH²E² Sandbox Framework — Strategic Overview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --border-color: #E2E8F0;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --primary: #1E293B;
+      --primary-hover: #334155;
+      --accent: #2563EB;
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .toast-banner {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      background-color: #1E293B;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 1000;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast-banner.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px);
+    }
+
+    header.shell-header {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: padding 0.2s ease, max-height 0.2s ease;
+    }
+
+    header.shell-header.collapsed {
+      padding: 8px 24px;
+    }
+
+    .header-branding h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .header-branding p {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      border: 1px solid transparent;
+    }
+
+    .btn-secondary {
+      background: #FFFFFF;
+      border-color: var(--border-color);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: #F1F5F9;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    main.container {
+      max-width: 960px;
+      margin: 32px auto;
+      padding: 0 20px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .card h2 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--primary);
+    }
+
+    .card p {
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      font-size: 0.9375rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    ul.qualities-list {
+      list-style-type: none;
+      margin-top: 12px;
+    }
+
+    ul.qualities-list li {
+      padding: 8px 0;
+      border-bottom: 1px solid #F1F5F9;
+      font-size: 0.875rem;
+    }
+
+    ul.qualities-list li strong {
+      color: var(--text-main);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+  <header id="shell-header" class="shell-header">
+    <div class="header-branding">
+      <h1>CH²E² Diagnostic Platform</h1>
+      <p id="shell-tagline">Organizational Health & Leadership Architecture</p>
+    </div>
+    <div class="header-actions">
+      <button id="btn-toggle-shell" class="btn btn-secondary">Collapse Shell</button>
+      <a href="app.html" class="btn btn-primary">Launch Assessment →</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <h2>Architectural Framework Overview</h2>
+      <p>CH²E² provides a rigorous qualitative and quantitative diagnostic lens across five foundational organizational qualities:</p>
+      <ul class="qualities-list">
+        <li><strong>Cooperation (C):</strong> Collective synergy, cross-functional friction reduction, and distributed initiative.</li>
+        <li><strong>Honour (H):</strong> Deep baseline psychological safety, ethical adherence, and organizational trust.</li>
+        <li><strong>Excellence (E₁):</strong> Deliberate craft, execution standards, and iterative institutional improvement.</li>
+        <li><strong>Equity (E₂):</strong> Transparent allocation, institutional fairness, and systemic opportunity access.</li>
+        <li><strong>Enthusiasm (E₃):</strong> Purposeful collective momentum, energy regeneration, and intrinsic motivation.</li>
+      </ul>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Multi-Lens Assessment</h2>
+        <p>Diagnostics can be evaluated across Executive, Operational, Relational, and External stakeholder perspectives to map alignment gaps.</p>
+      </div>
+      <div class="card">
+        <h2>Pentad Geometry</h2>
+        <p>Calculations render directly into an interactive radar pentad with contextual diagnostic copy for immediate reporting.</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function() {
+      'use strict';
+
+      const state = {
+        shellCollapsed: false,
+        toastTimeout: null
+      };
+
+      const shellHeader = document.getElementById('shell-header');
+      const toggleBtn = document.getElementById('btn-toggle-shell');
+      const toastBanner = document.getElementById('toast-banner');
+
+      function showToast(message) {
+        if (!toastBanner) return;
+        toastBanner.textContent = message;
+        toastBanner.classList.remove('hidden');
+        if (state.toastTimeout) clearTimeout(state.toastTimeout);
+        state.toastTimeout = setTimeout(() => {
+          toastBanner.classList.add('hidden');
+        }, 2800);
+      }
+
+      function applyShellCollapseState(collapsed, notify = false) {
+        state.shellCollapsed = collapsed;
+        if (collapsed) {
+          shellHeader.classList.add('collapsed');
+          toggleBtn.textContent = 'Expand Shell';
+          if (notify) showToast('Shell collapsed for extra vertical screen space');
+        } else {
+          shellHeader.classList.remove('collapsed');
+          toggleBtn.textContent = 'Collapse Shell';
+          if (notify) showToast('Shell expanded');
+        }
+      }
+
+      toggleBtn.addEventListener('click', () => {
+        applyShellCollapseState(!state.shellCollapsed, true);
+      });
+    })();
+  </script>
+</body>
+</html>
