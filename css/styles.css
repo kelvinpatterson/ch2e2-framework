@@ -1,7 +1,5 @@
 /* ========================================================================
-
-   CH²E² Shared Base & Landing Styles (extracted from index.html)
-   ========================================================================== */
+   CH²E² Shared Base & Landing Styles (extracted from index.html)   ========================================================================== */
 :root {
   --grid-unit: 8px;
   --section-gap: 24px;
@@ -33,9 +31,7 @@ body {
 }
 
 /* ========================================================================
-
-   CH²E² Check-In Wizard Styles (extracted from app.html)
-   ========================================================================== */
+   CH²E² Check-In Wizard Styles (extracted from app.html)   ========================================================================== */
 :root {
   --bg-canvas: #f8f7f4;
   --bg-card: #ffffff;
