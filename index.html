@@ -17,8 +17,37 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <!-- Extracted Styles -->
-  <link rel="stylesheet" href="./css/styles.css" />
+  <style>
+    :root {
+      --grid-unit: 8px;
+      --section-gap: 24px;
+      --header-height: 76px;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8f7f4;
+      color: #111315;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Active navigation pill highlight when scrolling or selecting a section */
+    .nav-link-active {
+      background-color: #111315 !important;
+      color: #ffffff !important;
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(17, 19, 21, 0.14);
+    }
+
+    .nav-link-active:hover {
+      background-color: #24282d !important;
+      color: #ffffff !important;
+    }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -91,7 +120,7 @@
     <section class="bg-white border border-[#e2e0d8] rounded-3xl p-6 sm:p-10 shadow-sm">
       <div class="max-w-3xl">
         <p class="text-xs font-bold uppercase tracking-widest text-[#4a4f57] mb-2">
-          This framework enables you to:
+          A Shared Mirror for Everyday Work
         </p>
         <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#111315] leading-[1.12] mb-5">
           Spot where alignment on values across you, your team/department, and the organization helps the people you serve.
@@ -254,7 +283,7 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-        <!-- Quality 1: Cooperation (C) -->
+        <!-- Factor 1: Cooperation (C) -->
         <div class="bg-[#f8f7f4] border border-[#e2e0d8] rounded-2xl p-4 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between gap-2 mb-3">
@@ -270,7 +299,7 @@
           </div>
         </div>
 
-        <!-- Quality 2: Honour (H · Foundation · 1.5x) -->
+        <!-- Factor 2: Honour (H · Foundation · 1.5x) -->
         <div class="bg-[#fefce8]/70 border border-[#fde047] rounded-2xl p-4 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between gap-2 mb-3">
@@ -286,7 +315,7 @@
           </div>
         </div>
 
-        <!-- Quality 3: Harmony (H) -->
+        <!-- Factor 3: Harmony (H) -->
         <div class="bg-[#f8f7f4] border border-[#e2e0d8] rounded-2xl p-4 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between gap-2 mb-3">
@@ -302,7 +331,7 @@
           </div>
         </div>
 
-        <!-- Quality 4: Endurance (E · Foundation · 1.5x) -->
+        <!-- Factor 4: Endurance (E · Foundation · 1.5x) -->
         <div class="bg-[#fefce8]/70 border border-[#fde047] rounded-2xl p-4 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between gap-2 mb-3">
@@ -318,7 +347,7 @@
           </div>
         </div>
 
-        <!-- Quality 5: Enthusiasm (E) -->
+        <!-- Factor 5: Enthusiasm (E) -->
         <div class="bg-[#f8f7f4] border border-[#e2e0d8] rounded-2xl p-4 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between gap-2 mb-3">
@@ -382,7 +411,7 @@
                 Applying CH²E² Across Healthcare, Telecommunications &amp; Service Teams
               </h3>
               <p class="text-xs sm:text-sm text-[#4a4f57] leading-relaxed">
-                Applying the five-quality check-in across healthcare, telecommunications, and service teams to surface operational friction early.
+                Applying the five-factor check-in across healthcare, telecommunications, and service teams to surface operational friction early.
               </p>
             </div>
 
@@ -423,31 +452,7 @@
   <!-- Footer -->
   <footer class="border-t border-[#e2e0d8] bg-white mt-auto min-h-[48vh]">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#4a4f57]">
-      <div class="flex flex-wrap items-center gap-2">
-        <span>CH²E² (pronounced “Chi”) · Engagement Through Friendship Framework</span>
-        <span aria-hidden="true">·</span>
-        <span>Connect:</span>
-        <a
-          href="https://www.linkedin.com/in/kelvin-patterson-81866a20?utm_source=share_via&utm_content=profile&utm_medium=member_android"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Kelvin Patterson on LinkedIn (opens in a new tab)"
-          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#f8f7f4] hover:bg-[#efede6] text-[#111315] font-semibold border border-[#d4d1c7] transition"
-        >
-          <span>LinkedIn</span>
-          <span aria-hidden="true">↗</span>
-        </a>
-        <a
-          href="https://share.google/hAnmH3yJrbZirEubz"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Kelvin Patterson on Behance (opens in a new tab)"
-          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#f8f7f4] hover:bg-[#efede6] text-[#111315] font-semibold border border-[#d4d1c7] transition"
-        >
-          <span>Behance</span>
-          <span aria-hidden="true">↗</span>
-        </a>
-      </div>
+      <p>CH²E² (pronounced “Chi”) · Engagement Through Friendship Framework · Connect: LinkedIn · Behance</p>
       <div class="flex items-center gap-4">
         <a href="#top" class="hover:text-[#111315] transition">Back to top ↑</a>
         <a href="./app.html" class="font-semibold text-[#111315] hover:underline">Start Your 3-Minute Check-In →</a>
@@ -455,7 +460,141 @@
     </div>
   </footer>
 
-  <!-- Extracted Navigation Script -->
-  <script src="./js/index.js"></script>
+  <!-- Smooth Scroll, Collapsible Header & Active Section Navigation Script -->
+  <script>
+    (function () {
+      try {
+        const GAP_PX = 24;
+        const header = document.getElementById('site-header');
+        const headerNav = document.getElementById('site-header-nav');
+        const btnToggleHeader = document.getElementById('btn-toggle-header');
+        const btnToggleHeaderCollapsed = document.getElementById('btn-toggle-header-collapsed');
+        const sectionIds = ['research', 'pentad', 'about', 'writing'];
+        const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+        let manualLockUntil = 0;
+        let headerExpanded = true;
+
+        function getHeaderHeight() {
+          return header ? Math.ceil(header.getBoundingClientRect().height) : 76;
+        }
+
+        function syncHeaderToken() {
+          document.documentElement.style.setProperty('--header-height', `${getHeaderHeight()}px`);
+        }
+
+        function setHeaderExpanded(expanded) {
+          headerExpanded = !!expanded;
+          if (headerNav) {
+            headerNav.classList.toggle('hidden', !headerExpanded);
+          }
+          if (btnToggleHeaderCollapsed) {
+            btnToggleHeaderCollapsed.classList.toggle('hidden', headerExpanded);
+            btnToggleHeaderCollapsed.setAttribute('aria-expanded', String(headerExpanded));
+          }
+          if (btnToggleHeader) {
+            btnToggleHeader.setAttribute('aria-expanded', String(headerExpanded));
+            btnToggleHeader.textContent = headerExpanded ? 'Collapse Header' : 'Expand Header';
+          }
+          syncHeaderToken();
+        }
+
+        if (btnToggleHeader) {
+          btnToggleHeader.addEventListener('click', () => {
+            setHeaderExpanded(!headerExpanded);
+          });
+        }
+
+        if (btnToggleHeaderCollapsed) {
+          btnToggleHeaderCollapsed.addEventListener('click', () => {
+            setHeaderExpanded(true);
+          });
+        }
+
+        function setActiveLink(activeId) {
+          navLinks.forEach((link) => {
+            const isMatch = link.getAttribute('data-nav-target') === activeId;
+            link.classList.toggle('nav-link-active', isMatch);
+            if (isMatch) {
+              link.setAttribute('aria-current', 'location');
+            } else {
+              link.removeAttribute('aria-current');
+            }
+          });
+        }
+
+        function scrollToSectionExact(targetId, smooth = true) {
+          if (targetId === 'top') {
+            manualLockUntil = Date.now() + 700;
+            setActiveLink('');
+            window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+            return;
+          }
+
+          const targetEl = document.getElementById(targetId);
+          if (!targetEl) return;
+
+          manualLockUntil = Date.now() + 700;
+          setActiveLink(targetId);
+
+          const headerHeight = getHeaderHeight();
+          const cardTopInDoc = targetEl.getBoundingClientRect().top + window.scrollY;
+          const destinationY = Math.max(0, Math.round(cardTopInDoc - headerHeight - GAP_PX));
+
+          window.scrollTo({
+            top: destinationY,
+            behavior: smooth ? 'smooth' : 'auto',
+          });
+        }
+
+        document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+          anchor.addEventListener('click', (event) => {
+            const href = anchor.getAttribute('href');
+            if (!href || href === '#') return;
+            const targetId = href.slice(1);
+            if (targetId === 'top' || document.getElementById(targetId)) {
+              event.preventDefault();
+              history.replaceState(null, '', href);
+              scrollToSectionExact(targetId, true);
+            }
+          });
+        });
+
+        function updateActiveOnScroll() {
+          if (Date.now() < manualLockUntil) return;
+          const headerHeight = getHeaderHeight();
+          const probeLine = window.scrollY + headerHeight + GAP_PX + 24;
+
+          let currentId = '';
+          for (const id of sectionIds) {
+            const el = document.getElementById(id);
+            if (!el) continue;
+            const top = el.getBoundingClientRect().top + window.scrollY;
+            if (probeLine >= top) {
+              currentId = id;
+            }
+          }
+          setActiveLink(currentId);
+        }
+
+        if (header && 'ResizeObserver' in window) {
+          new ResizeObserver(syncHeaderToken).observe(header);
+        }
+        window.addEventListener('resize', syncHeaderToken, { passive: true });
+        window.addEventListener('orientationchange', () => setTimeout(syncHeaderToken, 120), { passive: true });
+        window.addEventListener('scroll', updateActiveOnScroll, { passive: true });
+
+        syncHeaderToken();
+
+        if (window.location.hash && window.location.hash.length > 1) {
+          const initialId = window.location.hash.slice(1);
+          requestAnimationFrame(() => scrollToSectionExact(initialId, false));
+        } else {
+          updateActiveOnScroll();
+        }
+      } catch (err) {
+        console.error('Navigation initialization error:', err);
+      }
+    })();
+  </script>
 </body>
 </html>
