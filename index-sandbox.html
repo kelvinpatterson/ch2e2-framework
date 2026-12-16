@@ -1,258 +1,516 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CH²E² Sandbox Framework — Strategic Overview</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CH²E² Sandbox Framework — Comprehensive Overview</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-color: #F8FAFC;
-      --card-bg: #FFFFFF;
-      --border-color: #E2E8F0;
-      --text-main: #0F172A;
-      --text-muted: #475569;
-      --primary: #1E293B;
-      --primary-hover: #334155;
-      --accent: #2563EB;
-      --radius: 8px;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --faint: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-subtle: #eff6ff;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-color);
-      color: var(--text-main);
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
-    .toast-banner {
-      position: fixed;
-      top: 16px;
-      right: 16px;
-      background-color: #1E293B;
-      color: #FFFFFF;
-      padding: 10px 18px;
-      border-radius: var(--radius);
-      font-size: 0.875rem;
-      font-weight: 500;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-      z-index: 1000;
-      transition: opacity 0.25s ease, transform 0.25s ease;
+    .shell-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .shell-header.collapsed {
+      display: none;
     }
 
-    .toast-banner.hidden {
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(-8px);
-    }
-
-    header.shell-header {
-      background: var(--card-bg);
-      border-bottom: 1px solid var(--border-color);
-      padding: 16px 24px;
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0.875rem 1.25rem;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      transition: padding 0.2s ease, max-height 0.2s ease;
+      justify-content: space-between;
+      gap: 1rem;
     }
-
-    header.shell-header.collapsed {
-      padding: 8px 24px;
-    }
-
-    .header-branding h1 {
-      font-size: 1.25rem;
+    .brand-title {
+      font-size: 1.15rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
     }
-
-    .header-branding p {
-      font-size: 0.8125rem;
-      color: var(--text-muted);
+    .brand-tagline {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 400;
     }
-
     .header-actions {
       display: flex;
-      gap: 12px;
       align-items: center;
+      gap: 0.75rem;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 8px 14px;
-      border-radius: var(--radius);
-      font-size: 0.875rem;
-      font-weight: 500;
-      cursor: pointer;
-      text-decoration: none;
-      transition: background 0.15s ease, border-color 0.15s ease;
-      border: 1px solid transparent;
-    }
-
-    .btn-secondary {
-      background: #FFFFFF;
-      border-color: var(--border-color);
-      color: var(--text-main);
-    }
-
-    .btn-secondary:hover {
-      background: #F1F5F9;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #FFFFFF;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    main.container {
-      max-width: 960px;
-      margin: 32px auto;
-      padding: 0 20px;
-    }
-
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius);
-      padding: 24px;
-      margin-bottom: 24px;
-    }
-
-    .card h2 {
-      font-size: 1.125rem;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.825rem;
       font-weight: 600;
-      margin-bottom: 12px;
-      color: var(--primary);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+    .btn-outline:hover {
+      background: var(--bg);
+      border-color: #cbd5e1;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
     }
 
-    .card p {
-      color: var(--text-muted);
-      margin-bottom: 12px;
-      font-size: 0.9375rem;
+    .floating-shell-expand {
+      position: fixed;
+      top: 0.75rem;
+      right: 0.75rem;
+      z-index: 200;
+      box-shadow: var(--shadow-md);
+      display: none;
+    }
+    .floating-shell-expand.visible {
+      display: inline-flex;
     }
 
-    .grid-2 {
+    .toast-banner {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--ink);
+      color: #ffffff;
+      padding: 0.6rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.825rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 500;
+    }
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem 1.25rem;
+    }
+
+    .hero-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem 2rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .hero-panel h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      line-height: 1.25;
+    }
+    .hero-lead {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 800px;
+      margin-bottom: 1.5rem;
+    }
+    .hero-cta-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 2rem 0 1rem 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .qualities-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+    .quality-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .quality-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      color: var(--ink);
+    }
+    .quality-card p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-bottom: 0.75rem;
+    }
+    .perspective-pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .pill {
+      font-size: 0.725rem;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.inside {
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+      background: #eff6ff;
+    }
+    .pill.outside {
+      border-color: #cbd5e1;
+      color: #334155;
+      background: #f1f5f9;
+    }
+
+    .architecture-table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      margin-bottom: 2.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+    table.architecture-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+    table.architecture-table th {
+      background: #f8fafc;
+      color: var(--ink);
+      font-weight: 600;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    table.architecture-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      vertical-align: top;
+    }
+    table.architecture-table tr:last-child td {
+      border-bottom: none;
+    }
+    table.architecture-table td strong {
+      color: var(--ink);
+    }
+
+    .shell-footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 1.25rem;
+      font-size: 0.8rem;
+      color: var(--faint);
+      text-align: center;
+      background: var(--surface);
+      margin-top: 3rem;
+    }
+    .shell-footer.collapsed {
+      display: none;
     }
 
     @media (max-width: 640px) {
-      .grid-2 {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    ul.qualities-list {
-      list-style-type: none;
-      margin-top: 12px;
-    }
-
-    ul.qualities-list li {
-      padding: 8px 0;
-      border-bottom: 1px solid #F1F5F9;
-      font-size: 0.875rem;
-    }
-
-    ul.qualities-list li strong {
-      color: var(--text-main);
+      .hero-panel { padding: 1.5rem 1.25rem; }
+      .header-inner { flex-direction: column; align-items: flex-start; }
+      .header-actions { width: 100%; justify-content: space-between; }
     }
   </style>
 </head>
 <body>
 
-  <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+  <aside id="toast-banner" class="toast-banner" role="status" aria-live="polite"></aside>
+
+  <button id="btn-shell-expand-floating" class="btn btn-outline floating-shell-expand" aria-label="Expand application shell">
+    Expand Shell
+  </button>
 
   <header id="shell-header" class="shell-header">
-    <div class="header-branding">
-      <h1>CH²E² Diagnostic Platform</h1>
-      <p id="shell-tagline">Organizational Health & Leadership Architecture</p>
-    </div>
-    <div class="header-actions">
-      <button id="btn-toggle-shell" class="btn btn-secondary">Collapse Shell</button>
-      <a href="app.html" class="btn btn-primary">Launch Assessment →</a>
+    <div class="header-inner">
+      <a href="index.html" class="brand-title">
+        <span>CH²E²</span>
+        <span class="brand-tagline">Operating Framework Overview</span>
+      </a>
+      <div class="header-actions">
+        <button id="btn-shell-collapse" class="btn btn-outline">Collapse Shell</button>
+        <a href="app.html" class="btn btn-primary">Open Check-In Tool</a>
+      </div>
     </div>
   </header>
 
-  <main class="container">
-    <div class="card">
-      <h2>Architectural Framework Overview</h2>
-      <p>CH²E² provides a rigorous qualitative and quantitative diagnostic lens across five foundational organizational qualities:</p>
-      <ul class="qualities-list">
-        <li><strong>Cooperation (C):</strong> Collective synergy, cross-functional friction reduction, and distributed initiative.</li>
-        <li><strong>Honour (H):</strong> Deep baseline psychological safety, ethical adherence, and organizational trust.</li>
-        <li><strong>Excellence (E₁):</strong> Deliberate craft, execution standards, and iterative institutional improvement.</li>
-        <li><strong>Equity (E₂):</strong> Transparent allocation, institutional fairness, and systemic opportunity access.</li>
-        <li><strong>Enthusiasm (E₃):</strong> Purposeful collective momentum, energy regeneration, and intrinsic motivation.</li>
-      </ul>
+  <main>
+    <section class="hero-panel">
+      <h1>CH²E² (pronounced "Chi") Framework</h1>
+      <p class="hero-lead">
+        A grounded, multidimensional evaluation methodology designed to diagnose organizational alignment, surface operational blind spots, and track systemic maturity across inside-out and outside-in postures.
+      </p>
+      <div class="hero-cta-cluster">
+        <a href="app.html" class="btn btn-primary">Launch Check-In →</a>
+        <a href="#framework-breakdown" class="btn btn-outline">Explore Dimensions</a>
+      </div>
+    </section>
+
+    <h2 id="framework-breakdown" class="section-title">The Five Core Qualities</h2>
+    <div class="qualities-grid">
+      <div class="quality-card">
+        <h3>1. Purpose & Clarity</h3>
+        <p>Strategic coherence, clear shared intent, and outward credibility across client and stakeholder interactions.</p>
+        <div class="perspective-pill-list">
+          <span class="pill inside">I1: Alignment</span>
+          <span class="pill outside">O1: Credibility</span>
+        </div>
+      </div>
+      <div class="quality-card">
+        <h3>2. Structure & Capacity</h3>
+        <p>Operational scaffolding, bandwidth preservation, and responsive access for external partners.</p>
+        <div class="perspective-pill-list">
+          <span class="pill inside">I2: Scaffolding</span>
+          <span class="pill outside">O2: Reliability</span>
+        </div>
+      </div>
+      <div class="quality-card">
+        <h3>3. Flow & Velocity</h3>
+        <p>Internal execution rhythm, rapid bottleneck identification, and synchronized delivery loops.</p>
+        <div class="perspective-pill-list">
+          <span class="pill inside">I3: Cadence</span>
+          <span class="pill outside">O3: Responsiveness</span>
+        </div>
+      </div>
+      <div class="quality-card">
+        <h3>4. Learning & Feedback</h3>
+        <p>Psychological safety for retro analysis, iterative reviews, and systematic intake of partner observations.</p>
+        <div class="perspective-pill-list">
+          <span class="pill inside">I4: Retros</span>
+          <span class="pill outside">O4: Listening</span>
+        </div>
+      </div>
+      <div class="quality-card">
+        <h3>5. Culture & Renewal</h3>
+        <p>Internal resilience, sustainable pacing, shared identity, and sustained collaborative trust.</p>
+        <div class="perspective-pill-list">
+          <span class="pill inside">I5: Resilience</span>
+          <span class="pill outside">O5: Trust</span>
+        </div>
+      </div>
     </div>
 
-    <div class="grid-2">
-      <div class="card">
-        <h2>Multi-Lens Assessment</h2>
-        <p>Diagnostics can be evaluated across Executive, Operational, Relational, and External stakeholder perspectives to map alignment gaps.</p>
-      </div>
-      <div class="card">
-        <h2>Pentad Geometry</h2>
-        <p>Calculations render directly into an interactive radar pentad with contextual diagnostic copy for immediate reporting.</p>
-      </div>
+    <h2 class="section-title">Perspective Architecture</h2>
+    <div class="architecture-table-wrap">
+      <table class="architecture-table">
+        <thead>
+          <tr>
+            <th>Quality</th>
+            <th>Vantage</th>
+            <th>Lens Code</th>
+            <th>Core Evaluation Focus</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Purpose & Clarity</strong></td>
+            <td>Inside-Out</td>
+            <td>I1</td>
+            <td>Clarity of internal priorities and unified executive alignment.</td>
+          </tr>
+          <tr>
+            <td><strong>Purpose & Clarity</strong></td>
+            <td>Outside-In</td>
+            <td>O1</td>
+            <td>External resonance, market reputation, and stakeholder credibility.</td>
+          </tr>
+          <tr>
+            <td><strong>Structure & Capacity</strong></td>
+            <td>Inside-Out</td>
+            <td>I2</td>
+            <td>Robust internal infrastructure, standard operating procedures, and workload distribution.</td>
+          </tr>
+          <tr>
+            <td><strong>Structure & Capacity</strong></td>
+            <td>Outside-In</td>
+            <td>O2</td>
+            <td>Predictability and consistency as experienced by customers and collaborators.</td>
+          </tr>
+          <tr>
+            <td><strong>Flow & Velocity</strong></td>
+            <td>Inside-Out</td>
+            <td>I3</td>
+            <td>Internal handover speed, operational friction, and friction-free communication.</td>
+          </tr>
+          <tr>
+            <td><strong>Flow & Velocity</strong></td>
+            <td>Outside-In</td>
+            <td>O3</td>
+            <td>Turnaround latency and agility when adapting to client-driven change.</td>
+          </tr>
+          <tr>
+            <td><strong>Learning & Feedback</strong></td>
+            <td>Inside-Out</td>
+            <td>I4</td>
+            <td>Systematic retrospective post-mortems and proactive skill-building routines.</td>
+          </tr>
+          <tr>
+            <td><strong>Learning & Feedback</strong></td>
+            <td>Outside-In</td>
+            <td>O4</td>
+            <td>Structured intake loops for customer feedback and prompt iteration.</td>
+          </tr>
+          <tr>
+            <td><strong>Culture & Renewal</strong></td>
+            <td>Inside-Out</td>
+            <td>I5</td>
+            <td>Internal psychological safety, team stamina, and organizational renewal.</td>
+          </tr>
+          <tr>
+            <td><strong>Culture & Renewal</strong></td>
+            <td>Outside-In</td>
+            <td>O5</td>
+            <td>Perceived integrity, relational depth, and partnership durability.</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </main>
+
+  <footer id="shell-footer" class="shell-footer">
+    <p>CH²E² Framework Reference Document &middot; V10 Production Baseline</p>
+  </footer>
 
   <script>
     (function() {
       'use strict';
-
-      const state = {
-        shellCollapsed: false,
-        toastTimeout: null
-      };
-
+      const STORAGE_KEY = 'ch2e2_checkin_state_v9';
       const shellHeader = document.getElementById('shell-header');
-      const toggleBtn = document.getElementById('btn-toggle-shell');
+      const shellFooter = document.getElementById('shell-footer');
+      const btnCollapse = document.getElementById('btn-shell-collapse');
+      const btnExpand = document.getElementById('btn-shell-expand-floating');
       const toastBanner = document.getElementById('toast-banner');
+      let toastTimer = null;
 
       function showToast(message) {
         if (!toastBanner) return;
         toastBanner.textContent = message;
-        toastBanner.classList.remove('hidden');
-        if (state.toastTimeout) clearTimeout(state.toastTimeout);
-        state.toastTimeout = setTimeout(() => {
-          toastBanner.classList.add('hidden');
-        }, 2800);
+        toastBanner.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBanner.classList.remove('show');
+        }, 2400);
       }
 
-      function applyShellCollapseState(collapsed, notify = false) {
-        state.shellCollapsed = collapsed;
-        if (collapsed) {
-          shellHeader.classList.add('collapsed');
-          toggleBtn.textContent = 'Expand Shell';
-          if (notify) showToast('Shell collapsed for extra vertical screen space');
-        } else {
-          shellHeader.classList.remove('collapsed');
-          toggleBtn.textContent = 'Collapse Shell';
-          if (notify) showToast('Shell expanded');
+      function loadShellState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('ch2e2_checkin_state_v8');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return !!parsed.shellCollapsed;
+          }
+        } catch (e) {
+          console.warn('Storage read failed', e);
+        }
+        return false;
+      }
+
+      function saveShellState(collapsed) {
+        try {
+          let state = {};
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) state = JSON.parse(raw);
+          state.shellCollapsed = collapsed;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.warn('Storage write failed', e);
         }
       }
 
-      toggleBtn.addEventListener('click', () => {
-        applyShellCollapseState(!state.shellCollapsed, true);
-      });
+      function applyShellCollapseState(collapsed, announce = false) {
+        if (collapsed) {
+          shellHeader.classList.add('collapsed');
+          shellFooter.classList.add('collapsed');
+          btnExpand.classList.add('visible');
+          if (announce) showToast('Application shell collapsed');
+        } else {
+          shellHeader.classList.remove('collapsed');
+          shellFooter.classList.remove('collapsed');
+          btnExpand.classList.remove('visible');
+          if (announce) showToast('Application shell expanded');
+        }
+        saveShellState(collapsed);
+      }
+
+      btnCollapse.addEventListener('click', () => applyShellCollapseState(true, true));
+      btnExpand.addEventListener('click', () => applyShellCollapseState(false, true));
+
+      const initialCollapsed = loadShellState();
+      applyShellCollapseState(initialCollapsed, false);
     })();
   </script>
 </body>
