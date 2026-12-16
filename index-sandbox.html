@@ -8,59 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    :root {
-      --bg-canvas: #f8f7f4;
-      --bg-card: #ffffff;
-      --bg-subtle: #f1efe9;
-      --ink-primary: #111315;
-      --ink-secondary: #4b525a;
-      --ink-muted: #6c737c;
-      --border-subtle: #e2e0d8;
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background-color: var(--bg-canvas);
-      color: var(--ink-primary);
-      font-family: var(--font-sans);
-      -webkit-font-smoothing: antialiased;
-    }
-    .font-mono-num {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .shell-chrome.is-collapsed {
-      display: none !important;
-    }
-
-    .toast-banner {
-      position: fixed;
-      bottom: 1.25rem;
-      right: 1.25rem;
-      background: var(--ink-primary);
-      color: #ffffff;
-      padding: 0.6rem 1rem;
-      border-radius: 9999px;
-      font-size: 0.825rem;
-      font-weight: 500;
-      box-shadow: 0 10px 25px -5px rgba(17, 19, 21, 0.25);
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(8px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 500;
-    }
-    .toast-banner.show {
-      opacity: 1;
-      transform: translateY(0);
-      pointer-events: auto;
-    }
-  </style>
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -200,21 +148,29 @@
   </main>
 
   <footer id="app-footer" class="shell-chrome border-t border-[#e2e0d8] bg-[#ffffff] py-5 px-4 text-center text-xs text-[#6c737c]">
-    CH²E² Framework &middot; V11 Codebase
+    CH²E² Framework &middot; V12 Codebase
   </footer>
 
   <script>
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'ch2e2_checkin_state_v9';
-      const LEGACY_KEY = 'ch2e2_checkin_state_v8';
+      const STORAGE_KEY = 'ch2e2_checkin_state_v10';
+      const FALLBACK_KEYS = ['ch2e2_checkin_state_v9', 'ch2e2_checkin_state_v8'];
       const shellHeader = document.getElementById('app-header');
       const shellFooter = document.getElementById('app-footer');
       const btnCollapse = document.getElementById('btn-shell-collapse');
       const btnExpand = document.getElementById('btn-shell-expand-floating');
       const toastBanner = document.getElementById('toast-banner');
       let toastTimer = null;
+
+      function readStoredRaw() {
+        for (let i = 0; i < FALLBACK_KEYS.length; i++) {
+          const val = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(FALLBACK_KEYS[i]);
+          if (val) return val;
+        }
+        return localStorage.getItem(STORAGE_KEY);
+      }
 
       function showToast(message) {
         if (!toastBanner) return;
@@ -228,7 +184,7 @@
 
       function readCollapsedState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+          const raw = readStoredRaw();
           if (!raw) return false;
           const parsed = JSON.parse(raw);
           return Boolean(parsed && parsed.shellCollapsed);
@@ -239,7 +195,7 @@
 
       function persistCollapsedState(collapsed) {
         try {
-          const existingRaw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+          const existingRaw = readStoredRaw();
           const base = existingRaw ? JSON.parse(existingRaw) : {};
           base.shellCollapsed = collapsed;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(base));
