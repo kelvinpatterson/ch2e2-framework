@@ -1,815 +1,680 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CH²E² Check-In</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CH²E² (pronounced “Chi”) Check-In</title>
+  <!-- Tailwind CSS for clean, responsive layout -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/styles.css">
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <aside id="toast-banner" class="toast-banner" role="status" aria-live="polite"></aside>
+  <!-- Top Header Bar -->
+  <header id="app-header" class="bg-white border-b border-[#e2e0d8] sticky top-0 z-30 no-print">
+    <div id="app-header-main" class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2 sm:gap-2.5 group min-w-0 flex-1 sm:flex-initial">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold tracking-wide bg-[#111315] text-white shrink-0">
+          CH²E²
+        </span>
+        <span style="font-size: clamp(0.6875rem, 1.9vw, 0.875rem);" class="font-medium tracking-tight leading-snug text-[#4a4f57] group-hover:text-[#111315] transition">
+          (pronounced “Chi”) — <h1 class="inline font-bold text-[#111315]">Check-In</h1><span id="app-header-tagline"> for seeing whether stated values match how work gets done day to day.</span>
+        </span>
+      </a>
 
-  <button id="btn-shell-expand-floating" type="button"
-    class="hidden fixed top-3 right-3 z-50 rounded-full bg-[#111315] text-white px-4 py-2 text-xs font-semibold shadow-md hover:bg-[#24282d] transition">
-    Expand Shell
-  </button>
-
-  <header id="app-header" class="shell-chrome sticky top-0 z-40 bg-[#ffffff]/95 backdrop-blur border-b border-[#e2e0d8]">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-3">
-        <a href="index.html"
-          class="rounded-full border border-[#e2e0d8] bg-[#ffffff] hover:bg-[#f1efe9] px-3.5 py-1.5 text-xs font-semibold text-[#111315] transition">
-          &larr; About CH²E²
+      <!-- Action Toolbar -->
+      <div class="flex flex-wrap items-center gap-2">
+        <a
+          href="./index.html"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#111315] bg-[#f8f7f4] hover:bg-[#efede6] border border-[#e2e0d8] transition"
+        >
+          ← Home
         </a>
-        <span class="text-sm sm:text-base font-bold tracking-tight text-[#111315]">CH²E² Check-In</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <button id="btn-shell-collapse" type="button"
-          class="rounded-full border border-[#e2e0d8] bg-[#ffffff] hover:bg-[#f1efe9] px-3.5 py-1.5 text-xs font-semibold text-[#111315] transition">
-          Collapse Shell
-        </button>
-        <button id="btn-start-over" type="button"
-          class="rounded-full border border-[#e2e0d8] bg-[#ffffff] hover:bg-[#f1efe9] px-3.5 py-1.5 text-xs font-semibold text-[#111315] transition">
+        <button
+          id="btn-reset"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#4a4f57] bg-[#f4f3ef] hover:bg-[#e9e7e0] border border-[#e2e0d8] transition"
+        >
           Start Over
         </button>
+        <button
+          id="btn-print"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#111315] bg-white hover:bg-[#f4f3ef] border border-[#d4d1c7] transition cursor-pointer"
+        >
+          Print / PDF
+        </button>
+        <button
+          id="btn-doc"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#111315] bg-white hover:bg-[#f4f3ef] border border-[#d4d1c7] transition cursor-pointer"
+        >
+          Word (.rtf)
+        </button>
+        <button
+          id="btn-copy"
+          type="button"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#111315] hover:bg-[#2a2e33] transition shadow-sm cursor-pointer"
+        >
+          Copy Summary
+        </button>
+        <button
+          id="btn-toggle-app-shell"
+          type="button"
+          aria-expanded="true"
+          aria-controls="app-header-progress-wrap app-footer"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#111315] bg-[#f8f7f4] hover:bg-[#efede6] border border-[#d4d1c7] transition cursor-pointer shrink-0 whitespace-nowrap"
+        >
+          Collapse Shell
+        </button>
+      </div>
+    </div>
+
+    <!-- Step Progress Bar -->
+    <div id="app-header-progress-strip" class="bg-[#faf9f6] border-t border-[#eceae2]">
+      <div id="app-header-progress-wrap" class="max-w-4xl mx-auto px-4 sm:px-6 py-2 grid grid-cols-4 gap-1.5 transition-all">
+        <!-- Populated by JS -->
       </div>
     </div>
   </header>
 
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
-    <nav id="step-tabs" class="flex flex-wrap gap-2 mb-6" aria-label="Check-In Steps">
-      <button type="button" data-step="welcome" class="step-tab rounded-full px-4 py-2 text-xs font-semibold border border-[#e2e0d8] bg-[#ffffff] text-[#4b525a]">
-        0. Welcome
-      </button>
-      <button type="button" data-step="lenses" class="step-tab rounded-full px-4 py-2 text-xs font-semibold border border-[#e2e0d8] bg-[#ffffff] text-[#4b525a]">
-        1. Lenses
-      </button>
-      <button type="button" data-step="qualities" class="step-tab rounded-full px-4 py-2 text-xs font-semibold border border-[#e2e0d8] bg-[#ffffff] text-[#4b525a]">
-        2. 5 Qualities
-      </button>
-      <button type="button" data-step="results" class="step-tab rounded-full px-4 py-2 text-xs font-semibold border border-[#e2e0d8] bg-[#ffffff] text-[#4b525a]">
-        3. Results
-      </button>
-    </nav>
+  <!-- Floating Mobile/Compact Expand Shell Control (shown when shell is collapsed) -->
+  <div
+    id="app-collapsed-shell-bar"
+    class="hidden fixed bottom-4 left-4 z-40 no-print"
+  >
+    <button
+      id="btn-expand-app-shell-floating"
+      type="button"
+      aria-expanded="false"
+      class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold text-white bg-[#111315] hover:bg-[#2a2e33] border border-white/15 shadow-lg transition cursor-pointer"
+    >
+      <span>Expand Shell</span>
+      <span aria-hidden="true">↑</span>
+    </button>
+  </div>
 
-    <!-- 0. Welcome -->
-    <section id="stage-welcome" class="stage-panel is-active rounded-3xl bg-[#ffffff] border border-[#e2e0d8] p-6 sm:p-8 shadow-sm">
-      <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#111315] mb-2">
-        CH²E² (pronounced "Chi") Check-In
-      </h1>
-      <p class="text-sm text-[#4b525a] mb-5 max-w-2xl leading-relaxed">
-        See whether stated values match how work gets done day to day across Cooperation, Honour, Harmony, Endurance, and Enthusiasm.
-      </p>
-      <div class="mb-5 max-w-xl">
-        <label for="input-context" class="block text-xs font-semibold text-[#111315] mb-1.5">
-          Context or Focus Area (Optional)
-        </label>
-        <input id="input-context" type="text"
-          class="w-full rounded-2xl border border-[#e2e0d8] bg-[#f8f7f4] px-4 py-2.5 text-sm text-[#111315] focus:outline-none focus:ring-2 focus:ring-[#111315]"
-          placeholder="e.g., Q4 delivery cadence, cross-functional handoffs">
-      </div>
-      <button id="btn-to-lenses" type="button"
-        class="rounded-full bg-[#111315] hover:bg-[#24282d] px-5 py-2.5 text-sm font-semibold text-white transition">
-        Begin Check-In &rarr;
-      </button>
-    </section>
+  <!-- Toast Notification Banner -->
+  <div
+    id="toast-banner"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 hidden bg-[#111315] text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-white/10 max-w-md"
+  ></div>
 
-    <!-- 1. Lenses -->
-    <section id="stage-lenses" class="stage-panel rounded-3xl bg-[#ffffff] border border-[#e2e0d8] p-6 sm:p-8 shadow-sm">
-      <h2 class="text-lg sm:text-xl font-bold tracking-tight text-[#111315] mb-1.5">
-        Choose Your Vantage Lenses
-      </h2>
-      <p class="text-sm text-[#4b525a] mb-5">
-        Select one or more vantage levels to rate across the five qualities.
-      </p>
-      <div id="lens-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"></div>
-      <div class="flex items-center justify-between pt-4 border-t border-[#e2e0d8]">
-        <button id="btn-back-welcome" type="button"
-          class="rounded-full border border-[#e2e0d8] bg-[#ffffff] hover:bg-[#f1efe9] px-4 py-2 text-xs font-semibold text-[#111315]">
-          &larr; Back
-        </button>
-        <button id="btn-to-qualities" type="button"
-          class="rounded-full bg-[#111315] hover:bg-[#24282d] px-5 py-2 text-xs font-semibold text-white">
-          Continue to 5 Qualities &rarr;
-        </button>
-      </div>
-    </section>
+  <!-- Print-Only Header -->
+  <div class="hidden print-only max-w-4xl mx-auto px-6 pt-6 pb-2 border-b border-gray-300">
+    <h1 class="text-2xl font-extrabold">CH²E² (pronounced “Chi”) Check-In Report</h1>
+    <p class="text-xs text-gray-600 mt-1" id="print-timestamp"></p>
+  </div>
 
-    <!-- 2. 5 Qualities -->
-    <section id="stage-qualities" class="stage-panel rounded-3xl bg-[#ffffff] border border-[#e2e0d8] p-6 sm:p-8 shadow-sm">
-      <div id="quality-step-cue-top" class="step-cue-top" style="display: none;"></div>
-
-      <div id="quality-subtabs" class="flex flex-wrap gap-2 mb-5"></div>
-
-      <div class="rounded-2xl bg-[#f8f7f4] border border-[#e2e0d8] p-4 sm:p-5 mb-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-          <h2 id="quality-heading" class="text-lg sm:text-xl font-bold text-[#111315]"></h2>
-          <span id="quality-weight-badge" class="font-mono-num text-xs px-2.5 py-0.5 rounded-full bg-[#ffffff] border border-[#e2e0d8] text-[#4b525a]"></span>
-        </div>
-        <p id="quality-description" class="text-sm text-[#4b525a]"></p>
-      </div>
-
-      <div id="quality-lens-ratings" class="space-y-4"></div>
-
-      <div id="quality-step-cue-bottom" class="step-cue-bottom" style="display: none;"></div>
-
-      <div class="flex items-center justify-between pt-6 mt-6 border-t border-[#e2e0d8]">
-        <button id="btn-prev-quality" type="button"
-          class="rounded-full border border-[#e2e0d8] bg-[#ffffff] hover:bg-[#f1efe9] px-4 py-2 text-xs font-semibold text-[#111315]">
-          &larr; Previous Quality
-        </button>
-        <button id="btn-next-quality" type="button"
-          class="rounded-full bg-[#111315] hover:bg-[#24282d] px-5 py-2 text-xs font-semibold text-white">
-          Next Quality &rarr;
-        </button>
-      </div>
-    </section>
-
-    <!-- 3. Results -->
-    <section id="stage-results" class="stage-panel rounded-3xl bg-[#ffffff] border border-[#e2e0d8] p-6 sm:p-8 shadow-sm">
-      <div class="flex flex-wrap items-start justify-between gap-4 pb-5 mb-6 border-b border-[#e2e0d8]">
+  <!-- Print / Save PDF Preview Modal -->
+  <div
+    id="pdf-preview-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pdf-modal-title"
+    class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto no-print"
+  >
+    <div class="max-w-3xl mx-auto bg-white border border-[#e2e0d8] rounded-3xl shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 sm:px-7 py-4 bg-[#faf9f6] border-b border-[#e2e0d8] flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-[#111315]">CH²E² Check-In Results</h2>
-          <p id="results-context-line" class="text-xs sm:text-sm text-[#4b525a] mt-0.5"></p>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#15803d]">
+            PDF &amp; Print Preview
+          </span>
+          <h2 id="pdf-modal-title" class="text-lg sm:text-xl font-extrabold text-[#111315]">
+            CH²E² (pronounced “Chi”) Check-In Report
+          </h2>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btn-adjust-ratings" type="button"
-            class="rounded-full border border-[#e2e0d8] bg-[#ffffff] hover:bg-[#f1efe9] px-3.5 py-1.5 text-xs font-semibold text-[#111315]">
-            Adjust Ratings
+        <div class="flex items-center gap-2">
+          <button
+            id="btn-modal-print-now"
+            type="button"
+            class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-white bg-[#111315] hover:bg-[#2a2e33] transition cursor-pointer shadow-sm"
+          >
+            Print / Save as PDF
           </button>
-          <button id="btn-copy-summary" type="button"
-            class="rounded-full border border-[#e2e0d8] bg-[#ffffff] hover:bg-[#f1efe9] px-3.5 py-1.5 text-xs font-semibold text-[#111315]">
-            Copy Summary
-          </button>
-          <button id="btn-export-rtf" type="button"
-            class="rounded-full border border-[#e2e0d8] bg-[#ffffff] hover:bg-[#f1efe9] px-3.5 py-1.5 text-xs font-semibold text-[#111315]">
-            Word (.rtf)
-          </button>
-          <button id="btn-print-pdf" type="button"
-            class="rounded-full bg-[#111315] hover:bg-[#24282d] px-4 py-1.5 text-xs font-semibold text-white">
-            Print / PDF
+          <button
+            id="btn-modal-close"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#111315] bg-white hover:bg-[#efede6] border border-[#d4d1c7] transition cursor-pointer"
+          >
+            Close
           </button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
-        <div class="rounded-2xl bg-[#f8f7f4] border border-[#e2e0d8] p-4">
-          <div class="text-xs text-[#6c737c] mb-1">Weighted CH²E² Score</div>
-          <div id="metric-weighted-score" class="font-mono-num text-xl font-bold text-[#111315]">&mdash;</div>
-        </div>
-        <div class="rounded-2xl bg-[#f8f7f4] border border-[#e2e0d8] p-4">
-          <div class="text-xs text-[#6c737c] mb-1">Strongest Quality</div>
-          <div id="metric-top-quality" class="text-base font-bold text-[#111315]">&mdash;</div>
-        </div>
-        <div class="rounded-2xl bg-[#f8f7f4] border border-[#e2e0d8] p-4">
-          <div class="text-xs text-[#6c737c] mb-1">Largest Vantage Spread</div>
-          <div id="metric-max-spread" class="font-mono-num text-base font-bold text-[#111315]">&mdash;</div>
-        </div>
+      <div id="pdf-modal-body" class="p-5 sm:p-7 space-y-5 max-h-[75vh] overflow-y-auto text-sm text-[#111315]">
+        <!-- Populated dynamically when opened -->
       </div>
 
-      <div class="rounded-2xl bg-[#f8f7f4] border border-[#e2e0d8] p-4 mb-6 flex flex-col items-center">
-        <svg id="pentad-svg" viewBox="0 0 580 440" width="580" height="440" class="max-w-full h-auto overflow-visible" aria-label="CH²E² Pentad Chart"></svg>
-        <div id="legend-toggles" class="flex flex-wrap justify-center gap-4 mt-3 text-xs font-medium text-[#4b525a]"></div>
-      </div>
-
-      <div id="diagnostic-narrative-target"></div>
-    </section>
-  </main>
-
-  <div id="modal-pdf-preview" class="hidden fixed inset-0 z-50 bg-[#111315]/60 flex items-center justify-center p-4">
-    <div class="bg-[#ffffff] border border-[#e2e0d8] rounded-3xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden shadow-xl">
-      <div class="px-5 py-4 border-b border-[#e2e0d8] flex items-center justify-between">
-        <h3 class="text-base font-bold text-[#111315]">Print / PDF Preview</h3>
-        <button id="btn-close-pdf-modal" type="button"
-          class="rounded-full border border-[#e2e0d8] px-3 py-1 text-xs font-semibold text-[#111315]">
-          Close
-        </button>
-      </div>
-      <div class="p-5 overflow-y-auto flex-1">
-        <iframe id="pdf-preview-frame" class="w-full h-80 rounded-2xl border border-[#e2e0d8]" title="Print Report Preview"></iframe>
-      </div>
-      <div class="px-5 py-3.5 border-t border-[#e2e0d8] flex justify-end">
-        <button id="btn-trigger-print" type="button"
-          class="rounded-full bg-[#111315] hover:bg-[#24282d] px-4 py-2 text-xs font-semibold text-white">
-          Open Print Dialog
+      <div class="px-5 sm:px-7 py-3.5 bg-[#faf9f6] border-t border-[#e2e0d8] flex flex-wrap items-center justify-between gap-2 text-xs text-[#4a4f57]">
+        <span>Tip: On GitHub Pages or a full browser tab, <strong>Print / Save as PDF</strong> opens your system print/PDF save dialog. In embedded previews, you can review or download Word (.rtf) anytime.</span>
+        <button
+          id="btn-modal-download-rtf"
+          type="button"
+          class="font-bold text-[#111315] underline cursor-pointer"
+        >
+          Download Word (.rtf)
         </button>
       </div>
     </div>
   </div>
 
-  <script src="js/report-copy.js"></script>
-  <script src="js/report-engine.js"></script>
+  <!-- Main Wizard Container -->
+  <main id="top" class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 min-w-0">
 
-  <script>
-    (function () {
-      'use strict';
+    <!-- STAGE 0: WELCOME / START HERE -->
+    <section id="stage-welcome" class="bg-white border border-[#e2e0d8] rounded-3xl p-6 sm:p-9 shadow-sm space-y-6 no-print">
+      <div class="space-y-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f8f7f4] border border-[#e2e0d8] text-xs font-bold text-[#111315]">
+          <span>Start Here · CH²E² (pronounced “Chi”)</span>
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#111315] leading-tight">
+          Welcome to Your CH²E² Check-In
+        </h2>
+        <p class="text-base sm:text-lg text-[#32363c] leading-relaxed">
+          <strong>CH²E²</strong> (pronounced “Chi”) helps you check whether what you, your team, your department, or your organization says it values actually matches how work gets done day to day—so you can spot where priorities pull apart and decide what to address first.
+        </p>
+        <p class="text-xs sm:text-sm text-[#4a4f57] leading-relaxed bg-[#f8f7f4] border border-[#e2e0d8] rounded-2xl p-4">
+          <strong class="text-[#111315]">What CH²E² measures:</strong> Five everyday qualities of strong working relationships—<strong>Cooperation</strong>, <strong>Honour</strong>, <strong>Harmony</strong>, <strong>Endurance</strong>, and <strong>Enthusiasm</strong>. This is a practical check-in from your seat, not a blame game or a personal scorecard.
+        </p>
+      </div>
 
-      const STORAGE_KEY = 'ch2e2_checkin_state_v10';
-      const FALLBACK_KEYS = ['ch2e2_checkin_state_v9', 'ch2e2_checkin_state_v8'];
-
-      const QUALITIES = [
-        { id: 'cooperation', name: 'Cooperation', weight: 1.0, desc: 'How openly teams share context, coordinate dependencies, and resolve handoff friction.' },
-        { id: 'honour', name: 'Honour', weight: 1.5, desc: 'Follow-through on commitments, respect for boundaries, and integrity under pressure.' },
-        { id: 'harmony', name: 'Harmony', weight: 1.0, desc: 'Alignment between daily operating cadence, team norms, and broader organizational intent.' },
-        { id: 'endurance', name: 'Endurance', weight: 1.5, desc: 'Sustainable pacing, recovery capacity, and stamina across multi-week delivery cycles.' },
-        { id: 'enthusiasm', name: 'Enthusiasm', weight: 1.0, desc: 'Genuine energy, curiosity, and ownership visible in how people engage with the work.' }
-      ];
-
-      const LENSES = [
-        { id: 'you', label: 'You', vantage: 'inside', desc: 'Your personal day-to-day experience' },
-        { id: 'team', label: 'Your Team', vantage: 'inside', desc: 'Shared habits across immediate teammates' },
-        { id: 'department', label: 'Your Department', vantage: 'outside', desc: 'Cross-team coordination and workflows' },
-        { id: 'organization', label: 'Leadership / Organization', vantage: 'outside', desc: 'Broader organizational direction and norms' }
-      ];
-
-      let state = {
-        step: 'welcome',
-        context: '',
-        selectedLenses: ['you', 'team'],
-        activeQualityIndex: 0,
-        completedQualities: [],
-        ratings: {},
-        shellCollapsed: false,
-        visibleLayers: { inside: true, outside: true, composite: true }
-      };
-
-      const stepTabs = Array.from(document.querySelectorAll('.step-tab'));
-      const stageWelcome = document.getElementById('stage-welcome');
-      const stageLenses = document.getElementById('stage-lenses');
-      const stageQualities = document.getElementById('stage-qualities');
-      const stageResults = document.getElementById('stage-results');
-      const inputContext = document.getElementById('input-context');
-      const lensOptionsGrid = document.getElementById('lens-options-grid');
-      const qualitySubtabs = document.getElementById('quality-subtabs');
-      const cueTop = document.getElementById('quality-step-cue-top');
-      const cueBottom = document.getElementById('quality-step-cue-bottom');
-      const qualityHeading = document.getElementById('quality-heading');
-      const qualityWeightBadge = document.getElementById('quality-weight-badge');
-      const qualityDescription = document.getElementById('quality-description');
-      const qualityLensRatings = document.getElementById('quality-lens-ratings');
-      const resultsContextLine = document.getElementById('results-context-line');
-      const metricWeightedScore = document.getElementById('metric-weighted-score');
-      const metricTopQuality = document.getElementById('metric-top-quality');
-      const metricMaxSpread = document.getElementById('metric-max-spread');
-      const pentadSvg = document.getElementById('pentad-svg');
-      const legendToggles = document.getElementById('legend-toggles');
-      const diagnosticTarget = document.getElementById('diagnostic-narrative-target');
-      const shellHeader = document.getElementById('app-header');
-      const btnShellCollapse = document.getElementById('btn-shell-collapse');
-      const btnShellExpandFloating = document.getElementById('btn-shell-expand-floating');
-      const toastBanner = document.getElementById('toast-banner');
-      const modalPdf = document.getElementById('modal-pdf-preview');
-      const pdfPreviewFrame = document.getElementById('pdf-preview-frame');
-      let toastTimer = null;
-
-      function escapeHtml(str) {
-        if (!str) return '';
-        return String(str).replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
-      }
-
-      function showToast(message) {
-        if (!toastBanner) return;
-        toastBanner.textContent = message;
-        toastBanner.classList.add('show');
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toastBanner.classList.remove('show');
-        }, 2200);
-      }
-
-      function readStoredRaw() {
-        for (let i = 0; i < FALLBACK_KEYS.length; i++) {
-          const val = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(FALLBACK_KEYS[i]);
-          if (val) return val;
-        }
-        return localStorage.getItem(STORAGE_KEY);
-      }
-
-      function loadState() {
-        try {
-          const raw = readStoredRaw();
-          if (!raw) return;
-          const parsed = JSON.parse(raw);
-          state = {
-            ...state,
-            ...parsed,
-            activeQualityIndex: typeof parsed.activeQualityIndex === 'number'
-              ? parsed.activeQualityIndex
-              : (typeof parsed.activeFactorIndex === 'number' ? parsed.activeFactorIndex : 0),
-            completedQualities: Array.isArray(parsed.completedQualities)
-              ? parsed.completedQualities
-              : (Array.isArray(parsed.completedFactors) ? parsed.completedFactors : []),
-            selectedLenses: Array.isArray(parsed.selectedLenses) && parsed.selectedLenses.length > 0
-              ? parsed.selectedLenses
-              : ['you', 'team'],
-            ratings: parsed.ratings && typeof parsed.ratings === 'object' ? parsed.ratings : {},
-            visibleLayers: {
-              inside: true,
-              outside: true,
-              composite: true,
-              ...(parsed.visibleLayers || {})
-            }
-          };
-        } catch (err) {
-          console.warn('Could not load saved state', err);
-        }
-      }
-
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          console.warn('Could not save state', err);
-        }
-      }
-
-      function applyShellCollapseState(collapsed, announce = false) {
-        state.shellCollapsed = collapsed;
-        if (collapsed) {
-          shellHeader.classList.add('is-collapsed');
-          btnShellExpandFloating.classList.remove('hidden');
-          if (announce) showToast('Application shell collapsed');
-        } else {
-          shellHeader.classList.remove('is-collapsed');
-          btnShellExpandFloating.classList.add('hidden');
-          if (announce) showToast('Application shell expanded');
-        }
-        saveState();
-      }
-
-      function setStep(nextStep) {
-        state.step = nextStep;
-        stageWelcome.classList.toggle('is-active', nextStep === 'welcome');
-        stageLenses.classList.toggle('is-active', nextStep === 'lenses');
-        stageQualities.classList.toggle('is-active', nextStep === 'qualities');
-        stageResults.classList.toggle('is-active', nextStep === 'results');
-
-        stepTabs.forEach((tab) => {
-          const isCurrent = tab.getAttribute('data-step') === nextStep;
-          tab.classList.toggle('bg-[#111315]', isCurrent);
-          tab.classList.toggle('text-white', isCurrent);
-          tab.classList.toggle('bg-[#ffffff]', !isCurrent);
-          tab.classList.toggle('text-[#4b525a]', !isCurrent);
-        });
-
-        if (nextStep === 'welcome') inputContext.value = state.context || '';
-        if (nextStep === 'lenses') renderLenses();
-        if (nextStep === 'qualities') renderQualitiesStage();
-        if (nextStep === 'results') renderResultsStage();
-        saveState();
-      }
-
-      function renderLenses() {
-        lensOptionsGrid.innerHTML = '';
-        LENSES.forEach((lens) => {
-          const active = state.selectedLenses.includes(lens.id);
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `text-left rounded-2xl border p-4 transition ${active ? 'border-[#111315] bg-[#f8f7f4]' : 'border-[#e2e0d8] bg-[#ffffff]'}`;
-          btn.innerHTML = `
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-sm font-bold text-[#111315]">${lens.label}</span>
-              <span class="text-xs font-semibold ${active ? 'text-[#111315]' : 'text-[#6c737c]'}">${active ? 'Selected' : 'Select'}</span>
+      <!-- What to Expect (Light, Compact 3-Step Strip) -->
+      <div class="border-t border-[#e2e0d8] pt-4">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#4a4f57]">
+            3 Quick Steps (~3 Minutes)
+          </h3>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="bg-[#faf9f6] border border-[#e2e0d8] rounded-xl px-3.5 py-2.5 flex items-center gap-2.5">
+            <span class="shrink-0 w-6 h-6 rounded-full bg-[#111315] text-white text-xs font-extrabold flex items-center justify-center">1</span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[#111315]">Pick Your Lenses</div>
+              <div class="text-[11px] text-[#4a4f57] truncate">You, team, dept, or org</div>
             </div>
-            <p class="text-xs text-[#4b525a]">${lens.desc}</p>
-          `;
-          btn.addEventListener('click', () => {
-            if (state.selectedLenses.includes(lens.id)) {
-              if (state.selectedLenses.length > 1) {
-                state.selectedLenses = state.selectedLenses.filter((id) => id !== lens.id);
-              }
-            } else {
-              state.selectedLenses.push(lens.id);
-            }
-            saveState();
-            renderLenses();
-          });
-          lensOptionsGrid.appendChild(btn);
-        });
-      }
-
-      function renderStepCues(idx) {
-        if (idx === 0) {
-          cueTop.style.display = 'block';
-          cueTop.textContent = 'Quality 1 of 5 · Rate each selected lens below, then tap Next Quality.';
-          cueBottom.style.display = 'none';
-        } else {
-          cueTop.style.display = 'none';
-          const prevQuality = QUALITIES[idx - 1];
-          const currQuality = QUALITIES[idx];
-          cueBottom.style.display = 'block';
-          cueBottom.textContent = `✓ Completed ${prevQuality.name} — Now on ${currQuality.name} (${idx + 1} of ${QUALITIES.length})`;
-        }
-      }
-
-      function renderQualitiesStage() {
-        const idx = Math.max(0, Math.min(QUALITIES.length - 1, state.activeQualityIndex));
-        state.activeQualityIndex = idx;
-        const quality = QUALITIES[idx];
-
-        renderStepCues(idx);
-
-        qualitySubtabs.innerHTML = '';
-        QUALITIES.forEach((q, i) => {
-          const tab = document.createElement('button');
-          tab.type = 'button';
-          const isActive = i === idx;
-          tab.className = `rounded-full px-3.5 py-1.5 text-xs font-semibold border transition ${isActive ? 'bg-[#111315] text-white border-[#111315]' : 'bg-[#ffffff] text-[#4b525a] border-[#e2e0d8]'}`;
-          tab.textContent = `${i + 1}. ${q.name}`;
-          tab.addEventListener('click', () => {
-            state.activeQualityIndex = i;
-            renderQualitiesStage();
-          });
-          qualitySubtabs.appendChild(tab);
-        });
-
-        qualityHeading.textContent = `${idx + 1}. ${quality.name}`;
-        qualityWeightBadge.textContent = `${quality.weight.toFixed(1)}× Weight`;
-        qualityDescription.textContent = quality.desc;
-
-        const btnPrev = document.getElementById('btn-prev-quality');
-        const btnNext = document.getElementById('btn-next-quality');
-        btnPrev.style.visibility = idx === 0 ? 'hidden' : 'visible';
-        btnNext.textContent = idx === QUALITIES.length - 1 ? 'See Results →' : 'Next Quality →';
-
-        qualityLensRatings.innerHTML = '';
-        state.selectedLenses.forEach((lensId) => {
-          const lens = LENSES.find((l) => l.id === lensId);
-          if (!lens) return;
-          const key = `${quality.id}_${lens.id}`;
-          const currentScore = Number(state.ratings[key] || 0);
-
-          const card = document.createElement('div');
-          card.className = 'rounded-2xl border border-[#e2e0d8] bg-[#ffffff] p-4';
-          card.innerHTML = `
-            <div class="flex items-center justify-between mb-2">
-              <div>
-                <div class="text-sm font-bold text-[#111315]">${lens.label}</div>
-                <div class="text-xs text-[#6c737c]">${lens.desc}</div>
-              </div>
-              <span class="font-mono-num text-xs font-semibold text-[#111315]">${currentScore > 0 ? `${currentScore} / 5` : 'Unrated'}</span>
+          </div>
+          <div class="bg-[#faf9f6] border border-[#e2e0d8] rounded-xl px-3.5 py-2.5 flex items-center gap-2.5">
+            <span class="shrink-0 w-6 h-6 rounded-full bg-[#111315] text-white text-xs font-extrabold flex items-center justify-center">2</span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[#111315]">Rate 5 Qualities</div>
+              <div class="text-[11px] text-[#4a4f57] truncate">Quick 1–5 sync check</div>
             </div>
-            <div class="grid grid-cols-5 gap-2 mt-3">
-              ${[1, 2, 3, 4, 5].map((n) => `
-                <button type="button" data-score="${n}"
-                  class="font-mono-num py-2 rounded-xl border text-xs font-semibold transition ${currentScore === n ? 'bg-[#111315] text-white border-[#111315]' : 'bg-[#f8f7f4] text-[#111315] border-[#e2e0d8] hover:bg-[#f1efe9]'}">
-                  ${n}
-                </button>
-              `).join('')}
+          </div>
+          <div class="bg-[#faf9f6] border border-[#e2e0d8] rounded-xl px-3.5 py-2.5 flex items-center gap-2.5">
+            <span class="shrink-0 w-6 h-6 rounded-full bg-[#111315] text-white text-xs font-extrabold flex items-center justify-center">3</span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[#111315]">See Map &amp; Next Steps</div>
+              <div class="text-[11px] text-[#4a4f57] truncate">Spot gaps &amp; save report</div>
             </div>
-          `;
+          </div>
+        </div>
+      </div>
 
-          card.querySelectorAll('button[data-score]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              state.ratings[key] = Number(btn.getAttribute('data-score'));
-              saveState();
-              renderQualitiesStage();
-            });
-          });
+      <!-- Optional Context Input -->
+      <div class="bg-[#f8f7f4] border border-[#e2e0d8] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <label for="context-input" class="text-xs font-bold uppercase tracking-wider text-[#111315] block">
+            What are you checking in on today? (Optional)
+          </label>
+          <p class="text-xs text-[#4a4f57] mt-0.5">
+            e.g., Customer Handoffs, Team Priorities, or Daily Workflows
+          </p>
+        </div>
+        <input
+          id="context-input"
+          type="text"
+          placeholder="Name a workflow, team, or situation..."
+          class="w-full sm:w-72 px-3.5 py-2.5 text-sm bg-white border border-[#d4d1c7] rounded-xl focus:outline-none focus:border-[#111315] transition"
+        />
+      </div>
 
-          qualityLensRatings.appendChild(card);
-        });
-      }
+      <div class="pt-2 flex items-center justify-end">
+        <button
+          id="btn-start-checkin"
+          type="button"
+          class="w-full sm:w-auto px-7 py-3.5 rounded-full text-sm sm:text-base font-bold text-white bg-[#111315] hover:bg-[#262a2f] transition shadow-sm cursor-pointer"
+        >
+          Begin Check-In: Choose Your Lenses →
+        </button>
+      </div>
+    </section>
 
-      function buildEngineInputs() {
-        const perspectives = [];
-        const ratingMap = {};
-        QUALITIES.forEach((q) => {
-          state.selectedLenses.forEach((lensId) => {
-            const lens = LENSES.find((l) => l.id === lensId);
-            if (!lens) return;
-            const pid = `${lens.vantage === 'inside' ? 'I' : 'O'}_${q.id}_${lens.id}`;
-            perspectives.push({
-              id: pid,
-              qualityId: q.id,
-              vantage: lens.vantage
-            });
-            const val = Number(state.ratings[`${q.id}_${lens.id}`] || 0);
-            if (val > 0) ratingMap[pid] = val;
-          });
-        });
-        return { perspectives, ratingMap };
-      }
+    <!-- STAGE 1: STEP 1 — SELECT YOUR LENSES -->
+    <section id="stage-lenses" class="hidden bg-white border border-[#e2e0d8] rounded-3xl p-6 sm:p-8 shadow-sm space-y-6 no-print">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-[#4a4f57]">
+          Step 1 of 3 · Choose Your Viewpoints
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#111315] mt-1">
+          Which Lenses Do You Want to Compare?
+        </h2>
+        <p class="text-sm text-[#4a4f57] mt-2 leading-relaxed">
+          Tap one, several, or all of the lenses below. You will rate the same five qualities through each lens you choose—framed for that role—so you can see where expectations and daily reality line up or pull apart.
+        </p>
+      </div>
 
-      function computeDiagnostics() {
-        if (!window.CH2E2_REPORT) {
-          return { error: 'CH2E2_REPORT engine missing' };
-        }
-        const { perspectives, ratingMap } = buildEngineInputs();
-        const analysis = window.CH2E2_REPORT.analyzeCheckIn(QUALITIES, perspectives, ratingMap);
-        const report = window.CH2E2_REPORT.buildDiagnosticReport(analysis);
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="btn-select-all-lenses"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#f8f7f4] hover:bg-[#efede6] text-[#111315] border border-[#e2e0d8] transition cursor-pointer"
+        >
+          Select All 4 Lenses
+        </button>
+        <button
+          id="btn-select-you-org"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#f8f7f4] hover:bg-[#efede6] text-[#111315] border border-[#e2e0d8] transition cursor-pointer"
+        >
+          Just You vs. Organization
+        </button>
+      </div>
 
-        let weightedNumerator = 0;
-        let weightedDenominator = 0;
-        let topQualityName = '—';
-        let topQualityAvg = -1;
-        let maxSpreadVal = 0;
-        let maxSpreadQuality = '';
+      <div id="step1-lens-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <!-- Populated by JS -->
+      </div>
 
-        analysis.qualitySummaries.forEach((qs) => {
-          const qDef = QUALITIES.find((q) => q.id === qs.id);
-          const weight = qDef ? qDef.weight : 1.0;
-          if (qs.ratedCount > 0) {
-            weightedNumerator += qs.average * weight;
-            weightedDenominator += weight;
-            if (qs.average > topQualityAvg) {
-              topQualityAvg = qs.average;
-              topQualityName = qs.name;
-            }
-          }
-          if (typeof qs.stanceDelta === 'number' && qs.stanceDelta > maxSpreadVal) {
-            maxSpreadVal = qs.stanceDelta;
-            maxSpreadQuality = qs.name;
-          }
-        });
+      <div class="pt-4 border-t border-[#e2e0d8] flex items-center justify-between gap-3">
+        <button
+          id="btn-back-to-welcome"
+          type="button"
+          class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#111315] bg-[#f4f3ef] hover:bg-[#e8e6de] transition cursor-pointer"
+        >
+          ← Back to Welcome
+        </button>
+        <button
+          id="btn-go-to-factors"
+          type="button"
+          class="px-6 py-3 rounded-full text-xs sm:text-sm font-bold text-white bg-[#111315] hover:bg-[#262a2f] transition shadow-sm cursor-pointer"
+        >
+          Next: Rate the 5 Qualities →
+        </button>
+      </div>
+    </section>
 
-        const weightedScore = weightedDenominator > 0 ? Number((weightedNumerator / weightedDenominator).toFixed(2)) : 0;
+    <!-- STAGE 2: STEP 2 — RATE THE 5 QUALITIES -->
+    <section id="stage-factors" class="hidden space-y-5 no-print">
+      <div class="bg-white border border-[#e2e0d8] rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#4a4f57]">
+              Step 2 of 3 · Rate the Five Qualities
+            </span>
+            <p class="text-xs sm:text-sm text-[#4a4f57] mt-1 leading-relaxed">
+              These five qualities combine into your overall CH²E² check-in picture, while your map highlights where gaps or friction appear across the lenses you selected. Tap any quality below or move step by step.
+            </p>
+          </div>
+        </div>
 
-        return {
-          analysis,
-          report,
-          weightedScore,
-          topQualityName,
-          topQualityAvg,
-          maxSpreadVal,
-          maxSpreadQuality
-        };
-      }
+        <div class="mt-4 grid grid-cols-5 gap-1.5" id="factor-tabs" role="tablist" aria-label="CH2E2 Qualities">
+          <!-- Populated by JS -->
+        </div>
+      </div>
 
-      function renderPentadChart() {
-        const svg = pentadSvg;
-        svg.innerHTML = '';
+      <div id="active-factor-card" class="bg-white border border-[#e2e0d8] rounded-3xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="pb-4 border-b border-[#e2e0d8]">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="factor-step-badge" class="text-xs font-bold uppercase tracking-wider text-[#4a4f57]">
+              Quality 1 of 5
+            </span>
+            <span
+              id="factor-anchor-badge"
+              class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#fef3c7] text-[#92400e] border border-[#fde68a]"
+            >
+              Foundation · 1.5×
+            </span>
+          </div>
+          <h2 id="factor-title" class="text-2xl font-extrabold text-[#111315] mt-1">
+            Cooperation (C)
+          </h2>
+          <p id="factor-subtitle" class="text-sm text-[#4a4f57] mt-1 leading-relaxed">
+            Helping each other solve problems rather than passing delays or extra work onto the next person.
+          </p>
+        </div>
 
-        const cx = 272;
-        const cy = 220;
-        const isMobile = window.innerWidth < 480;
-        const baseMaxRadius = isMobile ? 102 : 118;
-        const numAxes = QUALITIES.length;
-        const angleStep = (Math.PI * 2) / numAxes;
+        <div class="bg-[#f8f7f4] border border-[#e2e0d8] rounded-xl p-3">
+          <div class="flex flex-wrap items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#4a4f57] mb-2 gap-1">
+            <span>How to Score (1 to 5)</span>
+            <span>1 = Wide Gap · 3 = Mixed · 5 = Strong Sync</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5 text-center text-[11px]">
+            <div class="bg-white rounded-lg p-1.5 border border-[#e2e0d8]">
+              <div class="font-mono-num font-bold text-[#111315]">1</div>
+              <div class="text-[#4a4f57] leading-tight mt-0.5">Rarely true</div>
+            </div>
+            <div class="bg-white rounded-lg p-1.5 border border-[#e2e0d8]">
+              <div class="font-mono-num font-bold text-[#111315]">2</div>
+              <div class="text-[#4a4f57] leading-tight mt-0.5">Inconsistent</div>
+            </div>
+            <div class="bg-white rounded-lg p-1.5 border border-[#e2e0d8]">
+              <div class="font-mono-num font-bold text-[#111315]">3</div>
+              <div class="text-[#4a4f57] leading-tight mt-0.5">Mixed / Often</div>
+            </div>
+            <div class="bg-white rounded-lg p-1.5 border border-[#e2e0d8]">
+              <div class="font-mono-num font-bold text-[#111315]">4</div>
+              <div class="text-[#4a4f57] leading-tight mt-0.5">Consistently</div>
+            </div>
+            <div class="bg-white rounded-lg p-1.5 border border-[#e2e0d8]">
+              <div class="font-mono-num font-bold text-[#111315]">5</div>
+              <div class="text-[#4a4f57] leading-tight mt-0.5">Deeply in sync</div>
+            </div>
+          </div>
+        </div>
 
-        for (let ring = 1; ring <= 5; ring++) {
-          const r = (ring / 5) * baseMaxRadius;
-          const pts = [];
-          for (let i = 0; i < numAxes; i++) {
-            const angle = i * angleStep - Math.PI / 2;
-            pts.push(`${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`);
-          }
-          const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-          poly.setAttribute('points', pts.join(' '));
-          poly.setAttribute('fill', 'none');
-          poly.setAttribute('stroke', '#e2e0d8');
-          poly.setAttribute('stroke-width', '1');
-          svg.appendChild(poly);
-        }
+        <div id="perspectives-container" class="space-y-4">
+          <!-- Populated by JS -->
+        </div>
 
-        QUALITIES.forEach((q, i) => {
-          const angle = i * angleStep - Math.PI / 2;
-          const x = cx + baseMaxRadius * Math.cos(angle);
-          const y = cy + baseMaxRadius * Math.sin(angle);
-          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-          line.setAttribute('x1', cx);
-          line.setAttribute('y1', cy);
-          line.setAttribute('x2', x);
-          line.setAttribute('y2', y);
-          line.setAttribute('stroke', '#d6d3c9');
-          line.setAttribute('stroke-width', '1');
-          svg.appendChild(line);
+        <div class="pt-4 border-t border-[#e2e0d8] space-y-3">
+          <div id="factor-step-cue" class="text-xs font-medium text-[#15803d] bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl px-3 py-2">
+            Quality 1 of 5 · Rate each selected lens below, then tap Next Quality.
+          </div>
 
-          const labelDist = baseMaxRadius + 30;
-          const lx = Math.max(16, Math.min(564, cx + labelDist * Math.cos(angle)));
-          const ly = cy + labelDist * Math.sin(angle);
+          <div class="flex items-center justify-between gap-3">
+            <button
+              id="btn-prev-factor"
+              type="button"
+              class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#111315] bg-[#f4f3ef] hover:bg-[#e8e6de] transition cursor-pointer"
+            >
+              ← Previous
+            </button>
 
-          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          text.setAttribute('x', lx);
-          text.setAttribute('y', ly);
-          text.setAttribute('text-anchor', 'middle');
-          text.setAttribute('dominant-baseline', 'central');
-          text.setAttribute('fill', '#111315');
-          text.setAttribute('font-size', '11');
-          text.setAttribute('font-weight', '600');
-          text.textContent = q.name;
-          svg.appendChild(text);
-        });
+            <button
+              id="btn-next-factor"
+              type="button"
+              class="px-6 py-3 rounded-full text-xs sm:text-sm font-bold text-white bg-[#111315] hover:bg-[#262a2f] transition shadow-sm cursor-pointer"
+            >
+              Next Quality →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
 
-        function avgForQuality(qid, vantageFilter) {
-          const matchingLenses = state.selectedLenses.filter((lid) => {
-            const l = LENSES.find((item) => item.id === lid);
-            return l && (!vantageFilter || l.vantage === vantageFilter);
-          });
-          let sum = 0;
-          let count = 0;
-          matchingLenses.forEach((lid) => {
-            const val = Number(state.ratings[`${qid}_${lid}`] || 0);
-            if (val > 0) {
-              sum += val;
-              count++;
-            }
-          });
-          return count > 0 ? sum / count : 0;
-        }
+    <!-- STAGE 2.5: ALL 5 QUALITIES COMPLETE -->
+    <section id="stage-generating" class="hidden bg-white border border-[#e2e0d8] rounded-3xl p-8 sm:p-12 shadow-sm text-center space-y-5 no-print">
+      <div class="w-16 h-16 mx-auto rounded-full bg-[#15803d] text-white flex items-center justify-center font-extrabold text-xl shadow-sm">
+        ✓
+      </div>
+      <div class="space-y-2 max-w-md mx-auto">
+        <span class="text-xs font-bold uppercase tracking-wider text-[#15803d]">
+          All 5 Qualities Rated
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#111315]">
+          Your Check-In Is Ready to Map
+        </h2>
+        <p class="text-sm text-[#4a4f57] leading-relaxed">
+          You have rated Cooperation, Honour, Harmony, Endurance, and Enthusiasm across your selected lenses. Ready to see where expectations and daily work line up or pull apart?
+        </p>
+      </div>
 
-        function drawPolygon(scoreFn, stroke, fill, visible) {
-          if (!visible) return;
-          const pts = QUALITIES.map((q, i) => {
-            const angle = i * angleStep - Math.PI / 2;
-            const score = Math.max(0, Math.min(5, scoreFn(q.id)));
-            const r = (score / 5) * baseMaxRadius;
-            return `${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`;
-          });
-          const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-          poly.setAttribute('points', pts.join(' '));
-          poly.setAttribute('fill', fill);
-          poly.setAttribute('stroke', stroke);
-          poly.setAttribute('stroke-width', '2');
-          poly.setAttribute('stroke-linejoin', 'round');
-          svg.appendChild(poly);
-        }
+      <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button
+          id="btn-back-to-last-factor"
+          type="button"
+          class="w-full sm:w-auto px-5 py-3 rounded-xl text-xs sm:text-sm font-semibold text-[#111315] bg-[#f4f3ef] hover:bg-[#e8e6de] transition cursor-pointer"
+        >
+          ← Review Quality 5
+        </button>
+        <button
+          id="btn-view-my-results"
+          type="button"
+          class="w-full sm:w-auto px-7 py-3.5 rounded-full text-sm sm:text-base font-bold text-white bg-[#111315] hover:bg-[#262a2f] transition shadow-sm cursor-pointer"
+        >
+          View My Results →
+        </button>
+      </div>
+    </section>
 
-        drawPolygon((qid) => avgForQuality(qid, 'inside'), '#2563eb', 'rgba(37, 99, 235, 0.14)', state.visibleLayers.inside);
-        drawPolygon((qid) => avgForQuality(qid, 'outside'), '#059669', 'rgba(5, 150, 105, 0.14)', state.visibleLayers.outside);
-        drawPolygon((qid) => avgForQuality(qid, null), '#111315', 'rgba(17, 19, 21, 0.16)', state.visibleLayers.composite);
-      }
+    <!-- STAGE 3: STEP 3 — RESULTS -->
+    <section id="stage-results" class="hidden space-y-6 min-w-0">
+      <div class="bg-white border border-[#e2e0d8] rounded-3xl p-5 sm:p-7 shadow-sm print-card">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#15803d]">
+              Step 3 of 3 · Your Check-In Results
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#111315] mt-1">
+              Where Expectations and Daily Work Stand
+            </h2>
+            <p id="results-subtitle" class="text-xs sm:text-sm text-[#4a4f57] mt-1">
+              Side-by-side scores across your selected lenses—overlaps show alignment and wide gaps show where friction is building.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <button
+              id="btn-edit-lenses"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#f8f7f4] hover:bg-[#efede6] text-[#111315] border border-[#e2e0d8] transition cursor-pointer"
+            >
+              Edit Lenses
+            </button>
+            <button
+              id="btn-edit-scores"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#f8f7f4] hover:bg-[#efede6] text-[#111315] border border-[#e2e0d8] transition cursor-pointer"
+            >
+              Adjust Scores
+            </button>
+          </div>
+        </div>
 
-      function renderLegendToggles() {
-        const items = [
-          { key: 'inside', label: 'Inside-Out', color: '#2563eb' },
-          { key: 'outside', label: 'Outside-In', color: '#059669' },
-          { key: 'composite', label: 'Composite', color: '#111315' }
-        ];
-        legendToggles.innerHTML = '';
-        items.forEach((item) => {
-          const active = !!state.visibleLayers[item.key];
-          const el = document.createElement('button');
-          el.type = 'button';
-          el.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#e2e0d8] bg-[#ffffff] ${active ? 'opacity-100' : 'opacity-45'}`;
-          el.innerHTML = `<span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${item.color}"></span><span>${item.label}</span>`;
-          el.addEventListener('click', () => {
-            state.visibleLayers[item.key] = !state.visibleLayers[item.key];
-            saveState();
-            renderLegendToggles();
-            renderPentadChart();
-          });
-          legendToggles.appendChild(el);
-        });
-      }
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-[#f8f7f4] border border-[#e2e0d8] rounded-2xl p-3.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#4a4f57]">CH²E² Score</div>
+            <div id="metric-weighted-avg" class="font-mono-num text-xl font-extrabold text-[#111315] mt-0.5">
+              3.0 / 5
+            </div>
+            <div class="text-[11px] text-[#4a4f57] mt-0.5">Weighted across 5 qualities</div>
+          </div>
+          <div class="bg-[#f8f7f4] border border-[#e2e0d8] rounded-2xl p-3.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#4a4f57]">Biggest Gap</div>
+            <div id="metric-max-gap" class="font-mono-num text-xl font-extrabold text-[#111315] mt-0.5">
+              0.0 pts
+            </div>
+            <div id="metric-max-gap-name" class="text-[11px] text-[#4a4f57] mt-0.5">Where views differ most</div>
+          </div>
+          <div class="bg-[#f8f7f4] border border-[#e2e0d8] rounded-2xl p-3.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#4a4f57]">Strongest Sync</div>
+            <div id="metric-top-factor" class="text-lg font-extrabold text-[#111315] mt-0.5 truncate">
+              Balanced
+            </div>
+            <div class="text-[11px] text-[#4a4f57] mt-0.5">Highest shared score</div>
+          </div>
+        </div>
+      </div>
 
-      function renderResultsStage() {
-        resultsContextLine.textContent = state.context && state.context.trim().length > 0
-          ? `Context: ${state.context.trim()}`
-          : 'CH²E² Evaluative Pentad & Stance Synthesis';
+      <!-- PRIMARY FRAME / CARD: MAP <-> NUMBERS FLIP + PIN CONTROL -->
+      <div id="pentad-map-card" class="bg-white border border-[#e2e0d8] rounded-3xl p-5 sm:p-7 shadow-sm print-card min-w-0">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#e2e0d8]">
+          <div class="min-w-0">
+            <h3 id="primary-card-title" class="text-lg font-extrabold text-[#111315]">
+              Your Alignment Map
+            </h3>
+            <p id="primary-card-desc" class="text-xs text-[#4a4f57] mt-0.5">
+              Gaps show friction; overlaps show alignment. Toggle layers below or switch to the numbers table.
+            </p>
+          </div>
 
-        renderLegendToggles();
-        renderPentadChart();
+          <div class="flex flex-wrap items-center gap-2 no-print shrink-0">
+            <button
+              id="btn-flip-view"
+              type="button"
+              aria-pressed="false"
+              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition cursor-pointer bg-[#f8f7f4] border-[#d4d1c7] text-[#111315] hover:bg-[#efede6]"
+            >
+              <span id="flip-eye-icon"></span>
+              <span id="flip-label">Numbers Table</span>
+              <span id="flip-badge" class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#e6e3da] text-[#4a4f57]">
+                Show
+              </span>
+            </button>
 
-        const diag = computeDiagnostics();
-        if (diag.error) {
-          metricWeightedScore.textContent = '—';
-          metricTopQuality.textContent = '—';
-          metricMaxSpread.textContent = '—';
-          diagnosticTarget.innerHTML = `<div class="diagnostic-balance-callout"><h4>Notice</h4><p>${escapeHtml(diag.error)}</p></div>`;
-          return;
-        }
+            <button
+              id="btn-pin-table"
+              type="button"
+              aria-pressed="false"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition cursor-pointer bg-white border-[#d4d1c7] text-[#111315] hover:bg-[#f4f3ef]"
+            >
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="17" x2="12" y2="22" />
+                <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z" />
+              </svg>
+              <span id="pin-label">Pin Table Below</span>
+            </button>
+          </div>
+        </div>
 
-        metricWeightedScore.textContent = `${diag.weightedScore.toFixed(2)} / 5.00`;
-        metricTopQuality.textContent = diag.topQualityAvg >= 0
-          ? `${diag.topQualityName} (${diag.topQualityAvg.toFixed(2)})`
-          : '—';
-        metricMaxSpread.textContent = diag.maxSpreadQuality
-          ? `${diag.maxSpreadVal.toFixed(2)} (${diag.maxSpreadQuality})`
-          : '0.00';
+        <div
+          id="pin-notice-banner"
+          role="status"
+          class="hidden mt-3 px-3.5 py-2 rounded-xl bg-[#fefce8] border border-[#fde047] text-xs text-[#854d0e] font-medium flex items-center justify-between gap-2 no-print"
+        >
+          <span id="pin-notice-text">
+            Numbers table is pinned below the map. Unpin to flip between Map and Numbers in the same frame.
+          </span>
+          <button
+            id="btn-unpin-inline"
+            type="button"
+            class="underline font-bold shrink-0 cursor-pointer"
+          >
+            Unpin
+          </button>
+        </div>
 
-        try {
-          if (window.CH2E2_REPORT && typeof window.CH2E2_REPORT.buildInsightCardsHtml === 'function') {
-            diagnosticTarget.innerHTML = window.CH2E2_REPORT.buildInsightCardsHtml(diag.report);
-          } else {
-            diagnosticTarget.innerHTML = '<p class="text-sm text-[#4b525a]">Diagnostic report cards unavailable.</p>';
-          }
-        } catch (err) {
-          console.error('Error rendering report narrative:', err);
-          diagnosticTarget.innerHTML = '<div class="diagnostic-balance-callout"><h4>Notice</h4><p>Pentad chart rendered. Diagnostic narrative encountered an issue.</p></div>';
-        }
-      }
+        <div class="mt-4 no-print">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#4a4f57] mb-2">
+            Tap a Lens to Show or Hide Its Layer:
+          </div>
+          <div id="legend-toggles" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
 
-      function openPdfPreviewModal() {
-        const diag = computeDiagnostics();
-        const svgString = new XMLSerializer().serializeToString(pentadSvg.cloneNode(true));
-        const contextLine = escapeHtml(state.context ? state.context.trim() : '');
-        let docHtml = '';
+        <!-- FRAME CONTENT: MAP VIEW -->
+        <div id="frame-map-view" class="mt-4 min-w-0 print-show-both">
+          <div id="pentad-map-frame" class="w-full min-w-0 flex items-center justify-center bg-[#faf9f6] border border-[#eceae2] rounded-2xl p-3 sm:p-5 overflow-visible">
+            <svg
+              id="pentad-svg"
+              viewBox="0 0 560 440"
+              class="block w-full max-w-[460px] sm:max-w-[560px] lg:max-w-[620px] max-h-[72vh] h-auto select-none overflow-visible"
+              role="img"
+              aria-label="CH²E² Five-Quality Alignment Map"
+            >
+              <!-- Rendered dynamically by JS -->
+            </svg>
+          </div>
+        </div>
 
-        if (!diag.error && window.CH2E2_REPORT && typeof window.CH2E2_REPORT.buildPrintReportHtml === 'function') {
-          docHtml = window.CH2E2_REPORT.buildPrintReportHtml(diag.analysis, diag.report, contextLine, svgString);
-        } else {
-          docHtml = `<!DOCTYPE html><html><body>${svgString}</body></html>`;
-        }
+        <!-- FRAME CONTENT: NUMBERS TABLE VIEW -->
+        <div id="frame-table-view" class="hidden mt-4 pt-4 border-t border-[#e2e0d8] min-w-0 print-show-both">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div>
+              <h4 class="text-sm font-extrabold text-[#111315]">
+                Check-In by the Numbers
+              </h4>
+              <p class="text-xs text-[#4a4f57]">
+                Side-by-side scores across your selected lenses across each quality (1–5 scale).
+              </p>
+            </div>
+          </div>
+          <div class="overflow-x-auto bg-[#faf9f6] border border-[#e2e0d8] rounded-2xl p-3">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead id="score-matrix-head">
+                <!-- Populated by JS -->
+              </thead>
+              <tbody id="score-matrix-body" class="divide-y divide-[#e8e6de] font-mono-num">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-        pdfPreviewFrame.srcdoc = docHtml;
-        modalPdf.classList.remove('hidden');
-      }
+        <div id="numbers-accordion-bar" class="mt-4 pt-3 border-t border-[#eceae2] flex items-center justify-between gap-2 no-print">
+          <button
+            id="btn-accordion-toggle"
+            type="button"
+            class="inline-flex items-center gap-2 text-xs font-bold text-[#111315] hover:opacity-75 transition cursor-pointer"
+          >
+            <span id="accordion-chevron" class="inline-block transition-transform">▸</span>
+            <span id="accordion-label">Expand Check-In by the Numbers Below Map</span>
+          </button>
+          <span class="text-[11px] text-[#4a4f57] hidden sm:inline">
+            Locks table beneath chart
+          </span>
+        </div>
+      </div>
 
-      stepTabs.forEach((tab) => {
-        tab.addEventListener('click', () => setStep(tab.getAttribute('data-step')));
-      });
+      <!-- PLAIN-LANGUAGE CHECK-IN REVIEW & NEXT STEPS -->
+      <div class="bg-white border border-[#e2e0d8] rounded-3xl p-5 sm:p-7 shadow-sm print-card space-y-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#4a4f57]">
+            What This Means &amp; What to Do Next
+          </span>
+          <h3 class="text-xl font-extrabold text-[#111315] mt-1">
+            Your Check-In Review
+          </h3>
+          <p class="text-xs sm:text-sm text-[#4a4f57] mt-0.5">
+            Plain-language takeaways on where you are aligned, where friction lives, and one practical fix to test.
+          </p>
+        </div>
 
-      document.getElementById('btn-to-lenses').addEventListener('click', () => {
-        state.context = inputContext.value;
-        saveState();
-        setStep('lenses');
-      });
+        <div id="insights-container" class="space-y-3 text-xs sm:text-sm text-[#111315] leading-relaxed">
+          <!-- Populated dynamically by JS -->
+        </div>
 
-      document.getElementById('btn-back-welcome').addEventListener('click', () => setStep('welcome'));
-      document.getElementById('btn-to-qualities').addEventListener('click', () => setStep('qualities'));
+        <div class="pt-4 border-t border-[#e2e0d8] flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+          <div>
+            <div class="text-xs font-bold text-[#111315]">Save or Share Your Check-In</div>
+            <div class="text-[11px] text-[#4a4f57]">Preview &amp; print/save as PDF, download Word (.rtf), or copy summary.</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="btn-results-print"
+              type="button"
+              class="px-4 py-2 rounded-full text-xs font-bold text-white bg-[#111315] hover:bg-[#2a2e33] transition cursor-pointer shadow-sm"
+            >
+              Print / Save PDF
+            </button>
+            <button
+              id="btn-results-doc"
+              type="button"
+              class="px-3 py-2 rounded-xl text-xs font-semibold text-[#111315] bg-[#f8f7f4] hover:bg-[#efede6] border border-[#d4d1c7] transition cursor-pointer"
+            >
+              Word (.rtf)
+            </button>
+            <button
+              id="btn-results-copy"
+              type="button"
+              class="px-3 py-2 rounded-xl text-xs font-semibold text-[#111315] bg-[#f8f7f4] hover:bg-[#efede6] border border-[#d4d1c7] transition cursor-pointer"
+            >
+              Copy Summary
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
 
-      document.getElementById('btn-prev-quality').addEventListener('click', () => {
-        if (state.activeQualityIndex > 0) {
-          state.activeQualityIndex--;
-          saveState();
-          renderQualitiesStage();
-        }
-      });
+  <!-- Footer -->
+  <footer id="app-footer" class="border-t border-[#e2e0d8] bg-white mt-auto no-print">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#4a4f57]">
+      <p>CH²E² (pronounced “Chi”) · Check whether stated values match how work gets done day to day</p>
+      <a href="./index.html" class="font-semibold text-[#111315] hover:underline">← Back to Overview</a>
+    </div>
+  </footer>
 
-      document.getElementById('btn-next-quality').addEventListener('click', () => {
-        const currentQ = QUALITIES[state.activeQualityIndex];
-        if (!state.completedQualities.includes(currentQ.id)) {
-          state.completedQualities.push(currentQ.id);
-        }
-        if (state.activeQualityIndex < QUALITIES.length - 1) {
-          state.activeQualityIndex++;
-          saveState();
-          renderQualitiesStage();
-        } else {
-          saveState();
-          setStep('results');
-        }
-      });
-
-      document.getElementById('btn-adjust-ratings').addEventListener('click', () => setStep('qualities'));
-
-      document.getElementById('btn-start-over').addEventListener('click', () => {
-        if (confirm('Start over? Current check-in ratings and progress will be cleared.')) {
-          state.context = '';
-          state.activeQualityIndex = 0;
-          state.completedQualities = [];
-          state.ratings = {};
-          saveState();
-          setStep('welcome');
-        }
-      });
-
-      document.getElementById('btn-copy-summary').addEventListener('click', () => {
-        const diag = computeDiagnostics();
-        if (diag.error) {
-          showToast('Report engine unavailable');
-          return;
-        }
-        const text = window.CH2E2_REPORT.buildSummaryTextBlock(diag.analysis, diag.report, state.context);
-        navigator.clipboard.writeText(text)
-          .then(() => showToast('Summary copied to clipboard'))
-          .catch(() => showToast('Could not copy summary'));
-      });
-
-      document.getElementById('btn-export-rtf').addEventListener('click', () => {
-        const diag = computeDiagnostics();
-        if (diag.error) return;
-        const text = window.CH2E2_REPORT.buildSummaryTextBlock(diag.analysis, diag.report, state.context);
-        const rtf = '{\rtf1\ansi\deff0
-' + text.replace(/
-/g, '\par
-') + '
-}';
-        const blob = new Blob([rtf], { type: 'application/rtf' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'CH2E2_Diagnostic_Summary.rtf';
-        a.click();
-        URL.revokeObjectURL(url);
-      });
-
-      document.getElementById('btn-print-pdf').addEventListener('click', openPdfPreviewModal);
-      document.getElementById('btn-close-pdf-modal').addEventListener('click', () => modalPdf.classList.add('hidden'));
-      document.getElementById('btn-trigger-print').addEventListener('click', () => {
-        if (pdfPreviewFrame.contentWindow) {
-          pdfPreviewFrame.contentWindow.focus();
-          pdfPreviewFrame.contentWindow.print();
-        }
-      });
-
-      btnShellCollapse.addEventListener('click', () => applyShellCollapseState(true, true));
-      btnShellExpandFloating.addEventListener('click', () => applyShellCollapseState(false, true));
-
-      window.addEventListener('resize', () => {
-        if (state.step === 'results') renderPentadChart();
-      });
-
-      loadState();
-      applyShellCollapseState(!!state.shellCollapsed, false);
-      setStep(state.step || 'welcome');
-    })();
-  </script>
+  <!-- Application Logic -->
+  <script src="./js/app.js"></script>
 </body>
 </html>
