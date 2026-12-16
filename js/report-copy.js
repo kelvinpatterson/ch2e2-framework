@@ -1,6 +1,3 @@
-## 5. `js/report-copy.js`
-
-```javascript
 /**
  * CH²E² Diagnostic Report Copy & Narrative Templates (V10)
  * Framing Rules:
