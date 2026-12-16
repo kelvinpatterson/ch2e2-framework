@@ -1,299 +1,505 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CH²E² Sandbox Diagnostic Assessment App</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CH²E² Sandbox Check-In Tool</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #F8FAFC;
-      --surface: #FFFFFF;
-      --border: #E2E8F0;
-      --text: #0F172A;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
       --muted: #475569;
-      --primary: #1E293B;
-      --primary-hover: #334155;
-      --accent: #2563EB;
-      --success: #15803D;
-      --radius: 8px;
+      --faint: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-subtle: #eff6ff;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
-    .toast-banner {
-      position: fixed;
-      top: 16px;
-      right: 16px;
-      background: #1E293B;
-      color: #FFFFFF;
-      padding: 10px 18px;
-      border-radius: var(--radius);
-      font-size: 0.875rem;
-      font-weight: 500;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-      z-index: 1000;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-    }
-
-    .toast-banner.hidden {
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(-8px);
-    }
-
-    header.app-header {
+    .shell-header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .shell-header.collapsed { display: none; }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0.75rem 1rem;
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      transition: padding 0.2s ease;
+      gap: 1rem;
     }
-
-    header.app-header.collapsed {
-      padding: 8px 24px;
-    }
-
-    .app-branding h1 {
-      font-size: 1.15rem;
-      font-weight: 700;
-    }
-
-    .header-links {
+    .header-left {
       display: flex;
-      gap: 12px;
       align-items: center;
+      gap: 0.75rem;
+    }
+    .brand-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 8px 14px;
-      border-radius: var(--radius);
-      font-size: 0.875rem;
-      font-weight: 500;
+      padding: 0.4rem 0.8rem;
+      font-size: 0.825rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
       cursor: pointer;
-      text-decoration: none;
-      transition: background 0.15s ease, border-color 0.15s ease;
       border: 1px solid transparent;
-    }
-
-    .btn-secondary {
-      background: #FFFFFF;
-      border-color: var(--border);
-      color: var(--text);
-    }
-
-    .btn-secondary:hover {
-      background: #F1F5F9;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #FFFFFF;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-nav-link {
-      background: none;
-      border: none;
-      color: var(--muted);
       text-decoration: none;
-      font-size: 0.875rem;
-      font-weight: 500;
-      padding: 6px 10px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+    .btn-outline:hover {
+      background: var(--bg);
+      border-color: #cbd5e1;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--ink);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover {
+      background: #e2e8f0;
     }
 
-    .btn-nav-link:hover {
-      color: var(--text);
-    }
-
-    main.layout-container {
-      max-width: 900px;
-      margin: 24px auto 48px;
-      padding: 0 16px;
-    }
-
-    .stage-section {
+    .floating-shell-expand {
+      position: fixed;
+      top: 0.75rem;
+      right: 0.75rem;
+      z-index: 200;
+      box-shadow: var(--shadow-md);
       display: none;
     }
+    .floating-shell-expand.visible { display: inline-flex; }
 
-    .stage-section.active {
-      display: block;
+    .toast-banner {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--ink);
+      color: #ffffff;
+      padding: 0.6rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.825rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 500;
+    }
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
     }
 
-    .panel {
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 4rem 1rem;
+    }
+
+    .stage-container { display: none; }
+    .stage-container.active { display: block; }
+
+    .welcome-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-      margin-bottom: 20px;
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-sm);
     }
-
-    .stage-title {
-      font-size: 1.25rem;
+    .welcome-card h2 {
+      font-size: 1.5rem;
       font-weight: 700;
-      margin-bottom: 8px;
+      margin-bottom: 0.5rem;
     }
-
-    .stage-desc {
-      font-size: 0.875rem;
+    .welcome-card p {
       color: var(--muted);
-      margin-bottom: 20px;
+      font-size: 0.95rem;
+      margin-bottom: 1.25rem;
+      line-height: 1.5;
     }
-
-    .cue-box {
-      background: #F1F5F9;
-      border-left: 3px solid var(--primary);
-      padding: 10px 14px;
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.825rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: var(--ink);
+    }
+    .form-control {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
       font-size: 0.875rem;
-      color: var(--primary);
-      margin-bottom: 20px;
-      border-radius: 0 var(--radius) var(--radius) 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      background: #ffffff;
+    }
+    .form-control:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
     }
 
-    .cue-box.hidden {
-      display: none;
+    .wizard-nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      padding: 0.45rem 0.85rem;
+      font-size: 0.825rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--accent-subtle);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .tab-btn.completed {
+      border-color: #cbd5e1;
+      color: var(--ink);
     }
 
-    .bottom-cue-box {
-      background: #F0FDF4;
-      border-left: 3px solid var(--success);
-      padding: 10px 14px;
-      font-size: 0.875rem;
-      color: var(--success);
-      margin-top: 20px;
-      border-radius: 0 var(--radius) var(--radius) 0;
+    .step-cue-banner {
+      background: #f1f5f9;
+      border-left: 3px solid var(--accent);
+      padding: 0.65rem 0.85rem;
+      border-radius: 4px;
+      font-size: 0.825rem;
+      color: var(--ink);
+      font-weight: 500;
+      margin-bottom: 1.25rem;
+    }
+    .step-cue-banner.bottom-cue {
+      margin-top: 1.5rem;
+      margin-bottom: 0;
+      background: #ecfdf5;
+      border-left-color: #10b981;
+      color: #065f46;
+    }
+
+    .quality-content-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .quality-content-header h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+    .quality-content-header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .perspectives-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .perspective-rating-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+    .perspective-badge {
+      font-size: 0.725rem;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .perspective-badge.inside {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+    .perspective-badge.outside {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .perspective-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 0.25rem;
+    }
+    .perspective-desc {
+      font-size: 0.825rem;
+      color: var(--muted);
+      margin-bottom: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .rating-options-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .rating-btn {
+      flex: 1;
+      min-width: 48px;
+      padding: 0.5rem 0.25rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .rating-btn:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+    .rating-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .wizard-actions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.75rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .results-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .results-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .results-title-group h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+    .results-title-group p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .results-button-cluster {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .pentad-chart-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 1.5rem 0 2rem 0;
+      background: #ffffff;
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+    .pentad-svg {
+      max-width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+    .legend-toggles {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+      font-size: 0.825rem;
       font-weight: 500;
     }
-
-    .bottom-cue-box.hidden {
-      display: none;
-    }
-
-    .lens-group {
-      margin-bottom: 20px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid #F1F5F9;
-    }
-
-    .lens-header {
+    .legend-toggle-item {
       display: flex;
-      justify-content: space-between;
-      margin-bottom: 8px;
-    }
-
-    .lens-name {
-      font-weight: 600;
-      font-size: 0.9375rem;
-    }
-
-    .scale-selector {
-      display: flex;
-      gap: 8px;
-    }
-
-    .scale-btn {
-      width: 40px;
-      height: 36px;
-      border: 1px solid var(--border);
-      background: #FFFFFF;
-      border-radius: 4px;
-      font-weight: 600;
+      align-items: center;
+      gap: 0.4rem;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.1s ease;
+      user-select: none;
     }
-
-    .scale-btn:hover {
-      background: #F8FAFC;
+    .legend-indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
     }
+    .legend-indicator.inside { background: #3b82f6; }
+    .legend-indicator.outside { background: #10b981; }
+    .legend-indicator.composite { background: #6366f1; }
 
-    .scale-btn.selected {
-      background: var(--primary);
-      color: #FFFFFF;
-      border-color: var(--primary);
+    .diagnostic-balance-callout {
+      background: var(--accent-subtle);
+      border-left: 4px solid var(--accent);
+      padding: 1rem 1.25rem;
+      border-radius: 4px;
+      margin-bottom: 1.5rem;
     }
-
-    .nav-actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 24px;
-    }
-
-    /* Results layout */
-    .results-layout {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-    }
-
-    .pentad-container {
-      width: 100%;
-      max-width: 440px;
-      margin: 0 auto;
-    }
-
-    .insights-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-      margin-top: 20px;
-    }
-
-    .insight-card {
-      background: #F8FAFC;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-    }
-
-    .insight-card .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .insight-card .badge {
+    .diagnostic-balance-callout h4 {
+      font-size: 0.95rem;
       font-weight: 700;
-      font-size: 0.8125rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      color: #1e3a8a;
+      margin-bottom: 0.25rem;
+    }
+    .diagnostic-balance-callout p {
+      font-size: 0.85rem;
+      color: #1e40af;
+      line-height: 1.45;
     }
 
-    .insight-card .score-display {
-      font-size: 0.875rem;
+    .diagnostic-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .diagnostic-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .diagnostic-card.tier-high { border-top: 3px solid #10b981; }
+    .diagnostic-card.tier-moderate { border-top: 3px solid #f59e0b; }
+    .diagnostic-card.tier-low { border-top: 3px solid #ef4444; }
+
+    .card-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-quality-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .card-status-badge {
+      font-size: 0.725rem;
       font-weight: 600;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      background: var(--bg);
       color: var(--muted);
     }
-
-    .summary-body {
-      font-size: 0.875rem;
-      color: var(--text);
+    .card-headline {
+      font-size: 0.825rem;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+    .card-divergence-block {
+      background: #f8fafc;
+      padding: 0.5rem;
+      border-radius: 4px;
+      border: 1px dashed var(--border);
+    }
+    .divergence-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 0.2rem;
+    }
+    .divergence-text {
+      font-size: 0.775rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .card-next-step {
+      margin-top: auto;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .card-next-step strong {
+      color: var(--ink);
     }
 
     .modal-overlay {
@@ -303,383 +509,646 @@
       right: 0;
       bottom: 0;
       background: rgba(15, 23, 42, 0.6);
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: center;
-      z-index: 2000;
-      padding: 20px;
+      z-index: 1000;
+      padding: 1rem;
     }
-
-    .modal-overlay.hidden {
-      display: none;
-    }
-
-    .modal-content {
-      background: #FFFFFF;
-      border-radius: var(--radius);
-      max-width: 600px;
+    .modal-overlay.active { display: flex; }
+    .modal-sheet {
+      background: #ffffff;
       width: 100%;
+      max-width: 640px;
       max-height: 85vh;
-      overflow-y: auto;
-      padding: 24px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
     }
-
     .modal-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
     }
-
-    .modal-header h3 {
-      font-size: 1.125rem;
-    }
-
+    .modal-header h3 { font-size: 1.1rem; font-weight: 700; }
     .modal-body {
-      font-size: 0.875rem;
-      color: var(--text);
-      line-height: 1.6;
+      padding: 1.25rem;
+      overflow-y: auto;
+      flex: 1;
     }
-
-    .error-notice {
-      background: #FEF2F2;
-      border: 1px solid #F87171;
-      color: #991B1B;
-      padding: 12px;
-      border-radius: var(--radius);
-      font-size: 0.875rem;
+    .modal-footer {
+      padding: 0.85rem 1.25rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
+    .preview-frame {
+      width: 100%;
+      height: 380px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
     }
   </style>
 </head>
 <body>
 
-  <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+  <aside id="toast-banner" class="toast-banner" role="status" aria-live="polite"></aside>
 
-  <header id="shell-header" class="app-header">
-    <div class="app-branding">
-      <h1>CH²E² Diagnostic Engine</h1>
-    </div>
-    <div class="header-links">
-      <a href="index.html" class="btn-nav-link">← About CH²E²</a>
-      <button id="btn-toggle-shell" class="btn btn-secondary">Collapse Shell</button>
+  <button id="btn-shell-expand-floating" class="btn btn-outline floating-shell-expand" aria-label="Expand application shell">
+    Expand Shell
+  </button>
+
+  <header id="shell-header" class="shell-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="index.html" class="btn btn-outline">← About CH²E²</a>
+        <span class="brand-title">CH²E² Check-In</span>
+      </div>
+      <div class="header-actions">
+        <button id="btn-shell-collapse" class="btn btn-outline">Collapse Shell</button>
+        <button id="btn-start-over-top" class="btn btn-outline">Start Over</button>
+      </div>
     </div>
   </header>
 
-  <main class="layout-container">
-
-    <!-- Assessment Rating Stage -->
-    <section id="stage-assessment" class="stage-section active">
-      <div class="panel">
-        <h2 id="quality-title" class="stage-title">Quality 1: Cooperation</h2>
-        <p id="quality-description" class="stage-desc">Collective synergy, shared intent, and active coordination across organizational lines.</p>
-
-        <!-- Top Cue: Strictly for Quality 1 -->
-        <div id="quality-step-cue" class="cue-box">
-          Quality 1 of 5 · Rate each selected lens below, then tap Next Quality.
+  <main>
+    <section id="stage-welcome" class="stage-container active">
+      <div class="welcome-card">
+        <h2>Start Assessment</h2>
+        <p>
+          Evaluate organizational readiness across five structural qualities using paired inside-out and outside-in perspectives. Rate each area to generate a Pentad alignment diagnostic and comparative report.
+        </p>
+        <div class="form-group">
+          <label for="input-context">Context or Initiative Name (Optional)</label>
+          <input type="text" id="input-context" class="form-control" placeholder="e.g., Q3 Platform Expansion, Clinical Operations Sync">
         </div>
-
-        <div id="lenses-container">
-          <!-- Dynamically populated scale selectors -->
-        </div>
-
-        <div class="nav-actions">
-          <button id="btn-prev-quality" class="btn btn-secondary" style="visibility: hidden;">Previous</button>
-          <button id="btn-next-quality" class="btn btn-primary">Next Quality →</button>
-        </div>
-
-        <!-- Bottom Cue: Sequence progress for Qualities 2-5 -->
-        <div id="quality-bottom-cue" class="bottom-cue-box hidden"></div>
+        <button id="btn-begin-checkin" class="btn btn-primary">Begin Check-In →</button>
       </div>
     </section>
 
-    <!-- Results Stage -->
-    <section id="stage-results" class="stage-section">
-      <div class="panel">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px;">
-          <h2 class="stage-title" style="margin-bottom:0;">Diagnostic Assessment Synthesis</h2>
-          <button id="btn-preview-pdf" class="btn btn-secondary">PDF Summary Preview</button>
-        </div>
+    <section id="stage-wizard" class="stage-container">
+      <nav id="wizard-nav-tabs" class="wizard-nav-tabs" aria-label="Quality evaluation steps"></nav>
 
-        <div class="results-layout">
-          <div id="pentad-container" class="pentad-container">
-            <!-- SVG injected here -->
+      <div id="quality-step-cue-top" class="step-cue-banner" style="display: none;"></div>
+
+      <div class="quality-content-header">
+        <h3 id="current-quality-name">Quality</h3>
+        <p id="current-quality-desc">Description</p>
+      </div>
+
+      <div id="perspectives-list" class="perspectives-list"></div>
+
+      <div id="quality-step-cue-bottom" class="step-cue-banner bottom-cue" style="display: none;"></div>
+
+      <div class="wizard-actions-row">
+        <button id="btn-prev-quality" class="btn btn-outline">← Previous Quality</button>
+        <button id="btn-next-quality" class="btn btn-primary">Next Quality →</button>
+      </div>
+    </section>
+
+    <section id="stage-results" class="stage-container">
+      <div class="results-shell">
+        <div class="results-header-row">
+          <div class="results-title-group">
+            <h2>Diagnostic Alignment Summary</h2>
+            <p id="results-context-display">CH²E² Evaluative Pentad & Stance Synthesis</p>
           </div>
-          <div id="legend-toggles-container"></div>
-          <div id="insights-container"></div>
+          <div class="results-button-cluster">
+            <button id="btn-adjust-ratings" class="btn btn-outline">Adjust Ratings</button>
+            <button id="btn-copy-summary" class="btn btn-outline">Copy Summary</button>
+            <button id="btn-export-rtf" class="btn btn-outline">Word (.rtf)</button>
+            <button id="btn-print-pdf" class="btn btn-primary">Print / PDF</button>
+          </div>
         </div>
 
-        <div class="nav-actions" style="margin-top:24px;">
-          <button id="btn-restart" class="btn btn-secondary">← Revise Ratings</button>
+        <div class="pentad-chart-container">
+          <svg id="pentad-svg" class="pentad-svg" viewBox="0 0 580 440" width="580" height="440" aria-label="Pentad Alignment Chart"></svg>
+          <div id="legend-toggles" class="legend-toggles"></div>
         </div>
+
+        <div id="diagnostic-narrative-target"></div>
       </div>
     </section>
-
   </main>
 
-  <!-- Modal Preview -->
-  <div id="pdf-modal" class="modal-overlay hidden">
-    <div class="modal-content">
+  <div id="modal-pdf-preview" class="modal-overlay">
+    <div class="modal-sheet">
       <div class="modal-header">
-        <h3>Assessment Export Summary</h3>
-        <button id="btn-close-modal" class="btn btn-secondary" style="padding:4px 8px;">✕</button>
+        <h3>Print / PDF Document Preview</h3>
+        <button id="btn-close-pdf-modal" class="btn btn-outline">✕</button>
       </div>
-      <div id="modal-content-body" class="modal-body">
-        <!-- Escaped content injected here -->
+      <div class="modal-body">
+        <iframe id="pdf-preview-frame" class="preview-frame" title="Print Document Preview"></iframe>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-trigger-print" class="btn btn-primary">Open Browser Print Dialog</button>
       </div>
     </div>
   </div>
 
   <script src="js/report-copy.js"></script>
   <script src="js/report-engine.js"></script>
+
   <script>
     (function() {
       'use strict';
 
-      function escapeHtml(str) {
-        if (!str) return '';
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
+      const STORAGE_KEY = 'ch2e2_checkin_state_v9';
+      const LEGACY_STORAGE_KEY = 'ch2e2_checkin_state_v8';
 
-      const qualities = [
-        { key: 'cooperation', label: 'Cooperation', desc: 'Collective synergy, shared intent, and active coordination across organizational lines.' },
-        { key: 'honour', label: 'Honour', desc: 'Ethical consistency, psychological safety, and mutual dignity held under pressure.' },
-        { key: 'excellence', label: 'Excellence', desc: 'Uncompromising rigor, mastery of execution, and continuous deliberate craft improvement.' },
-        { key: 'equity', label: 'Equity', desc: 'Fairness in distribution, procedural justice, and accessible opportunities across voices.' },
-        { key: 'enthusiasm', label: 'Enthusiasm', desc: 'Intrinsic vitality, purposeful collective energy, and forward-propelling momentum.' }
+      const QUALITIES = [
+        { id: 'purpose', name: 'Purpose & Clarity', desc: 'Alignment of unified goals and outer stakeholder credibility.' },
+        { id: 'structure', name: 'Structure & Capacity', desc: 'Operational capacity, procedures, and service dependability.' },
+        { id: 'flow', name: 'Flow & Velocity', desc: 'Smooth operational handoffs and rapid market turnaround.' },
+        { id: 'learning', name: 'Learning & Feedback', desc: 'Internal retro mechanisms and active listening intake.' },
+        { id: 'culture', name: 'Culture & Renewal', desc: 'Team resilience, sustainable workload, and authentic partnership trust.' }
       ];
 
-      const lensKeys = ['executive', 'operational', 'relational', 'external'];
+      const PERSPECTIVES = [
+        { id: 'I1', qualityId: 'purpose', vantage: 'inside', title: 'Internal Strategic Alignment', desc: 'Shared understanding of priorities across leadership and core teams.' },
+        { id: 'O1', qualityId: 'purpose', vantage: 'outside', title: 'External Credibility', desc: 'Confidence, reputation, and clear purpose as recognized by stakeholders.' },
+        { id: 'I2', qualityId: 'structure', vantage: 'inside', title: 'Operational Scaffolding', desc: 'Adequacy of infrastructure, documentation, and manageable capacity.' },
+        { id: 'O2', qualityId: 'structure', vantage: 'outside', title: 'Stakeholder Reliability', desc: 'External consistency, SLA dependability, and predictable delivery.' },
+        { id: 'I3', qualityId: 'flow', vantage: 'inside', title: 'Internal Cadence', desc: 'Execution velocity, friction-free handoffs, and low internal drag.' },
+        { id: 'O3', qualityId: 'flow', vantage: 'outside', title: 'Market Responsiveness', desc: 'Speed and flexibility when responding to incoming client requirements.' },
+        { id: 'I4', qualityId: 'learning', vantage: 'inside', title: 'Retrospective Practice', desc: 'Psychological safety to debrief openly, learn from friction, and iterate.' },
+        { id: 'O4', qualityId: 'learning', vantage: 'outside', title: 'Partner Listening Loops', desc: 'Direct capture and synthesis of customer and partner evaluations.' },
+        { id: 'I5', qualityId: 'culture', vantage: 'inside', title: 'Internal Resilience', desc: 'Healthy operational pacing, mutual support, and absence of burnout.' },
+        { id: 'O5', qualityId: 'culture', vantage: 'outside', title: 'Partnership Trust', desc: 'Depth of authentic relationship, shared integrity, and collaborative goodwill.' }
+      ];
 
-      const state = {
-        shellCollapsed: false,
+      let state = {
+        stage: 'welcome',
+        context: '',
         activeQualityIndex: 0,
-        ratings: {
-          cooperation: { executive: 3, operational: 3, relational: 3, external: 3 },
-          honour: { executive: 3, operational: 3, relational: 3, external: 3 },
-          excellence: { executive: 3, operational: 3, relational: 3, external: 3 },
-          equity: { executive: 3, operational: 3, relational: 3, external: 3 },
-          enthusiasm: { executive: 3, operational: 3, relational: 3, external: 3 }
-        },
-        toastTimeout: null
+        ratings: {},
+        completedQualities: [],
+        shellCollapsed: false,
+        visibleLayers: { inside: true, outside: true, composite: true }
       };
 
-      const shellHeader = document.getElementById('shell-header');
-      const toggleShellBtn = document.getElementById('btn-toggle-shell');
-      const toastBanner = document.getElementById('toast-banner');
-
-      const stageAssessment = document.getElementById('stage-assessment');
+      const stageWelcome = document.getElementById('stage-welcome');
+      const stageWizard = document.getElementById('stage-wizard');
       const stageResults = document.getElementById('stage-results');
-
-      const qualityTitle = document.getElementById('quality-title');
-      const qualityDescription = document.getElementById('quality-description');
-      const qualityStepCue = document.getElementById('quality-step-cue');
-      const qualityBottomCue = document.getElementById('quality-bottom-cue');
-      const lensesContainer = document.getElementById('lenses-container');
-
+      const inputContext = document.getElementById('input-context');
+      const btnBegin = document.getElementById('btn-begin-checkin');
       const btnPrev = document.getElementById('btn-prev-quality');
       const btnNext = document.getElementById('btn-next-quality');
-      const btnRestart = document.getElementById('btn-restart');
-      const btnPreviewPdf = document.getElementById('btn-preview-pdf');
+      const btnStartOverTop = document.getElementById('btn-start-over-top');
+      const btnAdjustRatings = document.getElementById('btn-adjust-ratings');
+      const btnCopySummary = document.getElementById('btn-copy-summary');
+      const btnExportRtf = document.getElementById('btn-export-rtf');
+      const btnPrintPdf = document.getElementById('btn-print-pdf');
+      const wizardNavTabs = document.getElementById('wizard-nav-tabs');
+      const cueTop = document.getElementById('quality-step-cue-top');
+      const cueBottom = document.getElementById('quality-step-cue-bottom');
+      const currentQualityName = document.getElementById('current-quality-name');
+      const currentQualityDesc = document.getElementById('current-quality-desc');
+      const perspectivesList = document.getElementById('perspectives-list');
+      const resultsContextDisplay = document.getElementById('results-context-display');
+      const pentadSvg = document.getElementById('pentad-svg');
+      const legendToggles = document.getElementById('legend-toggles');
+      const diagnosticTarget = document.getElementById('diagnostic-narrative-target');
+      const shellHeader = document.getElementById('shell-header');
+      const btnShellCollapse = document.getElementById('btn-shell-collapse');
+      const btnShellExpandFloating = document.getElementById('btn-shell-expand-floating');
+      const toastBanner = document.getElementById('toast-banner');
+      const modalPdf = document.getElementById('modal-pdf-preview');
+      const btnClosePdfModal = document.getElementById('btn-close-pdf-modal');
+      const btnTriggerPrint = document.getElementById('btn-trigger-print');
+      const pdfPreviewFrame = document.getElementById('pdf-preview-frame');
 
-      const pentadContainer = document.getElementById('pentad-container');
-      const insightsContainer = document.getElementById('insights-container');
-      const legendTogglesContainer = document.getElementById('legend-toggles-container');
+      let toastTimeout = null;
 
-      const pdfModal = document.getElementById('pdf-modal');
-      const btnCloseModal = document.getElementById('btn-close-modal');
-      const modalContentBody = document.getElementById('modal-content-body');
-
-      function showToast(message) {
-        if (!toastBanner) return;
-        toastBanner.textContent = message;
-        toastBanner.classList.remove('hidden');
-        if (state.toastTimeout) clearTimeout(state.toastTimeout);
-        state.toastTimeout = setTimeout(() => {
-          toastBanner.classList.add('hidden');
-        }, 2800);
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
       }
 
-      function applyShellCollapseState(collapsed, notify = false) {
+      function showToast(msg) {
+        if (!toastBanner) return;
+        toastBanner.textContent = msg;
+        toastBanner.classList.add('show');
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toastBanner.classList.remove('show');
+        }, 2200);
+      }
+
+      function loadPersistedState() {
+        try {
+          let raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+          }
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state = { ...state, ...parsed };
+          }
+        } catch (e) {
+          console.warn('Failed to parse saved state', e);
+        }
+      }
+
+      function persistState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.warn('Failed to write state', e);
+        }
+      }
+
+      function applyShellCollapseState(collapsed, announce = false) {
         state.shellCollapsed = collapsed;
         if (collapsed) {
           shellHeader.classList.add('collapsed');
-          toggleShellBtn.textContent = 'Expand Shell';
-          if (notify) showToast('Shell collapsed for extra vertical screen space');
+          btnShellExpandFloating.classList.add('visible');
+          if (announce) showToast('Application shell collapsed');
         } else {
           shellHeader.classList.remove('collapsed');
-          toggleShellBtn.textContent = 'Collapse Shell';
-          if (notify) showToast('Shell expanded');
+          btnShellExpandFloating.classList.remove('visible');
+          if (announce) showToast('Application shell expanded');
         }
+        persistState();
       }
 
-      toggleShellBtn.addEventListener('click', () => {
-        applyShellCollapseState(!state.shellCollapsed, true);
-      });
+      function setStage(stg) {
+        state.stage = stg;
+        stageWelcome.classList.remove('active');
+        stageWizard.classList.remove('active');
+        stageResults.classList.remove('active');
 
-      function renderQualityStage() {
-        const idx = state.activeQualityIndex;
-        const currentQ = qualities[idx];
-
-        qualityTitle.textContent = `Quality ${idx + 1}: ${currentQ.label}`;
-        qualityDescription.textContent = currentQ.desc;
-
-        // Navigation button visibility & label
-        btnPrev.style.visibility = idx > 0 ? 'visible' : 'hidden';
-        btnNext.textContent = idx === qualities.length - 1 ? 'Generate Synthesis →' : 'Next Quality →';
-
-        // Scope Items 2 & 3: Quality Step Cues
-        if (idx === 0) {
-          qualityStepCue.textContent = 'Quality 1 of 5 · Rate each selected lens below, then tap Next Quality.';
-          qualityStepCue.classList.remove('hidden');
-          qualityBottomCue.classList.add('hidden');
-          qualityBottomCue.textContent = '';
-        } else {
-          qualityStepCue.classList.add('hidden');
-          qualityStepCue.textContent = '';
-          const prevQ = qualities[idx - 1];
-          qualityBottomCue.textContent = `✓ Completed ${prevQ.label} — Now on ${currentQ.label} (${idx + 1} of 5)`;
-          qualityBottomCue.classList.remove('hidden');
+        if (stg === 'welcome') {
+          stageWelcome.classList.add('active');
+          inputContext.value = state.context || '';
+        } else if (stg === 'wizard') {
+          stageWizard.classList.add('active');
+          renderWizardStage();
+        } else if (stg === 'results') {
+          stageResults.classList.add('active');
+          renderResultsStage();
         }
+        persistState();
+      }
 
-        // Render rating scales
-        lensesContainer.innerHTML = '';
-        lensKeys.forEach(lens => {
-          const group = document.createElement('div');
-          group.className = 'lens-group';
-
-          const header = document.createElement('div');
-          header.className = 'lens-header';
-
-          const nameSpan = document.createElement('span');
-          nameSpan.className = 'lens-name';
-          nameSpan.textContent = (window.CH2E2_COPY && window.CH2E2_COPY.lenses[lens]) ? window.CH2E2_COPY.lenses[lens] : lens;
-
-          header.appendChild(nameSpan);
-          group.appendChild(header);
-
-          const scaleDiv = document.createElement('div');
-          scaleDiv.className = 'scale-selector';
-
-          const currentVal = state.ratings[currentQ.key][lens] || 3;
-
-          [1, 2, 3, 4, 5].forEach(val => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = `scale-btn ${currentVal === val ? 'selected' : ''}`;
-            btn.textContent = val;
-            btn.addEventListener('click', () => {
-              state.ratings[currentQ.key][lens] = val;
-              renderQualityStage();
-            });
-            scaleDiv.appendChild(btn);
+      function renderWizardTabs() {
+        wizardNavTabs.innerHTML = '';
+        QUALITIES.forEach((q, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tab-btn' + (idx === state.activeQualityIndex ? ' active' : '') + (state.completedQualities.includes(q.id) ? ' completed' : '');
+          btn.textContent = (idx + 1) + '. ' + q.name;
+          btn.addEventListener('click', () => {
+            state.activeQualityIndex = idx;
+            renderWizardStage();
           });
-
-          group.appendChild(scaleDiv);
-          lensesContainer.appendChild(group);
+          wizardNavTabs.appendChild(btn);
         });
       }
 
-      function renderLegendToggles() {
-        if (!legendTogglesContainer) return;
-        legendTogglesContainer.innerHTML = '<p style="text-align:center; font-size:0.8125rem; color:var(--muted); margin-bottom:12px;">Multi-Lens Synthesis Active (Executive, Operational, Relational, External)</p>';
+      function renderWizardCues(idx) {
+        if (idx === 0) {
+          cueTop.style.display = 'block';
+          cueTop.textContent = 'Quality 1 of 5 · Rate each selected lens below, then tap Next Quality.';
+          cueBottom.style.display = 'none';
+        } else {
+          cueTop.style.display = 'none';
+          const prevQuality = QUALITIES[idx - 1];
+          const currQuality = QUALITIES[idx];
+          cueBottom.style.display = 'block';
+          cueBottom.textContent = `✓ Completed ${prevQuality.name} — Now on ${currQuality.name} (${idx + 1} of ${QUALITIES.length})`;
+        }
       }
 
-      function renderPentadChart(diag) {
-        if (!pentadContainer || !window.CH2E2_REPORT) return;
-        pentadContainer.innerHTML = window.CH2E2_REPORT.generateSvgPentad(diag, 380);
+      function renderWizardStage() {
+        renderWizardTabs();
+        const idx = state.activeQualityIndex;
+        const q = QUALITIES[idx];
+        currentQualityName.textContent = q.name;
+        currentQualityDesc.textContent = q.desc;
+
+        renderWizardCues(idx);
+
+        btnPrev.style.visibility = idx === 0 ? 'hidden' : 'visible';
+        if (idx === QUALITIES.length - 1) {
+          btnNext.textContent = 'See Results →';
+        } else {
+          btnNext.textContent = 'Next Quality →';
+        }
+
+        const qPerspectives = PERSPECTIVES.filter(p => p.qualityId === q.id);
+        perspectivesList.innerHTML = '';
+
+        qPerspectives.forEach(p => {
+          const card = document.createElement('div');
+          card.className = 'perspective-rating-card';
+
+          const currentVal = state.ratings[p.id] || 0;
+          const vantageLabel = p.vantage === 'inside' ? 'Inside-Out Vantage' : 'Outside-In Vantage';
+
+          card.innerHTML = `
+            <div class="card-meta-row">
+              <span class="perspective-badge ${p.vantage}">${p.id} &middot; ${vantageLabel}</span>
+            </div>
+            <div class="perspective-title">${p.title}</div>
+            <div class="perspective-desc">${p.desc}</div>
+            <div class="rating-options-row" data-perspective-id="${p.id}">
+              ${[1, 2, 3, 4, 5].map(score => `
+                <button type="button" class="rating-btn ${currentVal === score ? 'active' : ''}" data-score="${score}">
+                  ${score}
+                </button>
+              `).join('')}
+            </div>
+          `;
+
+          const buttons = card.querySelectorAll('.rating-btn');
+          buttons.forEach(b => {
+            b.addEventListener('click', () => {
+              const score = parseInt(b.getAttribute('data-score'), 10);
+              state.ratings[p.id] = score;
+              buttons.forEach(btnEl => btnEl.classList.remove('active'));
+              b.classList.add('active');
+              persistState();
+            });
+          });
+
+          perspectivesList.appendChild(card);
+        });
+      }
+
+      function computeDiagnostics() {
+        if (!window.CH2E2_REPORT) {
+          return { error: 'CH2E2_REPORT engine missing' };
+        }
+        const analysis = window.CH2E2_REPORT.analyzeCheckIn(QUALITIES, PERSPECTIVES, state.ratings);
+        const report = window.CH2E2_REPORT.buildDiagnosticReport(analysis);
+        return { analysis, report };
+      }
+
+      function renderPentadChart() {
+        const svg = pentadSvg;
+        svg.innerHTML = '';
+
+        const cx = 272;
+        const cy = 220;
+        const isMobile = window.innerWidth < 480;
+        const baseMaxRadius = isMobile ? 102 : 118;
+        const numAxes = QUALITIES.length;
+        const angleStep = (Math.PI * 2) / numAxes;
+
+        for (let ring = 1; ring <= 5; ring++) {
+          const r = (ring / 5) * baseMaxRadius;
+          const points = [];
+          for (let i = 0; i < numAxes; i++) {
+            const angle = i * angleStep - Math.PI / 2;
+            const x = cx + r * Math.cos(angle);
+            const y = cy + r * Math.sin(angle);
+            points.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+          }
+          const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+          polygon.setAttribute('points', points.join(' '));
+          polygon.setAttribute('fill', 'none');
+          polygon.setAttribute('stroke', '#e2e8f0');
+          polygon.setAttribute('stroke-width', '1');
+          svg.appendChild(polygon);
+        }
+
+        QUALITIES.forEach((q, i) => {
+          const angle = i * angleStep - Math.PI / 2;
+          const x = cx + baseMaxRadius * Math.cos(angle);
+          const y = cy + baseMaxRadius * Math.sin(angle);
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', cx);
+          line.setAttribute('y1', cy);
+          line.setAttribute('x2', x);
+          line.setAttribute('y2', y);
+          line.setAttribute('stroke', '#cbd5e1');
+          line.setAttribute('stroke-width', '1');
+          svg.appendChild(line);
+
+          const labelDistance = baseMaxRadius + 30;
+          let lx = cx + labelDistance * Math.cos(angle);
+          let ly = cy + labelDistance * Math.sin(angle);
+
+          lx = Math.max(16, Math.min(564, lx));
+
+          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          text.setAttribute('x', lx);
+          text.setAttribute('y', ly);
+          text.setAttribute('text-anchor', 'middle');
+          text.setAttribute('dominant-baseline', 'central');
+          text.setAttribute('fill', '#334155');
+          text.setAttribute('font-size', '11');
+          text.setAttribute('font-weight', '600');
+          text.textContent = q.name;
+          svg.appendChild(text);
+        });
+
+        function drawShape(calcValFn, color, fillColor, isVisible) {
+          if (!isVisible) return;
+          const points = [];
+          QUALITIES.forEach((q, i) => {
+            const angle = i * angleStep - Math.PI / 2;
+            const score = calcValFn(q.id);
+            const r = (Math.max(0, Math.min(5, score)) / 5) * baseMaxRadius;
+            const x = cx + r * Math.cos(angle);
+            const y = cy + r * Math.sin(angle);
+            points.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+          });
+
+          const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+          polygon.setAttribute('points', points.join(' '));
+          polygon.setAttribute('fill', fillColor);
+          polygon.setAttribute('stroke', color);
+          polygon.setAttribute('stroke-width', '2');
+          polygon.setAttribute('stroke-linejoin', 'round');
+          svg.appendChild(polygon);
+        }
+
+        drawShape(qid => {
+          const p = PERSPECTIVES.find(persp => persp.qualityId === qid && persp.vantage === 'inside');
+          return p && state.ratings[p.id] ? state.ratings[p.id] : 0;
+        }, '#3b82f6', 'rgba(59, 130, 246, 0.15)', state.visibleLayers.inside);
+
+        drawShape(qid => {
+          const p = PERSPECTIVES.find(persp => persp.qualityId === qid && persp.vantage === 'outside');
+          return p && state.ratings[p.id] ? state.ratings[p.id] : 0;
+        }, '#10b981', 'rgba(16, 185, 129, 0.15)', state.visibleLayers.outside);
+
+        drawShape(qid => {
+          const ps = PERSPECTIVES.filter(persp => persp.qualityId === qid);
+          let sum = 0, count = 0;
+          ps.forEach(p => {
+            if (state.ratings[p.id]) { sum += state.ratings[p.id]; count++; }
+          });
+          return count > 0 ? sum / count : 0;
+        }, '#6366f1', 'rgba(99, 102, 241, 0.2)', state.visibleLayers.composite);
+      }
+
+      function renderLegendToggles() {
+        legendToggles.innerHTML = `
+          <div class="legend-toggle-item" data-layer="inside">
+            <span class="legend-indicator inside"></span>
+            <span>Inside-Out</span>
+          </div>
+          <div class="legend-toggle-item" data-layer="outside">
+            <span class="legend-indicator outside"></span>
+            <span>Outside-In</span>
+          </div>
+          <div class="legend-toggle-item" data-layer="composite">
+            <span class="legend-indicator composite"></span>
+            <span>Composite</span>
+          </div>
+        `;
+
+        legendToggles.querySelectorAll('.legend-toggle-item').forEach(item => {
+          const layer = item.getAttribute('data-layer');
+          item.style.opacity = state.visibleLayers[layer] ? '1' : '0.4';
+          item.addEventListener('click', () => {
+            state.visibleLayers[layer] = !state.visibleLayers[layer];
+            item.style.opacity = state.visibleLayers[layer] ? '1' : '0.4';
+            renderPentadChart();
+            persistState();
+          });
+        });
       }
 
       function renderResultsStage() {
-        if (!window.CH2E2_REPORT) {
-          alert('Report Engine not loaded.');
+        resultsContextDisplay.textContent = state.context && state.context.trim().length > 0
+          ? `Context: ${state.context.trim()}`
+          : 'CH²E² Evaluative Pentad & Stance Synthesis';
+
+        renderLegendToggles();
+        renderPentadChart();
+
+        const diag = computeDiagnostics();
+        if (diag.error) {
+          diagnosticTarget.innerHTML = `<div class="diagnostic-balance-callout"><h4>Notice</h4><p>${diag.error}</p></div>`;
           return;
         }
 
-        stageAssessment.classList.remove('active');
-        stageResults.classList.add('active');
-
-        const diag = window.CH2E2_REPORT.calculateScores(state.ratings);
-
-        // Defensive Render: Pentad chart & toggles execute first
-        renderLegendToggles();
-        renderPentadChart(diag);
-
-        // Defensive Render: Guard insight card creation
         try {
-          insightsContainer.innerHTML = window.CH2E2_REPORT.buildInsightCardsHtml(diag);
+          if (window.CH2E2_REPORT && typeof window.CH2E2_REPORT.buildInsightCardsHtml === 'function') {
+            diagnosticTarget.innerHTML = window.CH2E2_REPORT.buildInsightCardsHtml(diag.report);
+          } else {
+            diagnosticTarget.innerHTML = '<p>Diagnostic cards engine currently unavailable.</p>';
+          }
         } catch (err) {
-          console.error('Error rendering insight cards:', err);
-          insightsContainer.innerHTML = '<div class="error-notice"><strong>Diagnostic Notice:</strong> Commentary generation encountered a non-fatal error. The pentad visualization above accurately displays current scores.</div>';
+          console.error('Error rendering report narrative:', err);
+          diagnosticTarget.innerHTML = '<div class="diagnostic-balance-callout"><h4>Notice</h4><p>Visual Pentad rendered. Narrative generation encountered an issue.</p></div>';
         }
       }
 
       function openPdfPreviewModal() {
-        const diag = window.CH2E2_REPORT ? window.CH2E2_REPORT.calculateScores(state.ratings) : null;
-        let vantageLine = 'Standard Baseline';
-        if (window.CH2E2_COPY) {
-          vantageLine = window.CH2E2_COPY.getVantagePhrase(lensKeys);
+        const diag = computeDiagnostics();
+        const svgClone = pentadSvg.cloneNode(true);
+        const svgString = new XMLSerializer().serializeToString(svgClone);
+        const contextLine = escapeHtml(state.context ? state.context.trim() : '');
+        let docHtml = '';
+
+        if (window.CH2E2_REPORT && typeof window.CH2E2_REPORT.buildPrintReportHtml === 'function') {
+          docHtml = window.CH2E2_REPORT.buildPrintReportHtml(diag.analysis, diag.report, contextLine, svgString);
+        } else {
+          docHtml = `<!DOCTYPE html><html><body>${svgString}</body></html>`;
         }
 
-        const contextLine = `Report Mode: ${vantageLine} | Generated: ${new Date().toLocaleDateString()}`;
-
-        let summaryRows = '';
-        qualities.forEach(q => {
-          const sc = diag && diag[q.key] ? diag[q.key].score.toFixed(1) : 'N/A';
-          summaryRows += `<li><strong>${escapeHtml(q.label)}:</strong> ${escapeHtml(sc)} / 5.0</li>`;
-        });
-
-        modalContentBody.innerHTML = `
-          <p style="margin-bottom: 12px; color: var(--muted);">${escapeHtml(contextLine)}</p>
-          <ul style="margin-bottom: 16px; padding-left: 20px;">
-            ${summaryRows}
-          </ul>
-          <p style="font-size: 0.8125rem; color: var(--muted);">This preview reflects the current in-memory diagnostic state ready for systemic review and external export.</p>
-        `;
-
-        pdfModal.classList.remove('hidden');
+        pdfPreviewFrame.srcdoc = docHtml;
+        modalPdf.classList.add('active');
       }
+
+      btnBegin.addEventListener('click', () => {
+        state.context = inputContext.value;
+        setStage('wizard');
+      });
 
       btnPrev.addEventListener('click', () => {
         if (state.activeQualityIndex > 0) {
           state.activeQualityIndex--;
-          renderQualityStage();
+          renderWizardStage();
         }
       });
 
       btnNext.addEventListener('click', () => {
-        if (state.activeQualityIndex < qualities.length - 1) {
+        const currentQ = QUALITIES[state.activeQualityIndex];
+        if (!state.completedQualities.includes(currentQ.id)) {
+          state.completedQualities.push(currentQ.id);
+        }
+
+        if (state.activeQualityIndex < QUALITIES.length - 1) {
           state.activeQualityIndex++;
-          renderQualityStage();
+          renderWizardStage();
         } else {
-          renderResultsStage();
+          setStage('results');
         }
       });
 
-      btnRestart.addEventListener('click', () => {
-        stageResults.classList.remove('active');
-        stageAssessment.classList.add('active');
-        renderQualityStage();
-      });
-
-      btnPreviewPdf.addEventListener('click', openPdfPreviewModal);
-      btnCloseModal.addEventListener('click', () => pdfModal.classList.add('hidden'));
-
-      window.addEventListener('click', (e) => {
-        if (e.target === pdfModal) {
-          pdfModal.classList.add('hidden');
+      btnStartOverTop.addEventListener('click', () => {
+        if (confirm('Start over? Current ratings and progress will be reset.')) {
+          state.context = '';
+          state.activeQualityIndex = 0;
+          state.ratings = {};
+          state.completedQualities = [];
+          setStage('welcome');
         }
       });
 
-      // Initialization
-      renderQualityStage();
+      btnAdjustRatings.addEventListener('click', () => {
+        setStage('wizard');
+      });
+
+      btnCopySummary.addEventListener('click', () => {
+        const diag = computeDiagnostics();
+        if (diag.error) {
+          alert('Report engine error.');
+          return;
+        }
+        const text = window.CH2E2_REPORT.buildSummaryTextBlock(diag.analysis, diag.report, state.context);
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Summary copied to clipboard');
+        }).catch(() => {
+          showToast('Failed to copy summary');
+        });
+      });
+
+      btnExportRtf.addEventListener('click', () => {
+        const diag = computeDiagnostics();
+        if (diag.error) return;
+        const text = window.CH2E2_REPORT.buildSummaryTextBlock(diag.analysis, diag.report, state.context);
+        const rtfContent = '{\\rtf1\\ansi\\deff0\n' + text.replace(/\n/g, '\\par\n') + '\n}';
+        const blob = new Blob([rtfContent], { type: 'application/rtf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'CH2E2_Diagnostic_Summary.rtf';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      btnPrintPdf.addEventListener('click', () => {
+        openPdfPreviewModal();
+      });
+
+      btnClosePdfModal.addEventListener('click', () => {
+        modalPdf.classList.remove('active');
+      });
+
+      btnTriggerPrint.addEventListener('click', () => {
+        if (pdfPreviewFrame.contentWindow) {
+          pdfPreviewFrame.contentWindow.focus();
+          pdfPreviewFrame.contentWindow.print();
+        }
+      });
+
+      btnShellCollapse.addEventListener('click', () => applyShellCollapseState(true, true));
+      btnShellExpandFloating.addEventListener('click', () => applyShellCollapseState(false, true));
+
+      loadPersistedState();
+      applyShellCollapseState(!!state.shellCollapsed, false);
+      setStage(state.stage || 'welcome');
     })();
   </script>
 </body>
