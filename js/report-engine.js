@@ -1,136 +1,125 @@
 /**
- * CH²E² Synthesis and Diagnostic Engine (V10)
+ * CH²E² Diagnostic Report Engine (V10)
+ * Aggregation logic, diagnostic pentad synthesis, and DOM rendering.
  */
-(function(root) {
+(function() {
   'use strict';
 
-  function calculateAverages(scores, activeQualities, activePerspectives) {
-    const qualityAverages = {};
-    const perspectiveAverages = {};
-    let grandSum = 0;
-    let grandCount = 0;
+  const engine = {
+    calculateScores: function(assessmentData) {
+      const qualities = ['cooperation', 'honour', 'excellence', 'equity', 'enthusiasm'];
+      const results = {};
 
-    activeQualities.forEach(q => {
-      let qSum = 0;
-      let qCount = 0;
-      activePerspectives.forEach(p => {
-        const val = scores[`${q}_${p}`];
-        if (typeof val === 'number' && !isNaN(val)) {
-          qSum += val;
-          qCount++;
-          grandSum += val;
-          grandCount++;
-        }
+      qualities.forEach(q => {
+        const lensScores = assessmentData[q] || {};
+        const values = Object.values(lensScores).filter(v => typeof v === 'number');
+        const avg = values.length ? (values.reduce((a, b) => a + b, 0) / values.length) : 0;
+        results[q] = {
+          score: avg,
+          ratingsCount: values.length,
+          raw: lensScores
+        };
       });
-      qualityAverages[q] = qCount > 0 ? Number((qSum / qCount).toFixed(2)) : 0;
-    });
 
-    activePerspectives.forEach(p => {
-      let pSum = 0;
-      let pCount = 0;
-      activeQualities.forEach(q => {
-        const val = scores[`${q}_${p}`];
-        if (typeof val === 'number' && !isNaN(val)) {
-          pSum += val;
-          pCount++;
-        }
+      return results;
+    },
+
+    generateSvgPentad: function(scores, size = 400) {
+      const qualities = ['cooperation', 'honour', 'excellence', 'equity', 'enthusiasm'];
+      const center = size / 2;
+      const radius = size * 0.38;
+      const angleStep = (2 * Math.PI) / 5;
+      const startAngle = -Math.PI / 2;
+
+      // Coordinate helper
+      const getCoord = (value, index) => {
+        const r = (value / 5.0) * radius;
+        const angle = startAngle + index * angleStep;
+        return {
+          x: center + r * Math.cos(angle),
+          y: center + r * Math.sin(angle)
+        };
+      };
+
+      // Grid Rings
+      let ringsSvg = '';
+      [1, 2, 3, 4, 5].forEach(level => {
+        const pts = qualities.map((_, i) => {
+          const pt = getCoord(level, i);
+          return `${pt.x},${pt.y}`;
+        }).join(' ');
+        ringsSvg += `<polygon points="${pts}" fill="none" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="${level === 5 ? 'none' : '3,3'}" />`;
       });
-      perspectiveAverages[p] = pCount > 0 ? Number((pSum / pCount).toFixed(2)) : 0;
-    });
 
-    const composite = grandCount > 0 ? Number((grandSum / grandCount).toFixed(2)) : 0;
-
-    return {
-      qualityAverages,
-      perspectiveAverages,
-      composite
-    };
-  }
-
-  function detectDiscrepancies(scores, activeQualities, activePerspectives, threshold = 1.2) {
-    const flags = [];
-    activeQualities.forEach(q => {
-      const vals = [];
-      activePerspectives.forEach(p => {
-        const v = scores[`${q}_${p}`];
-        if (typeof v === 'number') vals.push({ perspective: p, score: v });
+      // Axis lines
+      let axesSvg = '';
+      qualities.forEach((_, i) => {
+        const pt = getCoord(5, i);
+        axesSvg += `<line x1="${center}" y1="${center}" x2="${pt.x}" y2="${pt.y}" stroke="#94A3B8" stroke-width="1.2" />`;
       });
-      if (vals.length >= 2) {
-        vals.sort((a, b) => b.score - a.score);
-        const diff = vals[0].score - vals[vals.length - 1].score;
-        if (diff >= threshold) {
-          flags.push({
-            quality: q,
-            delta: Number(diff.toFixed(2)),
-            highest: vals[0],
-            lowest: vals[vals.length - 1]
-          });
-        }
-      }
-    });
-    return flags;
-  }
 
-  function generateStrategicRecommendations(averages, discrepancies) {
-    const copy = root.CH2E2_COPY;
-    const recs = [];
-    const sortedQualities = Object.entries(averages.qualityAverages).sort((a, b) => a[1] - b[1]);
-
-    if (sortedQualities.length > 0) {
-      const lowest = sortedQualities[0];
-      const qMeta = copy.getQualityMeta(lowest[0]);
-      recs.push({
-        type: 'priority_focus',
-        title: `Cultivate ${qMeta.label}`,
-        description: `${qMeta.label} registered the lowest composite CH²E² score (${lowest[1]}). Recommendation: Focus collective check-ins on ${copy.getQualityDefinition(lowest[0])}`
+      // Active score polygon
+      const dataPoints = qualities.map((q, i) => {
+        const score = scores[q] ? scores[q].score : 0;
+        return getCoord(score, i);
       });
-    }
+      const polyStr = dataPoints.map(p => `${p.x},${p.y}`).join(' ');
 
-    if (discrepancies.length > 0) {
-      const topGap = discrepancies[0];
-      const qMeta = copy.getQualityMeta(topGap.quality);
-      const highP = copy.getPerspectiveMeta(topGap.highest.perspective);
-      const lowP = copy.getPerspectiveMeta(topGap.lowest.perspective);
-      recs.push({
-        type: 'perspective_gap',
-        title: `Bridge ${qMeta.label} Divergence`,
-        description: `A divergence of ${topGap.delta} points was detected between ${highP.label} (${topGap.highest.score}) and ${lowP.label} (${topGap.lowest.score}). Establish structured retrospectives between these viewpoints.`
+      const dataPolygon = `<polygon points="${polyStr}" fill="rgba(30, 41, 59, 0.18)" stroke="#1E293B" stroke-width="2.5" />`;
+
+      // Data dots & labels
+      let dotsSvg = '';
+      dataPoints.forEach((p, i) => {
+        dotsSvg += `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#0F172A" />`;
       });
-    }
 
-    return recs;
-  }
+      let labelsSvg = '';
+      qualities.forEach((q, i) => {
+        const labelCoord = getCoord(5.7, i);
+        const qName = q.charAt(0).toUpperCase() + q.slice(1);
+        const scoreVal = scores[q] ? scores[q].score.toFixed(1) : '0.0';
+        labelsSvg += `<text x="${labelCoord.x}" y="${labelCoord.y}" text-anchor="middle" dominant-baseline="central" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#334155">${qName} (${scoreVal})</text>`;
+      });
 
-  function buildInsightCardsHtml(scores, activeQualities, activePerspectives) {
-    const copy = root.CH2E2_COPY;
-    const analysis = calculateAverages(scores, activeQualities, activePerspectives);
-    const discrepancies = detectDiscrepancies(scores, activeQualities, activePerspectives);
-    const recommendations = generateStrategicRecommendations(analysis, discrepancies);
-
-    let html = '<div class="insights-grid">';
-
-    recommendations.forEach(r => {
-      html += `
-        <div class="insight-card ${r.type === 'priority_focus' ? 'priority-card' : 'divergence-card'}">
-          <div class="insight-card-header">
-            <h4>${r.title}</h4>
-            <span class="insight-badge">${r.type === 'priority_focus' ? 'Priority' : 'Gap Alert'}</span>
-          </div>
-          <p class="insight-card-body">${r.description}</p>
-        </div>
+      return `
+        <svg viewBox="0 0 ${size} ${size}" width="100%" height="100%" class="pentad-radar-svg">
+          ${ringsSvg}
+          ${axesSvg}
+          ${dataPolygon}
+          ${dotsSvg}
+          ${labelsSvg}
+        </svg>
       `;
-    });
+    },
 
-    html += '</div>';
-    return html;
-  }
+    buildInsightCardsHtml: function(diagnostics) {
+      if (!diagnostics || !window.CH2E2_COPY) {
+        return '<p class="error-text">Diagnostic copy engine is unavailable.</p>';
+      }
 
-  const REPORT = {
-    calculateAverages,
-    detectDiscrepancies,
-    generateStrategicRecommendations,
-    buildInsightCardsHtml
+      const qualities = ['cooperation', 'honour', 'excellence', 'equity', 'enthusiasm'];
+      let html = '<div class="insights-grid">';
+
+      qualities.forEach(qKey => {
+        const qDiag = diagnostics[qKey] || { score: 0 };
+        const summary = window.CH2E2_COPY.getQualitySummary(qKey, qDiag.score);
+        const meta = window.CH2E2_COPY.qualities[qKey] || { name: qKey };
+
+        html += `
+          <div class="insight-card">
+            <div class="card-header">
+              <span class="badge">${meta.name}</span>
+              <span class="score-display">${qDiag.score.toFixed(1)} / 5.0</span>
+            </div>
+            <p class="summary-body">${summary}</p>
+          </div>
+        `;
+      });
+
+      html += '</div>';
+      return html;
+    }
   };
 
-  root.CH2E2_REPORT = REPORT;
-})(typeof window !== 'undefined' ? window : globalThis);
+  window.CH2E2_REPORT = engine;
+})();
