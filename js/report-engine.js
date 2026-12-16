@@ -1,125 +1,291 @@
 /**
  * CH²E² Diagnostic Report Engine (V10)
- * Aggregation logic, diagnostic pentad synthesis, and DOM rendering.
+ * Evaluates assessment metrics, identifies stance asymmetries, and formats outputs.
  */
 (function() {
   'use strict';
 
-  const engine = {
-    calculateScores: function(assessmentData) {
-      const qualities = ['cooperation', 'honour', 'excellence', 'equity', 'enthusiasm'];
-      const results = {};
+  function getCopyEngine() {
+    if (window.CH2E2_COPY) {
+      return window.CH2E2_COPY;
+    }
+    return {
+      THRESHOLDS: { CHRONIC_LOW: 2.2, EMERGING_BALANCED: 3.4, HIGH_PERFORMING: 4.2, SIGNIFICANT_DELTA: 1.2 },
+      TEMPLATES: {
+        intro: { leadSummary: 'Diagnostic synthesis across organizational qualities.' },
+        vantageBalances: {
+          insideDominant: { title: 'Internal Focus Outpacing External Calibration', body: 'Operational cadences lead stakeholder calibration.' },
+          outsideDominant: { title: 'External Responsiveness Outpacing Internal Grounding', body: 'External focus leads operational capacity.' },
+          balanced: { title: 'Calibrated Internal and External Posture', body: 'Balanced operating posture observed.' }
+        },
+        qualityCards: {
+          high: { status: 'Area of Leverage', headline: 'Systemic capability is operating stably.', nextStep: 'Apply proven patterns here to other areas.' },
+          moderate: { status: 'Emerging Capability', headline: 'Core practices are emerging with active variance.', nextStep: 'Stabilize daily cadence and decrease process variance.' },
+          low: { status: 'Focal Point for Alignment', headline: 'Structural alignment is required.', nextStep: 'Reinforce foundational supports and clarify immediate priorities.' }
+        },
+        divergence: {
+          highDivergence: { tag: 'Pronounced Asymmetry', observation: 'High spread observed across operating stances.', implication: 'Bridge perceptions between operating interfaces.' },
+          coherent: { tag: 'Coherent Stance Alignment', observation: 'High consistency across vantage points.', implication: 'Clear, shared visibility across perspectives.' }
+        }
+      },
+      getVantagePhrase: () => 'across assessed perspectives',
+      interpolate: (tmpl, vars) => tmpl.replace(/\{(\w+)\}/g, (_, k) => vars[k] || '')
+    };
+  }
 
-      qualities.forEach(q => {
-        const lensScores = assessmentData[q] || {};
-        const values = Object.values(lensScores).filter(v => typeof v === 'number');
-        const avg = values.length ? (values.reduce((a, b) => a + b, 0) / values.length) : 0;
-        results[q] = {
-          score: avg,
-          ratingsCount: values.length,
-          raw: lensScores
-        };
+  function analyzeCheckIn(qualities, perspectives, ratings) {
+    const copy = getCopyEngine();
+    const thresholds = copy.THRESHOLDS;
+    let totalScore = 0;
+    let totalRatingsCount = 0;
+    let insideTotal = 0;
+    let insideCount = 0;
+    let outsideTotal = 0;
+    let outsideCount = 0;
+
+    const qualitySummaries = qualities.map(quality => {
+      const qPerspectives = perspectives.filter(p => p.qualityId === quality.id);
+      let qTotal = 0;
+      let qCount = 0;
+      let qInsideTotal = 0;
+      let qInsideCount = 0;
+      let qOutsideTotal = 0;
+      let qOutsideCount = 0;
+      const perspectiveIdsPresent = [];
+
+      qPerspectives.forEach(p => {
+        const val = Number(ratings[p.id]);
+        if (!isNaN(val) && val > 0) {
+          qTotal += val;
+          qCount++;
+          perspectiveIdsPresent.push(p.id);
+          if (p.vantage === 'inside') {
+            qInsideTotal += val;
+            qInsideCount++;
+            insideTotal += val;
+            insideCount++;
+          } else if (p.vantage === 'outside') {
+            qOutsideTotal += val;
+            qOutsideCount++;
+            outsideTotal += val;
+            outsideCount++;
+          }
+        }
       });
 
-      return results;
-    },
+      const avg = qCount > 0 ? qTotal / qCount : 0;
+      const insideAvg = qInsideCount > 0 ? qInsideTotal / qInsideCount : null;
+      const outsideAvg = qOutsideCount > 0 ? qOutsideTotal / qOutsideCount : null;
+      let stanceDelta = null;
 
-    generateSvgPentad: function(scores, size = 400) {
-      const qualities = ['cooperation', 'honour', 'excellence', 'equity', 'enthusiasm'];
-      const center = size / 2;
-      const radius = size * 0.38;
-      const angleStep = (2 * Math.PI) / 5;
-      const startAngle = -Math.PI / 2;
-
-      // Coordinate helper
-      const getCoord = (value, index) => {
-        const r = (value / 5.0) * radius;
-        const angle = startAngle + index * angleStep;
-        return {
-          x: center + r * Math.cos(angle),
-          y: center + r * Math.sin(angle)
-        };
-      };
-
-      // Grid Rings
-      let ringsSvg = '';
-      [1, 2, 3, 4, 5].forEach(level => {
-        const pts = qualities.map((_, i) => {
-          const pt = getCoord(level, i);
-          return `${pt.x},${pt.y}`;
-        }).join(' ');
-        ringsSvg += `<polygon points="${pts}" fill="none" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="${level === 5 ? 'none' : '3,3'}" />`;
-      });
-
-      // Axis lines
-      let axesSvg = '';
-      qualities.forEach((_, i) => {
-        const pt = getCoord(5, i);
-        axesSvg += `<line x1="${center}" y1="${center}" x2="${pt.x}" y2="${pt.y}" stroke="#94A3B8" stroke-width="1.2" />`;
-      });
-
-      // Active score polygon
-      const dataPoints = qualities.map((q, i) => {
-        const score = scores[q] ? scores[q].score : 0;
-        return getCoord(score, i);
-      });
-      const polyStr = dataPoints.map(p => `${p.x},${p.y}`).join(' ');
-
-      const dataPolygon = `<polygon points="${polyStr}" fill="rgba(30, 41, 59, 0.18)" stroke="#1E293B" stroke-width="2.5" />`;
-
-      // Data dots & labels
-      let dotsSvg = '';
-      dataPoints.forEach((p, i) => {
-        dotsSvg += `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#0F172A" />`;
-      });
-
-      let labelsSvg = '';
-      qualities.forEach((q, i) => {
-        const labelCoord = getCoord(5.7, i);
-        const qName = q.charAt(0).toUpperCase() + q.slice(1);
-        const scoreVal = scores[q] ? scores[q].score.toFixed(1) : '0.0';
-        labelsSvg += `<text x="${labelCoord.x}" y="${labelCoord.y}" text-anchor="middle" dominant-baseline="central" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#334155">${qName} (${scoreVal})</text>`;
-      });
-
-      return `
-        <svg viewBox="0 0 ${size} ${size}" width="100%" height="100%" class="pentad-radar-svg">
-          ${ringsSvg}
-          ${axesSvg}
-          ${dataPolygon}
-          ${dotsSvg}
-          ${labelsSvg}
-        </svg>
-      `;
-    },
-
-    buildInsightCardsHtml: function(diagnostics) {
-      if (!diagnostics || !window.CH2E2_COPY) {
-        return '<p class="error-text">Diagnostic copy engine is unavailable.</p>';
+      if (insideAvg !== null && outsideAvg !== null) {
+        stanceDelta = Math.abs(insideAvg - outsideAvg);
       }
 
-      const qualities = ['cooperation', 'honour', 'excellence', 'equity', 'enthusiasm'];
-      let html = '<div class="insights-grid">';
+      totalScore += qTotal;
+      totalRatingsCount += qCount;
 
-      qualities.forEach(qKey => {
-        const qDiag = diagnostics[qKey] || { score: 0 };
-        const summary = window.CH2E2_COPY.getQualitySummary(qKey, qDiag.score);
-        const meta = window.CH2E2_COPY.qualities[qKey] || { name: qKey };
+      let tier = 'moderate';
+      if (avg >= thresholds.HIGH_PERFORMING) {
+        tier = 'high';
+      } else if (avg <= thresholds.CHRONIC_LOW && avg > 0) {
+        tier = 'low';
+      }
 
-        html += `
-          <div class="insight-card">
-            <div class="card-header">
-              <span class="badge">${meta.name}</span>
-              <span class="score-display">${qDiag.score.toFixed(1)} / 5.0</span>
-            </div>
-            <p class="summary-body">${summary}</p>
-          </div>
-        `;
-      });
+      return {
+        id: quality.id,
+        name: quality.name,
+        average: Number(avg.toFixed(2)),
+        ratedCount: qCount,
+        totalPossible: qPerspectives.length,
+        tier,
+        insideAverage: insideAvg !== null ? Number(insideAvg.toFixed(2)) : null,
+        outsideAverage: outsideAvg !== null ? Number(outsideAvg.toFixed(2)) : null,
+        stanceDelta: stanceDelta !== null ? Number(stanceDelta.toFixed(2)) : null,
+        perspectiveIds: perspectiveIdsPresent
+      };
+    });
 
-      html += '</div>';
-      return html;
+    const overallAverage = totalRatingsCount > 0 ? Number((totalScore / totalRatingsCount).toFixed(2)) : 0;
+    const overallInsideAvg = insideCount > 0 ? Number((insideTotal / insideCount).toFixed(2)) : null;
+    const overallOutsideAvg = outsideCount > 0 ? Number((outsideTotal / outsideCount).toFixed(2)) : null;
+
+    let balanceProfile = 'balanced';
+    if (overallInsideAvg !== null && overallOutsideAvg !== null) {
+      const netDelta = overallInsideAvg - overallOutsideAvg;
+      if (netDelta >= 0.5) {
+        balanceProfile = 'insideDominant';
+      } else if (netDelta <= -0.5) {
+        balanceProfile = 'outsideDominant';
+      }
     }
-  };
 
-  window.CH2E2_REPORT = engine;
+    return {
+      overallAverage,
+      totalRatingsCount,
+      overallInsideAvg,
+      overallOutsideAvg,
+      balanceProfile,
+      qualitySummaries
+    };
+  }
+
+  function buildDiagnosticReport(analysisData) {
+    const copy = getCopyEngine();
+    const balanceCopy = copy.TEMPLATES.vantageBalances[analysisData.balanceProfile] || copy.TEMPLATES.vantageBalances.balanced;
+
+    const cards = analysisData.qualitySummaries.map(qs => {
+      const template = copy.TEMPLATES.qualityCards[qs.tier] || copy.TEMPLATES.qualityCards.moderate;
+      const vantagePhrase = copy.getVantagePhrase(qs.perspectiveIds, 'positional');
+      const headline = copy.interpolate(template.headline, { vantagePhrase });
+      const nextStep = template.nextStep;
+
+      let divergenceNote = null;
+      if (qs.stanceDelta !== null) {
+        if (qs.stanceDelta >= copy.THRESHOLDS.SIGNIFICANT_DELTA) {
+          divergenceNote = {
+            tag: copy.TEMPLATES.divergence.highDivergence.tag,
+            observation: copy.interpolate(copy.TEMPLATES.divergence.highDivergence.observation, { delta: qs.stanceDelta }),
+            implication: copy.TEMPLATES.divergence.highDivergence.implication
+          };
+        } else {
+          divergenceNote = {
+            tag: copy.TEMPLATES.divergence.coherent.tag,
+            observation: copy.TEMPLATES.divergence.coherent.observation,
+            implication: copy.TEMPLATES.divergence.coherent.implication
+          };
+        }
+      }
+
+      return {
+        qualityId: qs.id,
+        qualityName: qs.name,
+        average: qs.average,
+        tier: qs.tier,
+        status: template.status,
+        headline,
+        nextStep,
+        divergenceNote
+      };
+    });
+
+    return {
+      balanceSection: {
+        title: balanceCopy.title,
+        body: balanceCopy.body
+      },
+      cards
+    };
+  }
+
+  function buildInsightCardsHtml(diagReport) {
+    if (!diagReport || !diagReport.cards) return '';
+    const balanceHtml = `
+      <div class="diagnostic-balance-callout">
+        <h4>${diagReport.balanceSection.title}</h4>
+        <p>${diagReport.balanceSection.body}</p>
+      </div>
+    `;
+
+    const cardsHtml = diagReport.cards.map(card => {
+      const divergenceHtml = card.divergenceNote ? `
+        <div class="card-divergence-block">
+          <span class="divergence-tag">${card.divergenceNote.tag}</span>
+          <p class="divergence-text">${card.divergenceNote.observation} ${card.divergenceNote.implication}</p>
+        </div>
+      ` : '';
+
+      return `
+        <article class="diagnostic-card tier-${card.tier}">
+          <div class="card-top-row">
+            <span class="card-quality-title">${card.qualityName}</span>
+            <span class="card-status-badge">${card.status}</span>
+          </div>
+          <p class="card-headline">${card.headline}</p>
+          ${divergenceHtml}
+          <div class="card-next-step">
+            <strong>Next step:</strong> ${card.nextStep}
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    return balanceHtml + '<div class="diagnostic-cards-grid">' + cardsHtml + '</div>';
+  }
+
+  function buildSummaryTextBlock(analysisData, diagReport, contextText) {
+    const lines = [];
+    lines.push('CH²E² (pronounced "Chi") DIAGNOSTIC SUMMARY');
+    lines.push('==================================================');
+    if (contextText && contextText.trim().length > 0) {
+      lines.push('Context: ' + contextText.trim());
+      lines.push('--------------------------------------------------');
+    }
+    lines.push('Overall System Average: ' + analysisData.overallAverage.toFixed(2) + ' / 5.00');
+    lines.push('Balance Profile: ' + diagReport.balanceSection.title);
+    lines.push(diagReport.balanceSection.body);
+    lines.push('--------------------------------------------------');
+    lines.push('QUALITY SUMMARIES:');
+    diagReport.cards.forEach(c => {
+      lines.push('');
+      lines.push('[' + c.qualityName.toUpperCase() + '] — ' + c.average.toFixed(2) + ' / 5.00 (' + c.status + ')');
+      lines.push('Observation: ' + c.headline);
+      if (c.divergenceNote) {
+        lines.push('Stance Analysis: ' + c.divergenceNote.observation + ' ' + c.divergenceNote.implication);
+      }
+      lines.push('Next step: ' + c.nextStep);
+    });
+    lines.push('==================================================');
+    return lines.join('\n');
+  }
+
+  function buildPrintReportHtml(analysisData, diagReport, contextText, svgChartHtml) {
+    const cardsHtml = buildInsightCardsHtml(diagReport);
+    const escapedContext = contextText ? String(contextText).replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c])) : '';
+
+    return `
+      <!DOCTYPE html>
+      <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>CH²E² Diagnostic Summary</title>
+        <style>
+          body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; margin: 2rem; }
+          .header { border-bottom: 2px solid #0f172a; padding-bottom: 0.75rem; margin-bottom: 1.5rem; }
+          .header h1 { margin: 0 0 0.25rem 0; font-size: 1.5rem; }
+          .header p { margin: 0; color: #475569; font-size: 0.95rem; }
+          .chart-container { text-align: center; margin: 1.5rem 0; page-break-inside: avoid; }
+          .diagnostic-balance-callout { background: #f8fafc; border-left: 4px solid #3b82f6; padding: 1rem; margin-bottom: 1.5rem; }
+          .diagnostic-card { border: 1px solid #e2e8f0; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; page-break-inside: avoid; }
+          .card-top-row { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 0.5rem; }
+          .card-status-badge { font-size: 0.85rem; color: #475569; }
+          .card-divergence-block { margin: 0.5rem 0; font-size: 0.9rem; color: #334155; }
+          .divergence-tag { font-weight: 600; font-size: 0.8rem; background: #e2e8f0; padding: 2px 6px; border-radius: 4px; }
+          .card-next-step { margin-top: 0.5rem; font-size: 0.9rem; border-top: 1px dashed #cbd5e1; padding-top: 0.5rem; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h1>CH²E² (pronounced "Chi") Diagnostic Summary</h1>
+          <p>Readiness Evaluation and Comparative Balance Profile</p>
+          ${escapedContext ? '<p style="margin-top:0.5rem;"><strong>Context:</strong> ' + escapedContext + '</p>' : ''}
+        </div>
+        <div class="chart-container">
+          ${svgChartHtml || ''}
+        </div>
+        <div>
+          ${cardsHtml}
+        </div>
+      </body>
+      </html>
+    `;
+  }
+
+  window.CH2E2_REPORT = {
+    analyzeCheckIn,
+    buildDiagnosticReport,
+    buildInsightCardsHtml,
+    buildSummaryTextBlock,
+    buildPrintReportHtml
+  };
 })();
