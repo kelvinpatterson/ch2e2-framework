@@ -3,132 +3,76 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CH²E² Sandbox Check-In Tool</title>
+  <title>CH²E² Check-In</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --ink: #0f172a;
-      --muted: #475569;
-      --faint: #64748b;
-      --border: #e2e8f0;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --accent-subtle: #eff6ff;
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-      --font: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --bg-canvas: #f8f7f4;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1efe9;
+      --ink-primary: #111315;
+      --ink-secondary: #4b525a;
+      --ink-muted: #6c737c;
+      --border-subtle: #e2e0d8;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
     body {
-      background-color: var(--bg);
-      color: var(--ink);
-      font-family: var(--font);
-      line-height: 1.5;
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
     }
-
-    .shell-header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 100;
+    .font-mono-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
     }
-    .shell-header.collapsed { display: none; }
 
-    .header-inner {
-      max-width: 960px;
-      margin: 0 auto;
+    .shell-chrome.is-collapsed {
+      display: none !important;
+    }
+
+    .stage-panel { display: none; }
+    .stage-panel.is-active { display: block; }
+
+    .step-cue-top {
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--ink-primary);
+      border-radius: 0.75rem;
       padding: 0.75rem 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      margin-bottom: 1rem;
     }
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
+    .step-cue-bottom {
+      background: #ecfdf5;
+      border-left: 3px solid #059669;
+      border-radius: 0.75rem;
+      padding: 0.75rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #065f46;
+      margin-top: 1.25rem;
     }
-    .brand-title {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--ink);
-      text-decoration: none;
-    }
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0.4rem 0.8rem;
-      font-size: 0.825rem;
-      font-weight: 600;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      border: 1px solid transparent;
-      text-decoration: none;
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-    }
-    .btn-outline {
-      background: var(--surface);
-      border-color: var(--border);
-      color: var(--ink);
-    }
-    .btn-outline:hover {
-      background: var(--bg);
-      border-color: #cbd5e1;
-    }
-    .btn-primary {
-      background: var(--accent);
-      color: #ffffff;
-    }
-    .btn-primary:hover {
-      background: var(--accent-hover);
-    }
-    .btn-secondary {
-      background: #f1f5f9;
-      color: var(--ink);
-      border-color: var(--border);
-    }
-    .btn-secondary:hover {
-      background: #e2e8f0;
-    }
-
-    .floating-shell-expand {
-      position: fixed;
-      top: 0.75rem;
-      right: 0.75rem;
-      z-index: 200;
-      box-shadow: var(--shadow-md);
-      display: none;
-    }
-    .floating-shell-expand.visible { display: inline-flex; }
 
     .toast-banner {
       position: fixed;
       bottom: 1.25rem;
       right: 1.25rem;
-      background: var(--ink);
+      background: var(--ink-primary);
       color: #ffffff;
       padding: 0.6rem 1rem;
-      border-radius: var(--radius-sm);
+      border-radius: 9999px;
       font-size: 0.825rem;
       font-weight: 500;
-      box-shadow: var(--shadow-md);
+      box-shadow: 0 10px 25px -5px rgba(17, 19, 21, 0.25);
       opacity: 0;
       pointer-events: none;
       transform: translateY(8px);
@@ -141,511 +85,263 @@
       pointer-events: auto;
     }
 
-    main {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 1.5rem 1rem 4rem 1rem;
-    }
-
-    .stage-container { display: none; }
-    .stage-container.active { display: block; }
-
-    .welcome-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 2rem;
-      box-shadow: var(--shadow-sm);
-    }
-    .welcome-card h2 {
-      font-size: 1.5rem;
-      font-weight: 700;
-      margin-bottom: 0.5rem;
-    }
-    .welcome-card p {
-      color: var(--muted);
-      font-size: 0.95rem;
-      margin-bottom: 1.25rem;
-      line-height: 1.5;
-    }
-    .form-group {
-      margin-bottom: 1.25rem;
-    }
-    .form-group label {
-      display: block;
-      font-size: 0.825rem;
-      font-weight: 600;
-      margin-bottom: 0.35rem;
-      color: var(--ink);
-    }
-    .form-control {
-      width: 100%;
-      padding: 0.55rem 0.75rem;
-      font-size: 0.875rem;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      font-family: inherit;
-      background: #ffffff;
-    }
-    .form-control:focus {
-      outline: 2px solid var(--accent);
-      border-color: transparent;
-    }
-
-    .wizard-nav-tabs {
-      display: flex;
-      gap: 0.5rem;
-      overflow-x: auto;
-      margin-bottom: 1.25rem;
-      padding-bottom: 0.25rem;
-      border-bottom: 1px solid var(--border);
-    }
-    .tab-btn {
-      padding: 0.45rem 0.85rem;
-      font-size: 0.825rem;
-      font-weight: 600;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      color: var(--muted);
-      white-space: nowrap;
-      transition: all 0.15s ease;
-    }
-    .tab-btn.active {
-      background: var(--accent-subtle);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-    .tab-btn.completed {
-      border-color: #cbd5e1;
-      color: var(--ink);
-    }
-
-    .step-cue-banner {
-      background: #f1f5f9;
-      border-left: 3px solid var(--accent);
-      padding: 0.65rem 0.85rem;
-      border-radius: 4px;
-      font-size: 0.825rem;
-      color: var(--ink);
-      font-weight: 500;
-      margin-bottom: 1.25rem;
-    }
-    .step-cue-banner.bottom-cue {
-      margin-top: 1.5rem;
-      margin-bottom: 0;
-      background: #ecfdf5;
-      border-left-color: #10b981;
-      color: #065f46;
-    }
-
-    .quality-content-header {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 1.25rem;
-      margin-bottom: 1rem;
-    }
-    .quality-content-header h3 {
-      font-size: 1.2rem;
-      font-weight: 700;
-      margin-bottom: 0.25rem;
-    }
-    .quality-content-header p {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .perspectives-list {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-    .perspective-rating-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 1rem 1.25rem;
-      box-shadow: var(--shadow-sm);
-    }
-    .card-meta-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 0.5rem;
-    }
-    .perspective-badge {
-      font-size: 0.725rem;
-      font-weight: 700;
-      padding: 0.2rem 0.5rem;
-      border-radius: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-    .perspective-badge.inside {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1px solid #bfdbfe;
-    }
-    .perspective-badge.outside {
-      background: #f1f5f9;
-      color: #334155;
-      border: 1px solid #cbd5e1;
-    }
-    .perspective-title {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--ink);
-      margin-bottom: 0.25rem;
-    }
-    .perspective-desc {
-      font-size: 0.825rem;
-      color: var(--muted);
-      margin-bottom: 0.85rem;
-      line-height: 1.4;
-    }
-
-    .rating-options-row {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-    .rating-btn {
-      flex: 1;
-      min-width: 48px;
-      padding: 0.5rem 0.25rem;
-      font-size: 0.85rem;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      background: #ffffff;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.15s ease;
-    }
-    .rating-btn:hover {
-      background: #f8fafc;
-      border-color: #cbd5e1;
-    }
-    .rating-btn.active {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-
-    .wizard-actions-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 1.75rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
-    }
-
-    .results-shell {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 1.5rem;
-      box-shadow: var(--shadow-sm);
-    }
-    .results-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid var(--border);
-    }
-    .results-title-group h2 {
-      font-size: 1.4rem;
-      font-weight: 700;
-    }
-    .results-title-group p {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-    .results-button-cluster {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    .pentad-chart-container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin: 1.5rem 0 2rem 0;
-      background: #ffffff;
-      padding: 1rem;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-    }
-    .pentad-svg {
-      max-width: 100%;
-      height: auto;
-      overflow: visible;
-    }
-    .legend-toggles {
-      display: flex;
-      gap: 1rem;
-      margin-top: 1rem;
-      font-size: 0.825rem;
-      font-weight: 500;
-    }
-    .legend-toggle-item {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      cursor: pointer;
-      user-select: none;
-    }
-    .legend-indicator {
-      width: 12px;
-      height: 12px;
-      border-radius: 3px;
-    }
-    .legend-indicator.inside { background: #3b82f6; }
-    .legend-indicator.outside { background: #10b981; }
-    .legend-indicator.composite { background: #6366f1; }
-
     .diagnostic-balance-callout {
-      background: var(--accent-subtle);
-      border-left: 4px solid var(--accent);
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--ink-primary);
+      border-radius: 1rem;
       padding: 1rem 1.25rem;
-      border-radius: 4px;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.25rem;
     }
     .diagnostic-balance-callout h4 {
       font-size: 0.95rem;
       font-weight: 700;
-      color: #1e3a8a;
-      margin-bottom: 0.25rem;
+      color: var(--ink-primary);
+      margin: 0 0 0.25rem 0;
     }
     .diagnostic-balance-callout p {
       font-size: 0.85rem;
-      color: #1e40af;
-      line-height: 1.45;
+      color: var(--ink-secondary);
+      margin: 0;
     }
-
     .diagnostic-cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 1rem;
-      margin-top: 1.5rem;
     }
     .diagnostic-card {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 1rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1.25rem;
+      padding: 1rem 1.15rem;
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
     }
-    .diagnostic-card.tier-high { border-top: 3px solid #10b981; }
-    .diagnostic-card.tier-moderate { border-top: 3px solid #f59e0b; }
-    .diagnostic-card.tier-low { border-top: 3px solid #ef4444; }
-
+    .diagnostic-card.tier-high { border-top: 3px solid #059669; }
+    .diagnostic-card.tier-moderate { border-top: 3px solid #d97706; }
+    .diagnostic-card.tier-low { border-top: 3px solid #dc2626; }
     .card-top-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 0.5rem;
     }
-    .card-quality-title {
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
+    .card-quality-title { font-size: 0.9rem; font-weight: 700; color: var(--ink-primary); }
     .card-status-badge {
       font-size: 0.725rem;
       font-weight: 600;
-      padding: 0.15rem 0.4rem;
-      border-radius: 4px;
-      background: var(--bg);
-      color: var(--muted);
+      padding: 0.2rem 0.55rem;
+      border-radius: 9999px;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
     }
-    .card-headline {
-      font-size: 0.825rem;
-      color: var(--ink);
-      line-height: 1.4;
-    }
+    .card-headline { font-size: 0.85rem; color: var(--ink-primary); margin: 0; }
     .card-divergence-block {
-      background: #f8fafc;
-      padding: 0.5rem;
-      border-radius: 4px;
-      border: 1px dashed var(--border);
+      background: var(--bg-canvas);
+      border: 1px dashed var(--border-subtle);
+      border-radius: 0.75rem;
+      padding: 0.5rem 0.65rem;
     }
-    .divergence-tag {
-      display: inline-block;
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: #475569;
-      margin-bottom: 0.2rem;
-    }
-    .divergence-text {
-      font-size: 0.775rem;
-      color: var(--muted);
-      line-height: 1.35;
-    }
+    .divergence-tag { font-size: 0.7rem; font-weight: 700; color: var(--ink-primary); display: block; margin-bottom: 0.15rem; }
+    .divergence-text { font-size: 0.775rem; color: var(--ink-secondary); margin: 0; }
     .card-next-step {
       margin-top: auto;
       padding-top: 0.5rem;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--border-subtle);
       font-size: 0.8rem;
-      color: var(--muted);
-      line-height: 1.4;
+      color: var(--ink-secondary);
     }
-    .card-next-step strong {
-      color: var(--ink);
-    }
-
-    .modal-overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(15, 23, 42, 0.6);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 1rem;
-    }
-    .modal-overlay.active { display: flex; }
-    .modal-sheet {
-      background: #ffffff;
-      width: 100%;
-      max-width: 640px;
-      max-height: 85vh;
-      border-radius: var(--radius-lg);
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-    }
-    .modal-header {
-      padding: 1rem 1.25rem;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .modal-header h3 { font-size: 1.1rem; font-weight: 700; }
-    .modal-body {
-      padding: 1.25rem;
-      overflow-y: auto;
-      flex: 1;
-    }
-    .modal-footer {
-      padding: 0.85rem 1.25rem;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: flex-end;
-      gap: 0.5rem;
-    }
-    .preview-frame {
-      width: 100%;
-      height: 380px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-    }
+    .card-next-step strong { color: var(--ink-primary); }
   </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col">
 
   <aside id="toast-banner" class="toast-banner" role="status" aria-live="polite"></aside>
 
-  <button id="btn-shell-expand-floating" class="btn btn-outline floating-shell-expand" aria-label="Expand application shell">
+  <button id="btn-shell-expand-floating" type="button"
+    class="hidden fixed top-3 right-3 z-50 rounded-full bg-[#111315] text-white px-4 py-2 text-xs font-semibold shadow-md hover:bg-[#24282d] transition">
     Expand Shell
   </button>
 
-  <header id="shell-header" class="shell-header">
-    <div class="header-inner">
-      <div class="header-left">
-        <a href="index.html" class="btn btn-outline">← About CH²E²</a>
-        <span class="brand-title">CH²E² Check-In</span>
+  <header id="app-header" class="shell-chrome sticky top-0 z-40 bg-[#ffffff]/95 backdrop-blur border-b border-[#e2e0d8]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <a href="index.html"
+          class="rounded-full border border-[#e2e0d8] bg-[#ffffff] hover:bg-[#f1efe9] px-3.5 py-1.5 text-xs font-semibold text-[#111315] transition">
+          &larr; About CH²E²
+        </a>
+        <span class="text-sm sm:text-base font-bold tracking-tight text-[#111315]">CH²E² Check-In</span>
       </div>
-      <div class="header-actions">
-        <button id="btn-shell-collapse" class="btn btn-outline">Collapse Shell</button>
-        <button id="btn-start-over-top" class="btn btn-outline">Start Over</button>
+      <div class="flex items-center gap-2">
+        <button id="btn-shell-collapse" type="button"
+          class="rounded-full border border-[#e2e0d8] bg-[#ffffff] hover:bg-[#f1efe9] px-3.5 py-1.5 text-xs font-semibold text-[#111315] transition">
+          Collapse Shell
+        </button>
+        <button id="btn-start-over" type="button"
+          class="rounded-full border border-[#e2e0d8] bg-[#ffffff] hover:bg-[#f1efe9] px-3.5 py-1.5 text-xs font-semibold text-[#111315] transition">
+          Start Over
+        </button>
       </div>
     </div>
   </header>
 
-  <main>
-    <section id="stage-welcome" class="stage-container active">
-      <div class="welcome-card">
-        <h2>Start Assessment</h2>
-        <p>
-          Evaluate organizational readiness across five structural qualities using paired inside-out and outside-in perspectives. Rate each area to generate a Pentad alignment diagnostic and comparative report.
-        </p>
-        <div class="form-group">
-          <label for="input-context">Context or Initiative Name (Optional)</label>
-          <input type="text" id="input-context" class="form-control" placeholder="e.g., Q3 Platform Expansion, Clinical Operations Sync">
-        </div>
-        <button id="btn-begin-checkin" class="btn btn-primary">Begin Check-In →</button>
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+    <nav id="step-tabs" class="flex flex-wrap gap-2 mb-6" aria-label="Check-In Steps">
+      <button type="button" data-step="welcome" class="step-tab rounded-full px-4 py-2 text-xs font-semibold border border-[#e2e0d8] bg-[#ffffff] text-[#4b525a]">
+        0. Welcome
+      </button>
+      <button type="button" data-step="lenses" class="step-tab rounded-full px-4 py-2 text-xs font-semibold border border-[#e2e0d8] bg-[#ffffff] text-[#4b525a]">
+        1. Lenses
+      </button>
+      <button type="button" data-step="qualities" class="step-tab rounded-full px-4 py-2 text-xs font-semibold border border-[#e2e0d8] bg-[#ffffff] text-[#4b525a]">
+        2. 5 Qualities
+      </button>
+      <button type="button" data-step="results" class="step-tab rounded-full px-4 py-2 text-xs font-semibold border border-[#e2e0d8] bg-[#ffffff] text-[#4b525a]">
+        3. Results
+      </button>
+    </nav>
+
+    <!-- 0. Welcome -->
+    <section id="stage-welcome" class="stage-panel is-active rounded-3xl bg-[#ffffff] border border-[#e2e0d8] p-6 sm:p-8 shadow-sm">
+      <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#111315] mb-2">
+        CH²E² (pronounced "Chi") Check-In
+      </h1>
+      <p class="text-sm text-[#4b525a] mb-5 max-w-2xl leading-relaxed">
+        See whether stated values match how work gets done day to day across Cooperation, Honour, Harmony, Endurance, and Enthusiasm.
+      </p>
+      <div class="mb-5 max-w-xl">
+        <label for="input-context" class="block text-xs font-semibold text-[#111315] mb-1.5">
+          Context or Focus Area (Optional)
+        </label>
+        <input id="input-context" type="text"
+          class="w-full rounded-2xl border border-[#e2e0d8] bg-[#f8f7f4] px-4 py-2.5 text-sm text-[#111315] focus:outline-none focus:ring-2 focus:ring-[#111315]"
+          placeholder="e.g., Q4 delivery cadence, cross-functional handoffs">
+      </div>
+      <button id="btn-to-lenses" type="button"
+        class="rounded-full bg-[#111315] hover:bg-[#24282d] px-5 py-2.5 text-sm font-semibold text-white transition">
+        Begin Check-In &rarr;
+      </button>
+    </section>
+
+    <!-- 1. Lenses -->
+    <section id="stage-lenses" class="stage-panel rounded-3xl bg-[#ffffff] border border-[#e2e0d8] p-6 sm:p-8 shadow-sm">
+      <h2 class="text-lg sm:text-xl font-bold tracking-tight text-[#111315] mb-1.5">
+        Choose Your Vantage Lenses
+      </h2>
+      <p class="text-sm text-[#4b525a] mb-5">
+        Select one or more vantage levels to rate across the five qualities.
+      </p>
+      <div id="lens-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"></div>
+      <div class="flex items-center justify-between pt-4 border-t border-[#e2e0d8]">
+        <button id="btn-back-welcome" type="button"
+          class="rounded-full border border-[#e2e0d8] bg-[#ffffff] hover:bg-[#f1efe9] px-4 py-2 text-xs font-semibold text-[#111315]">
+          &larr; Back
+        </button>
+        <button id="btn-to-qualities" type="button"
+          class="rounded-full bg-[#111315] hover:bg-[#24282d] px-5 py-2 text-xs font-semibold text-white">
+          Continue to 5 Qualities &rarr;
+        </button>
       </div>
     </section>
 
-    <section id="stage-wizard" class="stage-container">
-      <nav id="wizard-nav-tabs" class="wizard-nav-tabs" aria-label="Quality evaluation steps"></nav>
+    <!-- 2. 5 Qualities -->
+    <section id="stage-qualities" class="stage-panel rounded-3xl bg-[#ffffff] border border-[#e2e0d8] p-6 sm:p-8 shadow-sm">
+      <div id="quality-step-cue-top" class="step-cue-top" style="display: none;"></div>
 
-      <div id="quality-step-cue-top" class="step-cue-banner" style="display: none;"></div>
+      <div id="quality-subtabs" class="flex flex-wrap gap-2 mb-5"></div>
 
-      <div class="quality-content-header">
-        <h3 id="current-quality-name">Quality</h3>
-        <p id="current-quality-desc">Description</p>
+      <div class="rounded-2xl bg-[#f8f7f4] border border-[#e2e0d8] p-4 sm:p-5 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+          <h2 id="quality-heading" class="text-lg sm:text-xl font-bold text-[#111315]"></h2>
+          <span id="quality-weight-badge" class="font-mono-num text-xs px-2.5 py-0.5 rounded-full bg-[#ffffff] border border-[#e2e0d8] text-[#4b525a]"></span>
+        </div>
+        <p id="quality-description" class="text-sm text-[#4b525a]"></p>
       </div>
 
-      <div id="perspectives-list" class="perspectives-list"></div>
+      <div id="quality-lens-ratings" class="space-y-4"></div>
 
-      <div id="quality-step-cue-bottom" class="step-cue-banner bottom-cue" style="display: none;"></div>
+      <div id="quality-step-cue-bottom" class="step-cue-bottom" style="display: none;"></div>
 
-      <div class="wizard-actions-row">
-        <button id="btn-prev-quality" class="btn btn-outline">← Previous Quality</button>
-        <button id="btn-next-quality" class="btn btn-primary">Next Quality →</button>
+      <div class="flex items-center justify-between pt-6 mt-6 border-t border-[#e2e0d8]">
+        <button id="btn-prev-quality" type="button"
+          class="rounded-full border border-[#e2e0d8] bg-[#ffffff] hover:bg-[#f1efe9] px-4 py-2 text-xs font-semibold text-[#111315]">
+          &larr; Previous Quality
+        </button>
+        <button id="btn-next-quality" type="button"
+          class="rounded-full bg-[#111315] hover:bg-[#24282d] px-5 py-2 text-xs font-semibold text-white">
+          Next Quality &rarr;
+        </button>
       </div>
     </section>
 
-    <section id="stage-results" class="stage-container">
-      <div class="results-shell">
-        <div class="results-header-row">
-          <div class="results-title-group">
-            <h2>Diagnostic Alignment Summary</h2>
-            <p id="results-context-display">CH²E² Evaluative Pentad & Stance Synthesis</p>
-          </div>
-          <div class="results-button-cluster">
-            <button id="btn-adjust-ratings" class="btn btn-outline">Adjust Ratings</button>
-            <button id="btn-copy-summary" class="btn btn-outline">Copy Summary</button>
-            <button id="btn-export-rtf" class="btn btn-outline">Word (.rtf)</button>
-            <button id="btn-print-pdf" class="btn btn-primary">Print / PDF</button>
-          </div>
+    <!-- 3. Results -->
+    <section id="stage-results" class="stage-panel rounded-3xl bg-[#ffffff] border border-[#e2e0d8] p-6 sm:p-8 shadow-sm">
+      <div class="flex flex-wrap items-start justify-between gap-4 pb-5 mb-6 border-b border-[#e2e0d8]">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-[#111315]">CH²E² Check-In Results</h2>
+          <p id="results-context-line" class="text-xs sm:text-sm text-[#4b525a] mt-0.5"></p>
         </div>
-
-        <div class="pentad-chart-container">
-          <svg id="pentad-svg" class="pentad-svg" viewBox="0 0 580 440" width="580" height="440" aria-label="Pentad Alignment Chart"></svg>
-          <div id="legend-toggles" class="legend-toggles"></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-adjust-ratings" type="button"
+            class="rounded-full border border-[#e2e0d8] bg-[#ffffff] hover:bg-[#f1efe9] px-3.5 py-1.5 text-xs font-semibold text-[#111315]">
+            Adjust Ratings
+          </button>
+          <button id="btn-copy-summary" type="button"
+            class="rounded-full border border-[#e2e0d8] bg-[#ffffff] hover:bg-[#f1efe9] px-3.5 py-1.5 text-xs font-semibold text-[#111315]">
+            Copy Summary
+          </button>
+          <button id="btn-export-rtf" type="button"
+            class="rounded-full border border-[#e2e0d8] bg-[#ffffff] hover:bg-[#f1efe9] px-3.5 py-1.5 text-xs font-semibold text-[#111315]">
+            Word (.rtf)
+          </button>
+          <button id="btn-print-pdf" type="button"
+            class="rounded-full bg-[#111315] hover:bg-[#24282d] px-4 py-1.5 text-xs font-semibold text-white">
+            Print / PDF
+          </button>
         </div>
-
-        <div id="diagnostic-narrative-target"></div>
       </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+        <div class="rounded-2xl bg-[#f8f7f4] border border-[#e2e0d8] p-4">
+          <div class="text-xs text-[#6c737c] mb-1">Weighted CH²E² Score</div>
+          <div id="metric-weighted-score" class="font-mono-num text-xl font-bold text-[#111315]">&mdash;</div>
+        </div>
+        <div class="rounded-2xl bg-[#f8f7f4] border border-[#e2e0d8] p-4">
+          <div class="text-xs text-[#6c737c] mb-1">Strongest Quality</div>
+          <div id="metric-top-quality" class="text-base font-bold text-[#111315]">&mdash;</div>
+        </div>
+        <div class="rounded-2xl bg-[#f8f7f4] border border-[#e2e0d8] p-4">
+          <div class="text-xs text-[#6c737c] mb-1">Largest Vantage Spread</div>
+          <div id="metric-max-spread" class="font-mono-num text-base font-bold text-[#111315]">&mdash;</div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-[#f8f7f4] border border-[#e2e0d8] p-4 mb-6 flex flex-col items-center">
+        <svg id="pentad-svg" viewBox="0 0 580 440" width="580" height="440" class="max-w-full h-auto overflow-visible" aria-label="CH²E² Pentad Chart"></svg>
+        <div id="legend-toggles" class="flex flex-wrap justify-center gap-4 mt-3 text-xs font-medium text-[#4b525a]"></div>
+      </div>
+
+      <div id="diagnostic-narrative-target"></div>
     </section>
   </main>
 
-  <div id="modal-pdf-preview" class="modal-overlay">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <h3>Print / PDF Document Preview</h3>
-        <button id="btn-close-pdf-modal" class="btn btn-outline">✕</button>
+  <div id="modal-pdf-preview" class="hidden fixed inset-0 z-50 bg-[#111315]/60 flex items-center justify-center p-4">
+    <div class="bg-[#ffffff] border border-[#e2e0d8] rounded-3xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden shadow-xl">
+      <div class="px-5 py-4 border-b border-[#e2e0d8] flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#111315]">Print / PDF Preview</h3>
+        <button id="btn-close-pdf-modal" type="button"
+          class="rounded-full border border-[#e2e0d8] px-3 py-1 text-xs font-semibold text-[#111315]">
+          Close
+        </button>
       </div>
-      <div class="modal-body">
-        <iframe id="pdf-preview-frame" class="preview-frame" title="Print Document Preview"></iframe>
+      <div class="p-5 overflow-y-auto flex-1">
+        <iframe id="pdf-preview-frame" class="w-full h-80 rounded-2xl border border-[#e2e0d8]" title="Print Report Preview"></iframe>
       </div>
-      <div class="modal-footer">
-        <button id="btn-trigger-print" class="btn btn-primary">Open Browser Print Dialog</button>
+      <div class="px-5 py-3.5 border-t border-[#e2e0d8] flex justify-end">
+        <button id="btn-trigger-print" type="button"
+          class="rounded-full bg-[#111315] hover:bg-[#24282d] px-4 py-2 text-xs font-semibold text-white">
+          Open Print Dialog
+        </button>
       </div>
     </div>
   </div>
@@ -654,163 +350,186 @@
   <script src="js/report-engine.js"></script>
 
   <script>
-    (function() {
+    (function () {
       'use strict';
 
       const STORAGE_KEY = 'ch2e2_checkin_state_v9';
-      const LEGACY_STORAGE_KEY = 'ch2e2_checkin_state_v8';
+      const LEGACY_KEY = 'ch2e2_checkin_state_v8';
 
       const QUALITIES = [
-        { id: 'purpose', name: 'Purpose & Clarity', desc: 'Alignment of unified goals and outer stakeholder credibility.' },
-        { id: 'structure', name: 'Structure & Capacity', desc: 'Operational capacity, procedures, and service dependability.' },
-        { id: 'flow', name: 'Flow & Velocity', desc: 'Smooth operational handoffs and rapid market turnaround.' },
-        { id: 'learning', name: 'Learning & Feedback', desc: 'Internal retro mechanisms and active listening intake.' },
-        { id: 'culture', name: 'Culture & Renewal', desc: 'Team resilience, sustainable workload, and authentic partnership trust.' }
+        { id: 'cooperation', name: 'Cooperation', weight: 1.0, desc: 'How openly teams share context, coordinate dependencies, and resolve handoff friction.' },
+        { id: 'honour', name: 'Honour', weight: 1.5, desc: 'Follow-through on commitments, respect for boundaries, and integrity under pressure.' },
+        { id: 'harmony', name: 'Harmony', weight: 1.0, desc: 'Alignment between daily operating cadence, team norms, and broader organizational intent.' },
+        { id: 'endurance', name: 'Endurance', weight: 1.5, desc: 'Sustainable pacing, recovery capacity, and stamina across multi-week delivery cycles.' },
+        { id: 'enthusiasm', name: 'Enthusiasm', weight: 1.0, desc: 'Genuine energy, curiosity, and ownership visible in how people engage with the work.' }
       ];
 
-      const PERSPECTIVES = [
-        { id: 'I1', qualityId: 'purpose', vantage: 'inside', title: 'Internal Strategic Alignment', desc: 'Shared understanding of priorities across leadership and core teams.' },
-        { id: 'O1', qualityId: 'purpose', vantage: 'outside', title: 'External Credibility', desc: 'Confidence, reputation, and clear purpose as recognized by stakeholders.' },
-        { id: 'I2', qualityId: 'structure', vantage: 'inside', title: 'Operational Scaffolding', desc: 'Adequacy of infrastructure, documentation, and manageable capacity.' },
-        { id: 'O2', qualityId: 'structure', vantage: 'outside', title: 'Stakeholder Reliability', desc: 'External consistency, SLA dependability, and predictable delivery.' },
-        { id: 'I3', qualityId: 'flow', vantage: 'inside', title: 'Internal Cadence', desc: 'Execution velocity, friction-free handoffs, and low internal drag.' },
-        { id: 'O3', qualityId: 'flow', vantage: 'outside', title: 'Market Responsiveness', desc: 'Speed and flexibility when responding to incoming client requirements.' },
-        { id: 'I4', qualityId: 'learning', vantage: 'inside', title: 'Retrospective Practice', desc: 'Psychological safety to debrief openly, learn from friction, and iterate.' },
-        { id: 'O4', qualityId: 'learning', vantage: 'outside', title: 'Partner Listening Loops', desc: 'Direct capture and synthesis of customer and partner evaluations.' },
-        { id: 'I5', qualityId: 'culture', vantage: 'inside', title: 'Internal Resilience', desc: 'Healthy operational pacing, mutual support, and absence of burnout.' },
-        { id: 'O5', qualityId: 'culture', vantage: 'outside', title: 'Partnership Trust', desc: 'Depth of authentic relationship, shared integrity, and collaborative goodwill.' }
+      const LENSES = [
+        { id: 'you', label: 'You', vantage: 'inside', desc: 'Your personal day-to-day experience' },
+        { id: 'team', label: 'Your Team', vantage: 'inside', desc: 'Shared habits across immediate teammates' },
+        { id: 'department', label: 'Your Department', vantage: 'outside', desc: 'Cross-team coordination and workflows' },
+        { id: 'organization', label: 'Leadership / Organization', vantage: 'outside', desc: 'Broader organizational direction and norms' }
       ];
 
       let state = {
-        stage: 'welcome',
+        step: 'welcome',
         context: '',
+        selectedLenses: ['you', 'team'],
         activeQualityIndex: 0,
-        ratings: {},
         completedQualities: [],
+        ratings: {},
         shellCollapsed: false,
         visibleLayers: { inside: true, outside: true, composite: true }
       };
 
+      const stepTabs = Array.from(document.querySelectorAll('.step-tab'));
       const stageWelcome = document.getElementById('stage-welcome');
-      const stageWizard = document.getElementById('stage-wizard');
+      const stageLenses = document.getElementById('stage-lenses');
+      const stageQualities = document.getElementById('stage-qualities');
       const stageResults = document.getElementById('stage-results');
       const inputContext = document.getElementById('input-context');
-      const btnBegin = document.getElementById('btn-begin-checkin');
-      const btnPrev = document.getElementById('btn-prev-quality');
-      const btnNext = document.getElementById('btn-next-quality');
-      const btnStartOverTop = document.getElementById('btn-start-over-top');
-      const btnAdjustRatings = document.getElementById('btn-adjust-ratings');
-      const btnCopySummary = document.getElementById('btn-copy-summary');
-      const btnExportRtf = document.getElementById('btn-export-rtf');
-      const btnPrintPdf = document.getElementById('btn-print-pdf');
-      const wizardNavTabs = document.getElementById('wizard-nav-tabs');
+      const lensOptionsGrid = document.getElementById('lens-options-grid');
+      const qualitySubtabs = document.getElementById('quality-subtabs');
       const cueTop = document.getElementById('quality-step-cue-top');
       const cueBottom = document.getElementById('quality-step-cue-bottom');
-      const currentQualityName = document.getElementById('current-quality-name');
-      const currentQualityDesc = document.getElementById('current-quality-desc');
-      const perspectivesList = document.getElementById('perspectives-list');
-      const resultsContextDisplay = document.getElementById('results-context-display');
+      const qualityHeading = document.getElementById('quality-heading');
+      const qualityWeightBadge = document.getElementById('quality-weight-badge');
+      const qualityDescription = document.getElementById('quality-description');
+      const qualityLensRatings = document.getElementById('quality-lens-ratings');
+      const resultsContextLine = document.getElementById('results-context-line');
+      const metricWeightedScore = document.getElementById('metric-weighted-score');
+      const metricTopQuality = document.getElementById('metric-top-quality');
+      const metricMaxSpread = document.getElementById('metric-max-spread');
       const pentadSvg = document.getElementById('pentad-svg');
       const legendToggles = document.getElementById('legend-toggles');
       const diagnosticTarget = document.getElementById('diagnostic-narrative-target');
-      const shellHeader = document.getElementById('shell-header');
+      const shellHeader = document.getElementById('app-header');
       const btnShellCollapse = document.getElementById('btn-shell-collapse');
       const btnShellExpandFloating = document.getElementById('btn-shell-expand-floating');
       const toastBanner = document.getElementById('toast-banner');
       const modalPdf = document.getElementById('modal-pdf-preview');
-      const btnClosePdfModal = document.getElementById('btn-close-pdf-modal');
-      const btnTriggerPrint = document.getElementById('btn-trigger-print');
       const pdfPreviewFrame = document.getElementById('pdf-preview-frame');
-
-      let toastTimeout = null;
+      let toastTimer = null;
 
       function escapeHtml(str) {
         if (!str) return '';
-        return String(str).replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
+        return String(str).replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
       }
 
-      function showToast(msg) {
+      function showToast(message) {
         if (!toastBanner) return;
-        toastBanner.textContent = msg;
+        toastBanner.textContent = message;
         toastBanner.classList.add('show');
-        if (toastTimeout) clearTimeout(toastTimeout);
-        toastTimeout = setTimeout(() => {
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
           toastBanner.classList.remove('show');
         }, 2200);
       }
 
-      function loadPersistedState() {
+      function loadState() {
         try {
-          let raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) {
-            raw = localStorage.getItem(LEGACY_STORAGE_KEY);
-          }
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            state = { ...state, ...parsed };
-          }
-        } catch (e) {
-          console.warn('Failed to parse saved state', e);
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            activeQualityIndex: typeof parsed.activeQualityIndex === 'number'
+              ? parsed.activeQualityIndex
+              : (typeof parsed.activeFactorIndex === 'number' ? parsed.activeFactorIndex : 0),
+            completedQualities: Array.isArray(parsed.completedQualities)
+              ? parsed.completedQualities
+              : (Array.isArray(parsed.completedFactors) ? parsed.completedFactors : []),
+            selectedLenses: Array.isArray(parsed.selectedLenses) && parsed.selectedLenses.length > 0
+              ? parsed.selectedLenses
+              : ['you', 'team'],
+            ratings: parsed.ratings && typeof parsed.ratings === 'object' ? parsed.ratings : {},
+            visibleLayers: {
+              inside: true,
+              outside: true,
+              composite: true,
+              ...(parsed.visibleLayers || {})
+            }
+          };
+        } catch (err) {
+          console.warn('Could not load saved state', err);
         }
       }
 
-      function persistState() {
+      function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {
-          console.warn('Failed to write state', e);
+        } catch (err) {
+          console.warn('Could not save state', err);
         }
       }
 
       function applyShellCollapseState(collapsed, announce = false) {
         state.shellCollapsed = collapsed;
         if (collapsed) {
-          shellHeader.classList.add('collapsed');
-          btnShellExpandFloating.classList.add('visible');
+          shellHeader.classList.add('is-collapsed');
+          btnShellExpandFloating.classList.remove('hidden');
           if (announce) showToast('Application shell collapsed');
         } else {
-          shellHeader.classList.remove('collapsed');
-          btnShellExpandFloating.classList.remove('visible');
+          shellHeader.classList.remove('is-collapsed');
+          btnShellExpandFloating.classList.add('hidden');
           if (announce) showToast('Application shell expanded');
         }
-        persistState();
+        saveState();
       }
 
-      function setStage(stg) {
-        state.stage = stg;
-        stageWelcome.classList.remove('active');
-        stageWizard.classList.remove('active');
-        stageResults.classList.remove('active');
+      function setStep(nextStep) {
+        state.step = nextStep;
+        stageWelcome.classList.toggle('is-active', nextStep === 'welcome');
+        stageLenses.classList.toggle('is-active', nextStep === 'lenses');
+        stageQualities.classList.toggle('is-active', nextStep === 'qualities');
+        stageResults.classList.toggle('is-active', nextStep === 'results');
 
-        if (stg === 'welcome') {
-          stageWelcome.classList.add('active');
-          inputContext.value = state.context || '';
-        } else if (stg === 'wizard') {
-          stageWizard.classList.add('active');
-          renderWizardStage();
-        } else if (stg === 'results') {
-          stageResults.classList.add('active');
-          renderResultsStage();
-        }
-        persistState();
+        stepTabs.forEach((tab) => {
+          const isCurrent = tab.getAttribute('data-step') === nextStep;
+          tab.classList.toggle('bg-[#111315]', isCurrent);
+          tab.classList.toggle('text-white', isCurrent);
+          tab.classList.toggle('bg-[#ffffff]', !isCurrent);
+          tab.classList.toggle('text-[#4b525a]', !isCurrent);
+        });
+
+        if (nextStep === 'welcome') inputContext.value = state.context || '';
+        if (nextStep === 'lenses') renderLenses();
+        if (nextStep === 'qualities') renderQualitiesStage();
+        if (nextStep === 'results') renderResultsStage();
+        saveState();
       }
 
-      function renderWizardTabs() {
-        wizardNavTabs.innerHTML = '';
-        QUALITIES.forEach((q, idx) => {
+      function renderLenses() {
+        lensOptionsGrid.innerHTML = '';
+        LENSES.forEach((lens) => {
+          const active = state.selectedLenses.includes(lens.id);
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'tab-btn' + (idx === state.activeQualityIndex ? ' active' : '') + (state.completedQualities.includes(q.id) ? ' completed' : '');
-          btn.textContent = (idx + 1) + '. ' + q.name;
+          btn.className = `text-left rounded-2xl border p-4 transition ${active ? 'border-[#111315] bg-[#f8f7f4]' : 'border-[#e2e0d8] bg-[#ffffff]'}`;
+          btn.innerHTML = `
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-sm font-bold text-[#111315]">${lens.label}</span>
+              <span class="text-xs font-semibold ${active ? 'text-[#111315]' : 'text-[#6c737c]'}">${active ? 'Selected' : 'Select'}</span>
+            </div>
+            <p class="text-xs text-[#4b525a]">${lens.desc}</p>
+          `;
           btn.addEventListener('click', () => {
-            state.activeQualityIndex = idx;
-            renderWizardStage();
+            if (state.selectedLenses.includes(lens.id)) {
+              if (state.selectedLenses.length > 1) {
+                state.selectedLenses = state.selectedLenses.filter((id) => id !== lens.id);
+              }
+            } else {
+              state.selectedLenses.push(lens.id);
+            }
+            saveState();
+            renderLenses();
           });
-          wizardNavTabs.appendChild(btn);
+          lensOptionsGrid.appendChild(btn);
         });
       }
 
-      function renderWizardCues(idx) {
+      function renderStepCues(idx) {
         if (idx === 0) {
           cueTop.style.display = 'block';
           cueTop.textContent = 'Quality 1 of 5 · Rate each selected lens below, then tap Next Quality.';
@@ -824,69 +543,138 @@
         }
       }
 
-      function renderWizardStage() {
-        renderWizardTabs();
-        const idx = state.activeQualityIndex;
-        const q = QUALITIES[idx];
-        currentQualityName.textContent = q.name;
-        currentQualityDesc.textContent = q.desc;
+      function renderQualitiesStage() {
+        const idx = Math.max(0, Math.min(QUALITIES.length - 1, state.activeQualityIndex));
+        state.activeQualityIndex = idx;
+        const quality = QUALITIES[idx];
 
-        renderWizardCues(idx);
+        renderStepCues(idx);
 
+        qualitySubtabs.innerHTML = '';
+        QUALITIES.forEach((q, i) => {
+          const tab = document.createElement('button');
+          tab.type = 'button';
+          const isActive = i === idx;
+          tab.className = `rounded-full px-3.5 py-1.5 text-xs font-semibold border transition ${isActive ? 'bg-[#111315] text-white border-[#111315]' : 'bg-[#ffffff] text-[#4b525a] border-[#e2e0d8]'}`;
+          tab.textContent = `${i + 1}. ${q.name}`;
+          tab.addEventListener('click', () => {
+            state.activeQualityIndex = i;
+            renderQualitiesStage();
+          });
+          qualitySubtabs.appendChild(tab);
+        });
+
+        qualityHeading.textContent = `${idx + 1}. ${quality.name}`;
+        qualityWeightBadge.textContent = `${quality.weight.toFixed(1)}× Weight`;
+        qualityDescription.textContent = quality.desc;
+
+        const btnPrev = document.getElementById('btn-prev-quality');
+        const btnNext = document.getElementById('btn-next-quality');
         btnPrev.style.visibility = idx === 0 ? 'hidden' : 'visible';
-        if (idx === QUALITIES.length - 1) {
-          btnNext.textContent = 'See Results →';
-        } else {
-          btnNext.textContent = 'Next Quality →';
-        }
+        btnNext.textContent = idx === QUALITIES.length - 1 ? 'See Results →' : 'Next Quality →';
 
-        const qPerspectives = PERSPECTIVES.filter(p => p.qualityId === q.id);
-        perspectivesList.innerHTML = '';
+        qualityLensRatings.innerHTML = '';
+        state.selectedLenses.forEach((lensId) => {
+          const lens = LENSES.find((l) => l.id === lensId);
+          if (!lens) return;
+          const key = `${quality.id}_${lens.id}`;
+          const currentScore = Number(state.ratings[key] || 0);
 
-        qPerspectives.forEach(p => {
           const card = document.createElement('div');
-          card.className = 'perspective-rating-card';
-
-          const currentVal = state.ratings[p.id] || 0;
-          const vantageLabel = p.vantage === 'inside' ? 'Inside-Out Vantage' : 'Outside-In Vantage';
-
+          card.className = 'rounded-2xl border border-[#e2e0d8] bg-[#ffffff] p-4';
           card.innerHTML = `
-            <div class="card-meta-row">
-              <span class="perspective-badge ${p.vantage}">${p.id} &middot; ${vantageLabel}</span>
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <div class="text-sm font-bold text-[#111315]">${lens.label}</div>
+                <div class="text-xs text-[#6c737c]">${lens.desc}</div>
+              </div>
+              <span class="font-mono-num text-xs font-semibold text-[#111315]">${currentScore > 0 ? `${currentScore} / 5` : 'Unrated'}</span>
             </div>
-            <div class="perspective-title">${p.title}</div>
-            <div class="perspective-desc">${p.desc}</div>
-            <div class="rating-options-row" data-perspective-id="${p.id}">
-              ${[1, 2, 3, 4, 5].map(score => `
-                <button type="button" class="rating-btn ${currentVal === score ? 'active' : ''}" data-score="${score}">
-                  ${score}
+            <div class="grid grid-cols-5 gap-2 mt-3">
+              ${[1, 2, 3, 4, 5].map((n) => `
+                <button type="button" data-score="${n}"
+                  class="font-mono-num py-2 rounded-xl border text-xs font-semibold transition ${currentScore === n ? 'bg-[#111315] text-white border-[#111315]' : 'bg-[#f8f7f4] text-[#111315] border-[#e2e0d8] hover:bg-[#f1efe9]'}">
+                  ${n}
                 </button>
               `).join('')}
             </div>
           `;
 
-          const buttons = card.querySelectorAll('.rating-btn');
-          buttons.forEach(b => {
-            b.addEventListener('click', () => {
-              const score = parseInt(b.getAttribute('data-score'), 10);
-              state.ratings[p.id] = score;
-              buttons.forEach(btnEl => btnEl.classList.remove('active'));
-              b.classList.add('active');
-              persistState();
+          card.querySelectorAll('button[data-score]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.ratings[key] = Number(btn.getAttribute('data-score'));
+              saveState();
+              renderQualitiesStage();
             });
           });
 
-          perspectivesList.appendChild(card);
+          qualityLensRatings.appendChild(card);
         });
+      }
+
+      function buildEngineInputs() {
+        const perspectives = [];
+        const ratingMap = {};
+        QUALITIES.forEach((q) => {
+          state.selectedLenses.forEach((lensId) => {
+            const lens = LENSES.find((l) => l.id === lensId);
+            if (!lens) return;
+            const pid = `${lens.vantage === 'inside' ? 'I' : 'O'}_${q.id}_${lens.id}`;
+            perspectives.push({
+              id: pid,
+              qualityId: q.id,
+              vantage: lens.vantage
+            });
+            const val = Number(state.ratings[`${q.id}_${lens.id}`] || 0);
+            if (val > 0) ratingMap[pid] = val;
+          });
+        });
+        return { perspectives, ratingMap };
       }
 
       function computeDiagnostics() {
         if (!window.CH2E2_REPORT) {
           return { error: 'CH2E2_REPORT engine missing' };
         }
-        const analysis = window.CH2E2_REPORT.analyzeCheckIn(QUALITIES, PERSPECTIVES, state.ratings);
+        const { perspectives, ratingMap } = buildEngineInputs();
+        const analysis = window.CH2E2_REPORT.analyzeCheckIn(QUALITIES, perspectives, ratingMap);
         const report = window.CH2E2_REPORT.buildDiagnosticReport(analysis);
-        return { analysis, report };
+
+        let weightedNumerator = 0;
+        let weightedDenominator = 0;
+        let topQualityName = '—';
+        let topQualityAvg = -1;
+        let maxSpreadVal = 0;
+        let maxSpreadQuality = '';
+
+        analysis.qualitySummaries.forEach((qs) => {
+          const qDef = QUALITIES.find((q) => q.id === qs.id);
+          const weight = qDef ? qDef.weight : 1.0;
+          if (qs.ratedCount > 0) {
+            weightedNumerator += qs.average * weight;
+            weightedDenominator += weight;
+            if (qs.average > topQualityAvg) {
+              topQualityAvg = qs.average;
+              topQualityName = qs.name;
+            }
+          }
+          if (typeof qs.stanceDelta === 'number' && qs.stanceDelta > maxSpreadVal) {
+            maxSpreadVal = qs.stanceDelta;
+            maxSpreadQuality = qs.name;
+          }
+        });
+
+        const weightedScore = weightedDenominator > 0 ? Number((weightedNumerator / weightedDenominator).toFixed(2)) : 0;
+
+        return {
+          analysis,
+          report,
+          weightedScore,
+          topQualityName,
+          topQualityAvg,
+          maxSpreadVal,
+          maxSpreadQuality
+        };
       }
 
       function renderPentadChart() {
@@ -902,19 +690,17 @@
 
         for (let ring = 1; ring <= 5; ring++) {
           const r = (ring / 5) * baseMaxRadius;
-          const points = [];
+          const pts = [];
           for (let i = 0; i < numAxes; i++) {
             const angle = i * angleStep - Math.PI / 2;
-            const x = cx + r * Math.cos(angle);
-            const y = cy + r * Math.sin(angle);
-            points.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+            pts.push(`${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`);
           }
-          const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-          polygon.setAttribute('points', points.join(' '));
-          polygon.setAttribute('fill', 'none');
-          polygon.setAttribute('stroke', '#e2e8f0');
-          polygon.setAttribute('stroke-width', '1');
-          svg.appendChild(polygon);
+          const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+          poly.setAttribute('points', pts.join(' '));
+          poly.setAttribute('fill', 'none');
+          poly.setAttribute('stroke', '#e2e0d8');
+          poly.setAttribute('stroke-width', '1');
+          svg.appendChild(poly);
         }
 
         QUALITIES.forEach((q, i) => {
@@ -926,99 +712,90 @@
           line.setAttribute('y1', cy);
           line.setAttribute('x2', x);
           line.setAttribute('y2', y);
-          line.setAttribute('stroke', '#cbd5e1');
+          line.setAttribute('stroke', '#d6d3c9');
           line.setAttribute('stroke-width', '1');
           svg.appendChild(line);
 
-          const labelDistance = baseMaxRadius + 30;
-          let lx = cx + labelDistance * Math.cos(angle);
-          let ly = cy + labelDistance * Math.sin(angle);
-
-          lx = Math.max(16, Math.min(564, lx));
+          const labelDist = baseMaxRadius + 30;
+          const lx = Math.max(16, Math.min(564, cx + labelDist * Math.cos(angle)));
+          const ly = cy + labelDist * Math.sin(angle);
 
           const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
           text.setAttribute('x', lx);
           text.setAttribute('y', ly);
           text.setAttribute('text-anchor', 'middle');
           text.setAttribute('dominant-baseline', 'central');
-          text.setAttribute('fill', '#334155');
+          text.setAttribute('fill', '#111315');
           text.setAttribute('font-size', '11');
           text.setAttribute('font-weight', '600');
           text.textContent = q.name;
           svg.appendChild(text);
         });
 
-        function drawShape(calcValFn, color, fillColor, isVisible) {
-          if (!isVisible) return;
-          const points = [];
-          QUALITIES.forEach((q, i) => {
-            const angle = i * angleStep - Math.PI / 2;
-            const score = calcValFn(q.id);
-            const r = (Math.max(0, Math.min(5, score)) / 5) * baseMaxRadius;
-            const x = cx + r * Math.cos(angle);
-            const y = cy + r * Math.sin(angle);
-            points.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+        function avgForQuality(qid, vantageFilter) {
+          const matchingLenses = state.selectedLenses.filter((lid) => {
+            const l = LENSES.find((item) => item.id === lid);
+            return l && (!vantageFilter || l.vantage === vantageFilter);
           });
-
-          const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-          polygon.setAttribute('points', points.join(' '));
-          polygon.setAttribute('fill', fillColor);
-          polygon.setAttribute('stroke', color);
-          polygon.setAttribute('stroke-width', '2');
-          polygon.setAttribute('stroke-linejoin', 'round');
-          svg.appendChild(polygon);
-        }
-
-        drawShape(qid => {
-          const p = PERSPECTIVES.find(persp => persp.qualityId === qid && persp.vantage === 'inside');
-          return p && state.ratings[p.id] ? state.ratings[p.id] : 0;
-        }, '#3b82f6', 'rgba(59, 130, 246, 0.15)', state.visibleLayers.inside);
-
-        drawShape(qid => {
-          const p = PERSPECTIVES.find(persp => persp.qualityId === qid && persp.vantage === 'outside');
-          return p && state.ratings[p.id] ? state.ratings[p.id] : 0;
-        }, '#10b981', 'rgba(16, 185, 129, 0.15)', state.visibleLayers.outside);
-
-        drawShape(qid => {
-          const ps = PERSPECTIVES.filter(persp => persp.qualityId === qid);
-          let sum = 0, count = 0;
-          ps.forEach(p => {
-            if (state.ratings[p.id]) { sum += state.ratings[p.id]; count++; }
+          let sum = 0;
+          let count = 0;
+          matchingLenses.forEach((lid) => {
+            const val = Number(state.ratings[`${qid}_${lid}`] || 0);
+            if (val > 0) {
+              sum += val;
+              count++;
+            }
           });
           return count > 0 ? sum / count : 0;
-        }, '#6366f1', 'rgba(99, 102, 241, 0.2)', state.visibleLayers.composite);
+        }
+
+        function drawPolygon(scoreFn, stroke, fill, visible) {
+          if (!visible) return;
+          const pts = QUALITIES.map((q, i) => {
+            const angle = i * angleStep - Math.PI / 2;
+            const score = Math.max(0, Math.min(5, scoreFn(q.id)));
+            const r = (score / 5) * baseMaxRadius;
+            return `${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`;
+          });
+          const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+          poly.setAttribute('points', pts.join(' '));
+          poly.setAttribute('fill', fill);
+          poly.setAttribute('stroke', stroke);
+          poly.setAttribute('stroke-width', '2');
+          poly.setAttribute('stroke-linejoin', 'round');
+          svg.appendChild(poly);
+        }
+
+        drawPolygon((qid) => avgForQuality(qid, 'inside'), '#2563eb', 'rgba(37, 99, 235, 0.14)', state.visibleLayers.inside);
+        drawPolygon((qid) => avgForQuality(qid, 'outside'), '#059669', 'rgba(5, 150, 105, 0.14)', state.visibleLayers.outside);
+        drawPolygon((qid) => avgForQuality(qid, null), '#111315', 'rgba(17, 19, 21, 0.16)', state.visibleLayers.composite);
       }
 
       function renderLegendToggles() {
-        legendToggles.innerHTML = `
-          <div class="legend-toggle-item" data-layer="inside">
-            <span class="legend-indicator inside"></span>
-            <span>Inside-Out</span>
-          </div>
-          <div class="legend-toggle-item" data-layer="outside">
-            <span class="legend-indicator outside"></span>
-            <span>Outside-In</span>
-          </div>
-          <div class="legend-toggle-item" data-layer="composite">
-            <span class="legend-indicator composite"></span>
-            <span>Composite</span>
-          </div>
-        `;
-
-        legendToggles.querySelectorAll('.legend-toggle-item').forEach(item => {
-          const layer = item.getAttribute('data-layer');
-          item.style.opacity = state.visibleLayers[layer] ? '1' : '0.4';
-          item.addEventListener('click', () => {
-            state.visibleLayers[layer] = !state.visibleLayers[layer];
-            item.style.opacity = state.visibleLayers[layer] ? '1' : '0.4';
+        const items = [
+          { key: 'inside', label: 'Inside-Out', color: '#2563eb' },
+          { key: 'outside', label: 'Outside-In', color: '#059669' },
+          { key: 'composite', label: 'Composite', color: '#111315' }
+        ];
+        legendToggles.innerHTML = '';
+        items.forEach((item) => {
+          const active = !!state.visibleLayers[item.key];
+          const el = document.createElement('button');
+          el.type = 'button';
+          el.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#e2e0d8] bg-[#ffffff] ${active ? 'opacity-100' : 'opacity-45'}`;
+          el.innerHTML = `<span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${item.color}"></span><span>${item.label}</span>`;
+          el.addEventListener('click', () => {
+            state.visibleLayers[item.key] = !state.visibleLayers[item.key];
+            saveState();
+            renderLegendToggles();
             renderPentadChart();
-            persistState();
           });
+          legendToggles.appendChild(el);
         });
       }
 
       function renderResultsStage() {
-        resultsContextDisplay.textContent = state.context && state.context.trim().length > 0
+        resultsContextLine.textContent = state.context && state.context.trim().length > 0
           ? `Context: ${state.context.trim()}`
           : 'CH²E² Evaluative Pentad & Stance Synthesis';
 
@@ -1027,99 +804,116 @@
 
         const diag = computeDiagnostics();
         if (diag.error) {
-          diagnosticTarget.innerHTML = `<div class="diagnostic-balance-callout"><h4>Notice</h4><p>${diag.error}</p></div>`;
+          metricWeightedScore.textContent = '—';
+          metricTopQuality.textContent = '—';
+          metricMaxSpread.textContent = '—';
+          diagnosticTarget.innerHTML = `<div class="diagnostic-balance-callout"><h4>Notice</h4><p>${escapeHtml(diag.error)}</p></div>`;
           return;
         }
+
+        metricWeightedScore.textContent = `${diag.weightedScore.toFixed(2)} / 5.00`;
+        metricTopQuality.textContent = diag.topQualityAvg >= 0
+          ? `${diag.topQualityName} (${diag.topQualityAvg.toFixed(2)})`
+          : '—';
+        metricMaxSpread.textContent = diag.maxSpreadQuality
+          ? `${diag.maxSpreadVal.toFixed(2)} (${diag.maxSpreadQuality})`
+          : '0.00';
 
         try {
           if (window.CH2E2_REPORT && typeof window.CH2E2_REPORT.buildInsightCardsHtml === 'function') {
             diagnosticTarget.innerHTML = window.CH2E2_REPORT.buildInsightCardsHtml(diag.report);
           } else {
-            diagnosticTarget.innerHTML = '<p>Diagnostic cards engine currently unavailable.</p>';
+            diagnosticTarget.innerHTML = '<p class="text-sm text-[#4b525a]">Diagnostic report cards unavailable.</p>';
           }
         } catch (err) {
           console.error('Error rendering report narrative:', err);
-          diagnosticTarget.innerHTML = '<div class="diagnostic-balance-callout"><h4>Notice</h4><p>Visual Pentad rendered. Narrative generation encountered an issue.</p></div>';
+          diagnosticTarget.innerHTML = '<div class="diagnostic-balance-callout"><h4>Notice</h4><p>Pentad chart rendered. Diagnostic narrative encountered an issue.</p></div>';
         }
       }
 
       function openPdfPreviewModal() {
         const diag = computeDiagnostics();
-        const svgClone = pentadSvg.cloneNode(true);
-        const svgString = new XMLSerializer().serializeToString(svgClone);
+        const svgString = new XMLSerializer().serializeToString(pentadSvg.cloneNode(true));
         const contextLine = escapeHtml(state.context ? state.context.trim() : '');
         let docHtml = '';
 
-        if (window.CH2E2_REPORT && typeof window.CH2E2_REPORT.buildPrintReportHtml === 'function') {
+        if (!diag.error && window.CH2E2_REPORT && typeof window.CH2E2_REPORT.buildPrintReportHtml === 'function') {
           docHtml = window.CH2E2_REPORT.buildPrintReportHtml(diag.analysis, diag.report, contextLine, svgString);
         } else {
           docHtml = `<!DOCTYPE html><html><body>${svgString}</body></html>`;
         }
 
         pdfPreviewFrame.srcdoc = docHtml;
-        modalPdf.classList.add('active');
+        modalPdf.classList.remove('hidden');
       }
 
-      btnBegin.addEventListener('click', () => {
-        state.context = inputContext.value;
-        setStage('wizard');
+      stepTabs.forEach((tab) => {
+        tab.addEventListener('click', () => setStep(tab.getAttribute('data-step')));
       });
 
-      btnPrev.addEventListener('click', () => {
+      document.getElementById('btn-to-lenses').addEventListener('click', () => {
+        state.context = inputContext.value;
+        saveState();
+        setStep('lenses');
+      });
+
+      document.getElementById('btn-back-welcome').addEventListener('click', () => setStep('welcome'));
+      document.getElementById('btn-to-qualities').addEventListener('click', () => setStep('qualities'));
+
+      document.getElementById('btn-prev-quality').addEventListener('click', () => {
         if (state.activeQualityIndex > 0) {
           state.activeQualityIndex--;
-          renderWizardStage();
+          saveState();
+          renderQualitiesStage();
         }
       });
 
-      btnNext.addEventListener('click', () => {
+      document.getElementById('btn-next-quality').addEventListener('click', () => {
         const currentQ = QUALITIES[state.activeQualityIndex];
         if (!state.completedQualities.includes(currentQ.id)) {
           state.completedQualities.push(currentQ.id);
         }
-
         if (state.activeQualityIndex < QUALITIES.length - 1) {
           state.activeQualityIndex++;
-          renderWizardStage();
+          saveState();
+          renderQualitiesStage();
         } else {
-          setStage('results');
+          saveState();
+          setStep('results');
         }
       });
 
-      btnStartOverTop.addEventListener('click', () => {
-        if (confirm('Start over? Current ratings and progress will be reset.')) {
+      document.getElementById('btn-adjust-ratings').addEventListener('click', () => setStep('qualities'));
+
+      document.getElementById('btn-start-over').addEventListener('click', () => {
+        if (confirm('Start over? Current check-in ratings and progress will be cleared.')) {
           state.context = '';
           state.activeQualityIndex = 0;
-          state.ratings = {};
           state.completedQualities = [];
-          setStage('welcome');
+          state.ratings = {};
+          saveState();
+          setStep('welcome');
         }
       });
 
-      btnAdjustRatings.addEventListener('click', () => {
-        setStage('wizard');
-      });
-
-      btnCopySummary.addEventListener('click', () => {
+      document.getElementById('btn-copy-summary').addEventListener('click', () => {
         const diag = computeDiagnostics();
         if (diag.error) {
-          alert('Report engine error.');
+          showToast('Report engine unavailable');
           return;
         }
         const text = window.CH2E2_REPORT.buildSummaryTextBlock(diag.analysis, diag.report, state.context);
-        navigator.clipboard.writeText(text).then(() => {
-          showToast('Summary copied to clipboard');
-        }).catch(() => {
-          showToast('Failed to copy summary');
-        });
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('Summary copied to clipboard'))
+          .catch(() => showToast('Could not copy summary'));
       });
 
-      btnExportRtf.addEventListener('click', () => {
+      document.getElementById('btn-export-rtf').addEventListener('click', () => {
         const diag = computeDiagnostics();
         if (diag.error) return;
         const text = window.CH2E2_REPORT.buildSummaryTextBlock(diag.analysis, diag.report, state.context);
-        const rtfContent = '{\\rtf1\\ansi\\deff0\n' + text.replace(/\n/g, '\\par\n') + '\n}';
-        const blob = new Blob([rtfContent], { type: 'application/rtf' });
+        const rtf = '{\\rtf1\\ansi\\deff0\n' + text.replace(/\n/g, '\\par\n') + '\n}';
+        const blob = new Blob([rtf], { type: 'application/rtf' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -1128,15 +922,9 @@
         URL.revokeObjectURL(url);
       });
 
-      btnPrintPdf.addEventListener('click', () => {
-        openPdfPreviewModal();
-      });
-
-      btnClosePdfModal.addEventListener('click', () => {
-        modalPdf.classList.remove('active');
-      });
-
-      btnTriggerPrint.addEventListener('click', () => {
+      document.getElementById('btn-print-pdf').addEventListener('click', openPdfPreviewModal);
+      document.getElementById('btn-close-pdf-modal').addEventListener('click', () => modalPdf.classList.add('hidden'));
+      document.getElementById('btn-trigger-print').addEventListener('click', () => {
         if (pdfPreviewFrame.contentWindow) {
           pdfPreviewFrame.contentWindow.focus();
           pdfPreviewFrame.contentWindow.print();
@@ -1146,9 +934,13 @@
       btnShellCollapse.addEventListener('click', () => applyShellCollapseState(true, true));
       btnShellExpandFloating.addEventListener('click', () => applyShellCollapseState(false, true));
 
-      loadPersistedState();
+      window.addEventListener('resize', () => {
+        if (state.step === 'results') renderPentadChart();
+      });
+
+      loadState();
       applyShellCollapseState(!!state.shellCollapsed, false);
-      setStage(state.stage || 'welcome');
+      setStep(state.step || 'welcome');
     })();
   </script>
 </body>
