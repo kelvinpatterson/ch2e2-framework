@@ -1,199 +1,168 @@
-/* CH²E² Framework Shared & App Styles (V12) */
+/* ==========================================================================
+   CH²E² Shared Base & Landing Styles (extracted from index.html)
+   ========================================================================== */
 :root {
-  --bg-canvas: #f8f7f4;
-  --bg-card: #ffffff;
-  --bg-subtle: #f1efe9;
-  --ink-primary: #111315;
-  --ink-secondary: #4b525a;
-  --ink-muted: #6c737c;
-  --border-subtle: #e2e0d8;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --grid-unit: 8px;
+  --section-gap: 24px;
+  --header-height: 76px;
 }
 
-* {
-  box-sizing: border-box;
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #f8f7f4;
+  color: #111315;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Active navigation pill highlight when scrolling or selecting a section */
+.nav-link-active {
+  background-color: #111315 !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(17, 19, 21, 0.14);
+}
+
+.nav-link-active:hover {
+  background-color: #24282d !important;
+  color: #ffffff !important;
+}
+
+/* ==========================================================================
+   CH²E² Check-In Wizard Styles (extracted from app.html)
+   ========================================================================== */
+:root {
+  --bg-canvas: #f8f7f4;
+  --bg-card: #ffffff;
+  --ink-primary: #111315;
+  --ink-secondary: #4a4f57;
+  --border-subtle: #e2e0d8;
+  --app-header-height: 112px;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
-  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
 .font-mono-num {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+  font-family: 'JetBrains Mono', monospace;
 }
 
-.shell-chrome.is-collapsed {
-  display: none !important;
+/* Programmatic scroll condensation for sticky app header */
+#app-header-main {
+  transition: padding 0.18s ease, opacity 0.18s ease;
 }
 
-.toast-banner {
-  position: fixed;
-  bottom: 1.25rem;
-  right: 1.25rem;
-  background: var(--ink-primary);
-  color: #ffffff;
-  padding: 0.6rem 1rem;
-  border-radius: 9999px;
-  font-size: 0.825rem;
-  font-weight: 500;
-  box-shadow: 0 10px 25px -5px rgba(17, 19, 21, 0.25);
+#app-header-tagline {
+  transition: max-height 0.18s ease, opacity 0.18s ease;
+  max-height: 48px;
+  overflow: hidden;
+}
+
+#app-header.is-compact #app-header-main {
+  padding-top: 0.45rem;
+  padding-bottom: 0.45rem;
+  gap: 0.5rem;
+}
+
+#app-header.is-compact #app-header-tagline {
+  max-height: 0;
   opacity: 0;
-  pointer-events: none;
-  transform: translateY(8px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  z-index: 500;
 }
 
-.toast-banner.show {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
+#app-header.is-compact #app-header-progress-wrap {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
 }
 
-/* Check-In Stages & Step Cues */
-.stage-panel {
-  display: none;
+@media (prefers-reduced-motion: reduce) {
+  #app-header-main,
+  #app-header-tagline,
+  #app-header-progress-wrap {
+    transition: none !important;
+  }
 }
 
-.stage-panel.is-active {
-  display: block;
+input[type='range'].pentad-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: #e5e3dc;
+  outline: none;
+  cursor: pointer;
 }
 
-.step-cue-top {
-  background: var(--bg-subtle);
-  border-left: 3px solid var(--ink-primary);
-  border-radius: 0.75rem;
-  padding: 0.75rem 1rem;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--ink-primary);
-  margin-bottom: 1rem;
+input[type='range'].pentad-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--thumb-color, #111315);
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transition: transform 0.12s ease;
 }
 
-.step-cue-bottom {
-  background: #ecfdf5;
-  border-left: 3px solid #059669;
-  border-radius: 0.75rem;
-  padding: 0.75rem 1rem;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: #065f46;
-  margin-top: 1.25rem;
+input[type='range'].pentad-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
 }
 
-/* Diagnostic Report & Cards */
-.diagnostic-balance-callout {
-  background: var(--bg-subtle);
-  border-left: 4px solid var(--ink-primary);
-  border-radius: 1rem;
-  padding: 1rem 1.25rem;
-  margin-bottom: 1.25rem;
+input[type='range'].pentad-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--thumb-color, #111315);
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transition: transform 0.12s ease;
 }
 
-.diagnostic-balance-callout h4 {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--ink-primary);
-  margin: 0 0 0.25rem 0;
+@keyframes pulseRing {
+  0%, 100% { transform: scale(0.95); opacity: 0.7; }
+  50% { transform: scale(1.06); opacity: 1; }
 }
 
-.diagnostic-balance-callout p {
-  font-size: 0.85rem;
-  color: var(--ink-secondary);
-  margin: 0;
+.generating-pulse {
+  animation: pulseRing 1.1s ease-in-out infinite;
 }
 
-.diagnostic-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 1rem;
+@keyframes factorFlash {
+  0% { background-color: #f0fdf4; }
+  100% { background-color: #ffffff; }
 }
 
-.diagnostic-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 1.25rem;
-  padding: 1rem 1.15rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+.factor-card-flash {
+  animation: factorFlash 0.45s ease-out;
 }
 
-.diagnostic-card.tier-high {
-  border-top: 3px solid #059669;
-}
-
-.diagnostic-card.tier-moderate {
-  border-top: 3px solid #d97706;
-}
-
-.diagnostic-card.tier-low {
-  border-top: 3px solid #dc2626;
-}
-
-.card-top-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.card-quality-title {
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--ink-primary);
-}
-
-.card-status-badge {
-  font-size: 0.725rem;
-  font-weight: 600;
-  padding: 0.2rem 0.55rem;
-  border-radius: 9999px;
-  background: var(--bg-subtle);
-  color: var(--ink-secondary);
-}
-
-.card-headline {
-  font-size: 0.85rem;
-  color: var(--ink-primary);
-  margin: 0;
-}
-
-.card-divergence-block {
-  background: var(--bg-canvas);
-  border: 1px dashed var(--border-subtle);
-  border-radius: 0.75rem;
-  padding: 0.5rem 0.65rem;
-}
-
-.divergence-tag {
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--ink-primary);
-  display: block;
-  margin-bottom: 0.15rem;
-}
-
-.divergence-text {
-  font-size: 0.775rem;
-  color: var(--ink-secondary);
-  margin: 0;
-}
-
-.card-next-step {
-  margin-top: auto;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--border-subtle);
-  font-size: 0.8rem;
-  color: var(--ink-secondary);
-}
-
-.card-next-step strong {
-  color: var(--ink-primary);
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-show-both {
+    display: block !important;
+  }
+  .print-card {
+    border: 1px solid #d1d5db !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
 }
