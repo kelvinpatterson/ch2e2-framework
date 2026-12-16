@@ -1,11 +1,11 @@
 /**
- * CH²E² Diagnostic Report Copy & Narrative Templates (V10)
+ * CH²E² Diagnostic Report Copy & Narrative Templates (V12)
  * Framing Rules:
  * 1. Pronunciation cue 'CH²E² (pronounced "Chi")' on first use; 'CH²E²' thereafter.
  * 2. Zero use of the word "lens" in diagnostic copy.
  * 3. Comparative, score-free guidance for 'Next step' sections.
  */
-(function() {
+(function () {
   'use strict';
 
   const THRESHOLDS = {
@@ -88,7 +88,7 @@
     if (!ids || !Array.isArray(ids)) {
       return VANTAGE_PHRASES.composite[form] || VANTAGE_PHRASES.composite.positional;
     }
-    const unique = Array.from(new Set(ids.map(id => String(id).charAt(0).toUpperCase())));
+    const unique = Array.from(new Set(ids.map((id) => String(id).charAt(0).toUpperCase())));
     if (unique.length === 0) {
       return VANTAGE_PHRASES.insideOut[form] || VANTAGE_PHRASES.insideOut.positional;
     }
