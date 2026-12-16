@@ -3,132 +3,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CH²E² Sandbox Framework — Comprehensive Overview</title>
+  <title>CH²E² Framework — Overview</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --ink: #0f172a;
-      --muted: #475569;
-      --faint: #64748b;
-      --border: #e2e8f0;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --accent-subtle: #eff6ff;
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-      --font: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --bg-canvas: #f8f7f4;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1efe9;
+      --ink-primary: #111315;
+      --ink-secondary: #4b525a;
+      --ink-muted: #6c737c;
+      --border-subtle: #e2e0d8;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
     body {
-      background-color: var(--bg);
-      color: var(--ink);
-      font-family: var(--font);
-      line-height: 1.5;
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
     }
-
-    .shell-header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      transition: transform 0.2s ease, opacity 0.2s ease;
-    }
-    .shell-header.collapsed {
-      display: none;
+    .font-mono-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
     }
 
-    .header-inner {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 0.875rem 1.25rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-    .brand-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--ink);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      text-decoration: none;
-    }
-    .brand-tagline {
-      font-size: 0.8rem;
-      color: var(--muted);
-      font-weight: 400;
-    }
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0.45rem 0.85rem;
-      font-size: 0.825rem;
-      font-weight: 600;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      border: 1px solid transparent;
-      text-decoration: none;
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-    }
-    .btn-outline {
-      background: var(--surface);
-      border-color: var(--border);
-      color: var(--ink);
-    }
-    .btn-outline:hover {
-      background: var(--bg);
-      border-color: #cbd5e1;
-    }
-    .btn-primary {
-      background: var(--accent);
-      color: #ffffff;
-    }
-    .btn-primary:hover {
-      background: var(--accent-hover);
-    }
-
-    .floating-shell-expand {
-      position: fixed;
-      top: 0.75rem;
-      right: 0.75rem;
-      z-index: 200;
-      box-shadow: var(--shadow-md);
-      display: none;
-    }
-    .floating-shell-expand.visible {
-      display: inline-flex;
+    .shell-chrome.is-collapsed {
+      display: none !important;
     }
 
     .toast-banner {
       position: fixed;
       bottom: 1.25rem;
       right: 1.25rem;
-      background: var(--ink);
+      background: var(--ink-primary);
       color: #ffffff;
       padding: 0.6rem 1rem;
-      border-radius: var(--radius-sm);
+      border-radius: 9999px;
       font-size: 0.825rem;
       font-weight: 500;
-      box-shadow: var(--shadow-md);
+      box-shadow: 0 10px 25px -5px rgba(17, 19, 21, 0.25);
       opacity: 0;
       pointer-events: none;
       transform: translateY(8px);
@@ -140,317 +60,157 @@
       transform: translateY(0);
       pointer-events: auto;
     }
-
-    main {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 2rem 1.25rem 4rem 1.25rem;
-    }
-
-    .hero-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 2.25rem 2rem;
-      margin-bottom: 2rem;
-      box-shadow: var(--shadow-sm);
-    }
-    .hero-panel h1 {
-      font-size: 1.75rem;
-      font-weight: 700;
-      margin-bottom: 0.5rem;
-      line-height: 1.25;
-    }
-    .hero-lead {
-      font-size: 1rem;
-      color: var(--muted);
-      max-width: 800px;
-      margin-bottom: 1.5rem;
-    }
-    .hero-cta-cluster {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      align-items: center;
-    }
-
-    .section-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin: 2rem 0 1rem 0;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .qualities-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 1.25rem;
-      margin-bottom: 2.5rem;
-    }
-    .quality-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 1.25rem;
-      box-shadow: var(--shadow-sm);
-    }
-    .quality-card h3 {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 0.35rem;
-      color: var(--ink);
-    }
-    .quality-card p {
-      font-size: 0.85rem;
-      color: var(--muted);
-      line-height: 1.4;
-      margin-bottom: 0.75rem;
-    }
-    .perspective-pill-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-    }
-    .pill {
-      font-size: 0.725rem;
-      font-weight: 600;
-      padding: 0.2rem 0.5rem;
-      border-radius: 4px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-    .pill.inside {
-      border-color: #bfdbfe;
-      color: #1d4ed8;
-      background: #eff6ff;
-    }
-    .pill.outside {
-      border-color: #cbd5e1;
-      color: #334155;
-      background: #f1f5f9;
-    }
-
-    .architecture-table-wrap {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      overflow-x: auto;
-      margin-bottom: 2.5rem;
-      box-shadow: var(--shadow-sm);
-    }
-    table.architecture-table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 0.85rem;
-    }
-    table.architecture-table th {
-      background: #f8fafc;
-      color: var(--ink);
-      font-weight: 600;
-      padding: 0.75rem 1rem;
-      border-bottom: 1px solid var(--border);
-    }
-    table.architecture-table td {
-      padding: 0.75rem 1rem;
-      border-bottom: 1px solid var(--border);
-      color: var(--muted);
-      vertical-align: top;
-    }
-    table.architecture-table tr:last-child td {
-      border-bottom: none;
-    }
-    table.architecture-table td strong {
-      color: var(--ink);
-    }
-
-    .shell-footer {
-      border-top: 1px solid var(--border);
-      padding: 2rem 1.25rem;
-      font-size: 0.8rem;
-      color: var(--faint);
-      text-align: center;
-      background: var(--surface);
-      margin-top: 3rem;
-    }
-    .shell-footer.collapsed {
-      display: none;
-    }
-
-    @media (max-width: 640px) {
-      .hero-panel { padding: 1.5rem 1.25rem; }
-      .header-inner { flex-direction: column; align-items: flex-start; }
-      .header-actions { width: 100%; justify-content: space-between; }
-    }
   </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col">
 
   <aside id="toast-banner" class="toast-banner" role="status" aria-live="polite"></aside>
 
-  <button id="btn-shell-expand-floating" class="btn btn-outline floating-shell-expand" aria-label="Expand application shell">
+  <button id="btn-shell-expand-floating" type="button"
+    class="hidden fixed top-3 right-3 z-50 rounded-full bg-[#111315] text-white px-4 py-2 text-xs font-semibold shadow-md hover:bg-[#24282d] transition">
     Expand Shell
   </button>
 
-  <header id="shell-header" class="shell-header">
-    <div class="header-inner">
-      <a href="index.html" class="brand-title">
-        <span>CH²E²</span>
-        <span class="brand-tagline">Operating Framework Overview</span>
-      </a>
-      <div class="header-actions">
-        <button id="btn-shell-collapse" class="btn btn-outline">Collapse Shell</button>
-        <a href="app.html" class="btn btn-primary">Open Check-In Tool</a>
+  <header id="app-header" class="shell-chrome sticky top-0 z-40 bg-[#ffffff]/95 backdrop-blur border-b border-[#e2e0d8]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="text-base font-bold tracking-tight text-[#111315]">CH²E²</a>
+        <span class="text-xs sm:text-sm text-[#4b525a]">Operating Framework Overview</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-shell-collapse" type="button"
+          class="rounded-full border border-[#e2e0d8] bg-[#ffffff] hover:bg-[#f1efe9] px-3.5 py-1.5 text-xs font-semibold text-[#111315] transition">
+          Collapse Shell
+        </button>
+        <a href="app.html"
+          class="rounded-full bg-[#111315] hover:bg-[#24282d] px-4 py-1.5 text-xs font-semibold text-white transition">
+          Open Check-In Tool
+        </a>
       </div>
     </div>
   </header>
 
-  <main>
-    <section class="hero-panel">
-      <h1>CH²E² (pronounced "Chi") Framework</h1>
-      <p class="hero-lead">
-        A grounded, multidimensional evaluation methodology designed to diagnose organizational alignment, surface operational blind spots, and track systemic maturity across inside-out and outside-in postures.
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <section class="rounded-3xl bg-[#ffffff] border border-[#e2e0d8] p-6 sm:p-10 mb-8 shadow-sm">
+      <p class="text-xs font-semibold uppercase tracking-wider text-[#6c737c] mb-2">Readiness &amp; Alignment Framework</p>
+      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-[#111315] mb-3">
+        CH²E² (pronounced "Chi")
+      </h1>
+      <p class="text-sm sm:text-base text-[#4b525a] max-w-3xl leading-relaxed mb-6">
+        A structured check-in tool for examining whether stated values match how work gets done day to day across five core qualities—with 1.5&times; weighting on Honour and Endurance—and four vantage levels.
       </p>
-      <div class="hero-cta-cluster">
-        <a href="app.html" class="btn btn-primary">Launch Check-In →</a>
-        <a href="#framework-breakdown" class="btn btn-outline">Explore Dimensions</a>
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="app.html"
+          class="rounded-full bg-[#111315] hover:bg-[#24282d] px-5 py-2.5 text-sm font-semibold text-white transition">
+          Launch Check-In &rarr;
+        </a>
+        <a href="#qualities-overview"
+          class="rounded-full border border-[#e2e0d8] bg-[#f8f7f4] hover:bg-[#f1efe9] px-5 py-2.5 text-sm font-semibold text-[#111315] transition">
+          Explore Qualities
+        </a>
       </div>
     </section>
 
-    <h2 id="framework-breakdown" class="section-title">The Five Core Qualities</h2>
-    <div class="qualities-grid">
-      <div class="quality-card">
-        <h3>1. Purpose & Clarity</h3>
-        <p>Strategic coherence, clear shared intent, and outward credibility across client and stakeholder interactions.</p>
-        <div class="perspective-pill-list">
-          <span class="pill inside">I1: Alignment</span>
-          <span class="pill outside">O1: Credibility</span>
+    <h2 id="qualities-overview" class="text-lg sm:text-xl font-bold tracking-tight text-[#111315] mb-4">
+      The Five Qualities
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
+      <article class="rounded-2xl bg-[#ffffff] border border-[#e2e0d8] p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-base font-bold text-[#111315]">1. Cooperation</h3>
+          <span class="font-mono-num text-xs px-2.5 py-0.5 rounded-full bg-[#f1efe9] text-[#4b525a]">1.0&times;</span>
         </div>
-      </div>
-      <div class="quality-card">
-        <h3>2. Structure & Capacity</h3>
-        <p>Operational scaffolding, bandwidth preservation, and responsive access for external partners.</p>
-        <div class="perspective-pill-list">
-          <span class="pill inside">I2: Scaffolding</span>
-          <span class="pill outside">O2: Reliability</span>
+        <p class="text-xs sm:text-sm text-[#4b525a] leading-relaxed">
+          How openly teams share context, coordinate dependencies, and resolve handoff friction.
+        </p>
+      </article>
+
+      <article class="rounded-2xl bg-[#ffffff] border border-[#e2e0d8] p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-base font-bold text-[#111315]">2. Honour</h3>
+          <span class="font-mono-num text-xs px-2.5 py-0.5 rounded-full bg-[#eff6ff] text-[#1d4ed8] font-semibold">1.5&times;</span>
         </div>
-      </div>
-      <div class="quality-card">
-        <h3>3. Flow & Velocity</h3>
-        <p>Internal execution rhythm, rapid bottleneck identification, and synchronized delivery loops.</p>
-        <div class="perspective-pill-list">
-          <span class="pill inside">I3: Cadence</span>
-          <span class="pill outside">O3: Responsiveness</span>
+        <p class="text-xs sm:text-sm text-[#4b525a] leading-relaxed">
+          Follow-through on commitments, respect for boundaries, and integrity under pressure.
+        </p>
+      </article>
+
+      <article class="rounded-2xl bg-[#ffffff] border border-[#e2e0d8] p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-base font-bold text-[#111315]">3. Harmony</h3>
+          <span class="font-mono-num text-xs px-2.5 py-0.5 rounded-full bg-[#f1efe9] text-[#4b525a]">1.0&times;</span>
         </div>
-      </div>
-      <div class="quality-card">
-        <h3>4. Learning & Feedback</h3>
-        <p>Psychological safety for retro analysis, iterative reviews, and systematic intake of partner observations.</p>
-        <div class="perspective-pill-list">
-          <span class="pill inside">I4: Retros</span>
-          <span class="pill outside">O4: Listening</span>
+        <p class="text-xs sm:text-sm text-[#4b525a] leading-relaxed">
+          Alignment between daily operating cadence, team norms, and broader organizational intent.
+        </p>
+      </article>
+
+      <article class="rounded-2xl bg-[#ffffff] border border-[#e2e0d8] p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-base font-bold text-[#111315]">4. Endurance</h3>
+          <span class="font-mono-num text-xs px-2.5 py-0.5 rounded-full bg-[#eff6ff] text-[#1d4ed8] font-semibold">1.5&times;</span>
         </div>
-      </div>
-      <div class="quality-card">
-        <h3>5. Culture & Renewal</h3>
-        <p>Internal resilience, sustainable pacing, shared identity, and sustained collaborative trust.</p>
-        <div class="perspective-pill-list">
-          <span class="pill inside">I5: Resilience</span>
-          <span class="pill outside">O5: Trust</span>
+        <p class="text-xs sm:text-sm text-[#4b525a] leading-relaxed">
+          Sustainable pacing, recovery capacity, and stamina across multi-week delivery cycles.
+        </p>
+      </article>
+
+      <article class="rounded-2xl bg-[#ffffff] border border-[#e2e0d8] p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-base font-bold text-[#111315]">5. Enthusiasm</h3>
+          <span class="font-mono-num text-xs px-2.5 py-0.5 rounded-full bg-[#f1efe9] text-[#4b525a]">1.0&times;</span>
         </div>
-      </div>
+        <p class="text-xs sm:text-sm text-[#4b525a] leading-relaxed">
+          Genuine energy, curiosity, and ownership visible in how people engage with the work.
+        </p>
+      </article>
     </div>
 
-    <h2 class="section-title">Perspective Architecture</h2>
-    <div class="architecture-table-wrap">
-      <table class="architecture-table">
+    <h2 class="text-lg sm:text-xl font-bold tracking-tight text-[#111315] mb-4">
+      Vantage Levels
+    </h2>
+    <div class="rounded-2xl bg-[#ffffff] border border-[#e2e0d8] overflow-x-auto shadow-sm">
+      <table class="w-full text-left border-collapse text-xs sm:text-sm">
         <thead>
-          <tr>
-            <th>Quality</th>
-            <th>Vantage</th>
-            <th>Lens Code</th>
-            <th>Core Evaluation Focus</th>
+          <tr class="bg-[#f8f7f4] border-b border-[#e2e0d8] text-[#111315]">
+            <th class="py-3 px-4 font-semibold">Vantage</th>
+            <th class="py-3 px-4 font-semibold">Focus</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody class="divide-y divide-[#e2e0d8] text-[#4b525a]">
           <tr>
-            <td><strong>Purpose & Clarity</strong></td>
-            <td>Inside-Out</td>
-            <td>I1</td>
-            <td>Clarity of internal priorities and unified executive alignment.</td>
+            <td class="py-3 px-4 font-semibold text-[#111315]">You</td>
+            <td class="py-3 px-4">Your personal day-to-day experience and observations.</td>
           </tr>
           <tr>
-            <td><strong>Purpose & Clarity</strong></td>
-            <td>Outside-In</td>
-            <td>O1</td>
-            <td>External resonance, market reputation, and stakeholder credibility.</td>
+            <td class="py-3 px-4 font-semibold text-[#111315]">Your Team</td>
+            <td class="py-3 px-4">Shared habits and dynamics across immediate collaborators.</td>
           </tr>
           <tr>
-            <td><strong>Structure & Capacity</strong></td>
-            <td>Inside-Out</td>
-            <td>I2</td>
-            <td>Robust internal infrastructure, standard operating procedures, and workload distribution.</td>
+            <td class="py-3 px-4 font-semibold text-[#111315]">Your Department</td>
+            <td class="py-3 px-4">Cross-team coordination, workflows, and operational support.</td>
           </tr>
           <tr>
-            <td><strong>Structure & Capacity</strong></td>
-            <td>Outside-In</td>
-            <td>O2</td>
-            <td>Predictability and consistency as experienced by customers and collaborators.</td>
-          </tr>
-          <tr>
-            <td><strong>Flow & Velocity</strong></td>
-            <td>Inside-Out</td>
-            <td>I3</td>
-            <td>Internal handover speed, operational friction, and friction-free communication.</td>
-          </tr>
-          <tr>
-            <td><strong>Flow & Velocity</strong></td>
-            <td>Outside-In</td>
-            <td>O3</td>
-            <td>Turnaround latency and agility when adapting to client-driven change.</td>
-          </tr>
-          <tr>
-            <td><strong>Learning & Feedback</strong></td>
-            <td>Inside-Out</td>
-            <td>I4</td>
-            <td>Systematic retrospective post-mortems and proactive skill-building routines.</td>
-          </tr>
-          <tr>
-            <td><strong>Learning & Feedback</strong></td>
-            <td>Outside-In</td>
-            <td>O4</td>
-            <td>Structured intake loops for customer feedback and prompt iteration.</td>
-          </tr>
-          <tr>
-            <td><strong>Culture & Renewal</strong></td>
-            <td>Inside-Out</td>
-            <td>I5</td>
-            <td>Internal psychological safety, team stamina, and organizational renewal.</td>
-          </tr>
-          <tr>
-            <td><strong>Culture & Renewal</strong></td>
-            <td>Outside-In</td>
-            <td>O5</td>
-            <td>Perceived integrity, relational depth, and partnership durability.</td>
+            <td class="py-3 px-4 font-semibold text-[#111315]">Leadership / Organization</td>
+            <td class="py-3 px-4">Broader organizational signals, incentives, and direction.</td>
           </tr>
         </tbody>
       </table>
     </div>
   </main>
 
-  <footer id="shell-footer" class="shell-footer">
-    <p>CH²E² Framework Reference Document &middot; V10 Production Baseline</p>
+  <footer id="app-footer" class="shell-chrome border-t border-[#e2e0d8] bg-[#ffffff] py-5 px-4 text-center text-xs text-[#6c737c]">
+    CH²E² Framework &middot; V11 Codebase
   </footer>
 
   <script>
-    (function() {
+    (function () {
       'use strict';
+
       const STORAGE_KEY = 'ch2e2_checkin_state_v9';
-      const shellHeader = document.getElementById('shell-header');
-      const shellFooter = document.getElementById('shell-footer');
+      const LEGACY_KEY = 'ch2e2_checkin_state_v8';
+      const shellHeader = document.getElementById('app-header');
+      const shellFooter = document.getElementById('app-footer');
       const btnCollapse = document.getElementById('btn-shell-collapse');
       const btnExpand = document.getElementById('btn-shell-expand-floating');
       const toastBanner = document.getElementById('toast-banner');
@@ -463,54 +223,50 @@
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
           toastBanner.classList.remove('show');
-        }, 2400);
+        }, 2200);
       }
 
-      function loadShellState() {
+      function readCollapsedState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('ch2e2_checkin_state_v8');
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            return !!parsed.shellCollapsed;
-          }
-        } catch (e) {
-          console.warn('Storage read failed', e);
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          return Boolean(parsed && parsed.shellCollapsed);
+        } catch (err) {
+          return false;
         }
-        return false;
       }
 
-      function saveShellState(collapsed) {
+      function persistCollapsedState(collapsed) {
         try {
-          let state = {};
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) state = JSON.parse(raw);
-          state.shellCollapsed = collapsed;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {
-          console.warn('Storage write failed', e);
+          const existingRaw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+          const base = existingRaw ? JSON.parse(existingRaw) : {};
+          base.shellCollapsed = collapsed;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(base));
+        } catch (err) {
+          console.warn('Could not persist shell state', err);
         }
       }
 
       function applyShellCollapseState(collapsed, announce = false) {
         if (collapsed) {
-          shellHeader.classList.add('collapsed');
-          shellFooter.classList.add('collapsed');
-          btnExpand.classList.add('visible');
+          shellHeader.classList.add('is-collapsed');
+          shellFooter.classList.add('is-collapsed');
+          btnExpand.classList.remove('hidden');
           if (announce) showToast('Application shell collapsed');
         } else {
-          shellHeader.classList.remove('collapsed');
-          shellFooter.classList.remove('collapsed');
-          btnExpand.classList.remove('visible');
+          shellHeader.classList.remove('is-collapsed');
+          shellFooter.classList.remove('is-collapsed');
+          btnExpand.classList.add('hidden');
           if (announce) showToast('Application shell expanded');
         }
-        saveShellState(collapsed);
+        persistCollapsedState(collapsed);
       }
 
       btnCollapse.addEventListener('click', () => applyShellCollapseState(true, true));
       btnExpand.addEventListener('click', () => applyShellCollapseState(false, true));
 
-      const initialCollapsed = loadShellState();
-      applyShellCollapseState(initialCollapsed, false);
+      applyShellCollapseState(readCollapsedState(), false);
     })();
   </script>
 </body>
