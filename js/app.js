@@ -846,8 +846,8 @@
   function renderPentadChart() {
     const isNarrowPortrait = window.innerWidth < 480;
     const cx = 280;
-    const cy = 220;
-    const baseMaxRadius = isNarrowPortrait ? 96 : 112;
+    const cy = 236;
+    const baseMaxRadius = isNarrowPortrait ? 108 : 122;
     const labelOffset = isNarrowPortrait ? 18 : 22;
     const totalVertices = QUALITIES.length;
     const activeCircles = getActiveCircles();
@@ -1050,6 +1050,12 @@
   function buildInsightCardsHtml(diag) {
     const insights = [];
     const circlePhrase = formatSpatialPhraseList(diag.activeCircles);
+    const scopeLabel =
+      diag.activeCircles.length === PERSPECTIVES.length
+        ? 'across all four lenses'
+        : diag.activeCircles.length === 1
+        ? diag.activeCircles[0].spatialPhrase
+        : `across your ${diag.activeCircles.length} selected lenses`;
 
     if (diag.activeCircles.length === 1) {
       const solo = diag.activeCircles[0];
@@ -1069,14 +1075,14 @@
     } else if (diag.maxSpreadAcrossAll <= 1) {
       const band = getAltitudeBand(diag.overallWeightedIndex);
       let bandHeading = 'Steady Middle Ground Across Circles';
-      let bandBody = `Your views ${circlePhrase} sit close together in a mixed middle range. <strong>Next step:</strong> Pick one quality where daily friction shows up most often and talk through what a clearer shared standard looks like.`;
+      let bandBody = `Your views ${scopeLabel} sit close together in a mixed middle range. <strong>Next step:</strong> Pick one quality where daily friction shows up most often and talk through what a clearer shared standard looks like.`;
 
       if (band === 'high') {
         bandHeading = 'Strong Alignment Across Selected Circles';
-        bandBody = `Your views ${circlePhrase} sit close together at a high level, showing steady alignment between daily practice and stated expectations. <strong>Next step:</strong> Protect what is working well—especially around keeping promises and sustainable pace—as priorities shift.`;
+        bandBody = `Your views ${scopeLabel} sit close together at a high level, showing steady alignment between daily practice and stated expectations. <strong>Next step:</strong> Protect what is working well—especially around keeping promises and sustainable pace—as priorities shift.`;
       } else if (band === 'low') {
         bandHeading = 'Shared Strain Across Selected Circles';
-        bandBody = `Your views ${circlePhrase} sit close together under shared strain, pointing to systemic pressure rather than a single isolated blind spot. <strong>Next step:</strong> Focus on one practical relief point together so day-to-day execution has room to breathe.`;
+        bandBody = `Your views ${scopeLabel} sit close together under shared strain, pointing to systemic pressure rather than a single isolated blind spot. <strong>Next step:</strong> Focus on one practical relief point together so day-to-day execution has room to breathe.`;
       }
 
       insights.push(`
@@ -1121,7 +1127,7 @@
             Foundation Check · ${strainedFoundations.join(' & ')}
           </div>
           <p>
-            <strong>${joined}</strong> sits below the midpoint across ${circlePhrase}. Because keeping promises and sustaining a realistic pace hold the other qualities together, <strong>Next step:</strong> Ease pressure on ${joined.toLowerCase()} first before adding extra commitments.
+            <strong>${joined}</strong> sits below the midpoint ${scopeLabel}. Because keeping promises and sustaining a realistic pace hold the other qualities together, <strong>Next step:</strong> Ease pressure on <strong>${joined}</strong> first before adding extra commitments.
           </p>
         </div>
       `);
@@ -1133,7 +1139,7 @@
             Practical Focus · ${nextQualityName}
           </div>
           <p>
-            Across ${circlePhrase}, <strong>${nextQualityName}</strong> carries the lightest score relative to the other qualities. <strong>Next step:</strong> Choose one concrete habit or handoff tweak around ${nextQualityName.toLowerCase()} to test over the next couple of weeks, then check in again.
+            Looking ${scopeLabel}, <strong>${nextQualityName}</strong> has the lightest score relative to the other qualities. <strong>Next step:</strong> Choose one concrete habit or handoff tweak for <strong>${nextQualityName}</strong> to test over the next couple of weeks, then check in again.
           </p>
         </div>
       `);
