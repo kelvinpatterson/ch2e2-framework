@@ -1211,13 +1211,12 @@
       lines.push(`- ${quality.name}: ${circleBreakdown} (Gap: ${spread})`);
     });
 
-    return lines.join('
-');
+    return lines.join('\n');
   }
 
   function downloadWordRtf() {
     const diag = computeDiagnostics();
-    const contextLine = (state.context.trim() || 'General CH2E2 Check-In').replace(/[\{}]/g, '');
+    const contextLine = (state.context.trim() || 'General CH2E2 Check-In').replace(/[\\{}]/g, '');
     const dateStr = new Date().toLocaleDateString();
 
     const rowsRtf = diag.qualityStats
@@ -1226,22 +1225,22 @@
         const circleBreakdown = diag.activeCircles
           .map((p) => `${p.primaryTitle} = ${scores[p.id]}/5`)
           .join(', ');
-        return `\b ${quality.name}\b0 : ${circleBreakdown} (Gap: ${spread})\par `;
+        return `\\b ${quality.name}\\b0 : ${circleBreakdown} (Gap: ${spread})\\par `;
       })
       .join('');
 
     const rtfContent =
-      `{\rtf1\ansi\deff0` +
-      `{\fonttbl{\f0 Helvetica;}}` +
-      `\fs32\b CH2E2 (pronounced "Chi") Check-In Report\b0\fs22\par ` +
-      `\par ` +
-      `\b Context:\b0  ${contextLine}\par ` +
-      `\b Date:\b0  ${dateStr}\par ` +
-      `\b CH2E2 Score:\b0  ${diag.overallWeightedIndex.toFixed(1)} / 5.0\par ` +
-      `\b Biggest Gap:\b0  ${diag.largestGapQuality.quality.name} (${diag.largestGapQuality.spread} pts)\par ` +
-      `\par ` +
-      `\fs24\b Check-In by the Numbers\b0\fs22\par ` +
-      `\par ` +
+      `{\\rtf1\\ansi\\deff0` +
+      `{\\fonttbl{\\f0 Helvetica;}}` +
+      `\\fs32\\b CH2E2 (pronounced "Chi") Check-In Report\\b0\\fs22\\par ` +
+      `\\par ` +
+      `\\b Context:\\b0  ${contextLine}\\par ` +
+      `\\b Date:\\b0  ${dateStr}\\par ` +
+      `\\b CH2E2 Score:\\b0  ${diag.overallWeightedIndex.toFixed(1)} / 5.0\\par ` +
+      `\\b Biggest Gap:\\b0  ${diag.largestGapQuality.quality.name} (${diag.largestGapQuality.spread} pts)\\par ` +
+      `\\par ` +
+      `\\fs24\\b Check-In by the Numbers\\b0\\fs22\\par ` +
+      `\\par ` +
       rowsRtf +
       `}`;
 
