@@ -233,7 +233,7 @@
       </div>
     </section>
 
-    <!-- STAGE 1: STEP 1 — SELECT YOUR VIEWPOINTS -->
+    <!-- STAGE 1: STEP 1 — SELECT YOUR LENSES -->
     <section id="stage-lenses" class="hidden bg-white border border-[#e2e0d8] rounded-3xl p-6 sm:p-8 shadow-sm space-y-6 no-print">
       <div>
         <span class="text-xs font-bold uppercase tracking-wider text-[#4a4f57]">
@@ -324,6 +324,9 @@
           <p id="factor-subtitle" class="text-sm text-[#4a4f57] mt-1 leading-relaxed">
             Sharing the work and coordinating steps cleanly rather than passing delays or extra duties along.
           </p>
+          <p id="quality-instruction-cue" class="text-xs font-medium text-[#4a4f57] mt-2">
+            Quality 1 of 5 · Rate each selected viewpoint below, then tap Next Quality.
+          </p>
         </div>
 
         <div class="bg-[#f8f7f4] border border-[#e2e0d8] rounded-xl p-3">
@@ -359,10 +362,8 @@
           <!-- Populated by JS -->
         </div>
 
-        <div class="pt-4 border-t border-[#e2e0d8] space-y-3">
-          <div id="quality-step-cue" class="text-xs font-medium text-[#15803d] bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl px-3 py-2">
-            Quality 1 of 5 · Rate each selected viewpoint below, then tap Next Quality.
-          </div>
+        <div class="pt-4 border-t border-[#e2e0d8]">
+          <div id="quality-step-cue" class="hidden text-xs font-medium text-[#15803d] bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl px-3 py-2"></div>
 
           <div class="flex items-center justify-between gap-3">
             <button
