@@ -3,16 +3,12 @@
   const COMPACT_ENTER_Y = 80;
   const COMPACT_EXIT_Y = 24;
 
-  // Priority order for tie-breaking: 1.5x qualities first, then remaining CH2E2 order
-  const PRIORITY_ORDER = ['honour', 'endurance', 'cooperation', 'harmony', 'enthusiasm'];
-
   const PERSPECTIVES = [
     {
       id: 'insideOut',
       primaryTitle: 'You',
       roleLabel: 'Doing the Work · Your Day-to-Day Reality',
       shortLabel: 'You',
-      spatialPhrase: 'from where you sit',
       color: '#c2410c',
       fill: 'rgba(194, 65, 12, 0.16)',
       chipBg: '#fff7ed',
@@ -24,7 +20,6 @@
       primaryTitle: 'Your Team',
       roleLabel: 'Working Together · Immediate Handoffs & Support',
       shortLabel: 'Your Team',
-      spatialPhrase: 'within your team',
       color: '#15803d',
       fill: 'rgba(21, 128, 61, 0.16)',
       chipBg: '#f0fdf4',
@@ -36,7 +31,6 @@
       primaryTitle: 'Your Department',
       roleLabel: 'Working in the Middle · Rules, Metrics & Service',
       shortLabel: 'Your Department',
-      spatialPhrase: 'across your department',
       color: '#1d4ed8',
       fill: 'rgba(29, 78, 216, 0.14)',
       chipBg: '#eff6ff',
@@ -48,7 +42,6 @@
       primaryTitle: 'Leadership / Organization',
       roleLabel: 'Stated Promise · Targets, Policy & Public Image',
       shortLabel: 'Organization',
-      spatialPhrase: 'across the broader organization',
       color: '#6d28d9',
       fill: 'rgba(109, 40, 217, 0.14)',
       chipBg: '#f5f3ff',
@@ -58,7 +51,7 @@
   ];
 
   // Five CH2E2 Qualities in CH2E2 spelling order (C -> H -> H -> E -> E)
-  const QUALITIES = [
+  const FACTORS = [
     {
       id: 'cooperation',
       code: 'C',
@@ -133,8 +126,8 @@
 
   function createDefaultState() {
     const scores = {};
-    QUALITIES.forEach((q) => {
-      scores[q.id] = {
+    FACTORS.forEach((f) => {
+      scores[f.id] = {
         insideOut: 3,
         insiderSeam: 3,
         outsideIn: 3,
@@ -144,8 +137,8 @@
     return {
       stage: 'welcome',
       context: '',
-      activeQualityIndex: 0,
-      completedQualities: {},
+      activeFactorIndex: 0,
+      completedFactors: {},
       selectedLenses: {
         insideOut: true,
         insiderSeam: true,
@@ -165,124 +158,72 @@
     };
   }
 
-  function migrateLoadedState(parsed) {
-    const defaults = createDefaultState();
-    if (!parsed || typeof parsed !== 'object' || !parsed.scores) {
-      return defaults;
-    }
-
-    const migratedScores = {};
-    QUALITIES.forEach((q) => {
-      const incomingRow = parsed.scores[q.id] || {};
-      migratedScores[q.id] = {
-        insideOut: Number(incomingRow.insideOut) || 3,
-        insiderSeam: Number(incomingRow.insiderSeam) || 3,
-        outsideIn: Number(incomingRow.outsideIn) || 3,
-        leadership: Number(incomingRow.leadership) || 3,
-      };
-    });
-
-    const activeIdx =
-      typeof parsed.activeQualityIndex === 'number'
-        ? parsed.activeQualityIndex
-        : typeof parsed.activeFactorIndex === 'number'
-        ? parsed.activeFactorIndex
-        : 0;
-
-    const completedMap =
-      parsed.completedQualities && typeof parsed.completedQualities === 'object'
-        ? parsed.completedQualities
-        : parsed.completedFactors && typeof parsed.completedFactors === 'object'
-        ? parsed.completedFactors
-        : {};
-
-    return {
-      ...defaults,
-      ...parsed,
-      activeQualityIndex: Math.max(0, Math.min(QUALITIES.length - 1, activeIdx)),
-      completedQualities: { ...completedMap },
-      selectedLenses: {
-        ...defaults.selectedLenses,
-        ...(parsed.selectedLenses || {}),
-      },
-      visiblePerspectives: {
-        ...defaults.visiblePerspectives,
-        ...(parsed.visiblePerspectives || {}),
-      },
-      scores: migratedScores,
-    };
-  }
-
   let state = createDefaultState();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      state = migrateLoadedState(JSON.parse(raw));
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.scores) {
+        state = {
+          ...createDefaultState(),
+          ...parsed,
+          selectedLenses: {
+            ...createDefaultState().selectedLenses,
+            ...(parsed.selectedLenses || {}),
+          },
+          visiblePerspectives: {
+            ...createDefaultState().visiblePerspectives,
+            ...(parsed.visiblePerspectives || {}),
+          },
+        };
+      }
     }
-  } catch (e) {
-    state = createDefaultState();
-  }
+  } catch (e) {}
 
   function saveState() {
     try {
-      const payload = {
-        ...state,
-        activeFactorIndex: state.activeQualityIndex,
-        completedFactors: state.completedQualities,
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {}
   }
 
-  function getActiveCircles() {
+  function getActiveLenses() {
     const chosen = PERSPECTIVES.filter((p) => state.selectedLenses[p.id]);
     return chosen.length > 0 ? chosen : [PERSPECTIVES[0]];
-  }
-
-  function formatSpatialPhraseList(circles) {
-    if (!circles || circles.length === 0) return 'from where you sit';
-    const phrases = circles.map((c) => c.spatialPhrase);
-    if (phrases.length === 1) return phrases[0];
-    if (phrases.length === 2) return `${phrases[0]} and ${phrases[1]}`;
-    return `${phrases.slice(0, -1).join(', ')}, and ${phrases[phrases.length - 1]}`;
-  }
-
-  function priorityRank(qualityId) {
-    const idx = PRIORITY_ORDER.indexOf(qualityId);
-    return idx === -1 ? PRIORITY_ORDER.length : idx;
   }
 
   // DOM References
   const appHeader = document.getElementById('app-header');
   const appHeaderProgressStrip = document.getElementById('app-header-progress-strip');
   const appFooter = document.getElementById('app-footer');
+  const appCollapsedShellBar = document.getElementById('app-collapsed-shell-bar');
   const btnToggleAppShell = document.getElementById('btn-toggle-app-shell');
+  const btnExpandAppShellFloating = document.getElementById('btn-expand-app-shell-floating');
   const wizardProgressBar = document.getElementById('app-header-progress-wrap');
   const stageWelcome = document.getElementById('stage-welcome');
   const stageLenses = document.getElementById('stage-lenses');
-  const stageQualities = document.getElementById('stage-qualities');
+  const stageFactors = document.getElementById('stage-factors');
   const stageGenerating = document.getElementById('stage-generating');
   const stageResults = document.getElementById('stage-results');
 
   const contextInput = document.getElementById('context-input');
   const step1LensGrid = document.getElementById('step1-lens-grid');
-  const qualityTabsEl = document.getElementById('quality-tabs');
-  const activeQualityCard = document.getElementById('active-quality-card');
-  const qualityStepBadge = document.getElementById('quality-step-badge');
-  const qualityAnchorBadge = document.getElementById('quality-anchor-badge');
-  const qualityTitle = document.getElementById('quality-title');
-  const qualitySubtitle = document.getElementById('quality-subtitle');
-  const qualityStepCue = document.getElementById('quality-step-cue');
+  const factorTabsEl = document.getElementById('factor-tabs');
+  const activeFactorCard = document.getElementById('active-factor-card');
+  const factorStepBadge = document.getElementById('factor-step-badge');
+  const factorAnchorBadge = document.getElementById('factor-anchor-badge');
+  const factorTitle = document.getElementById('factor-title');
+  const factorSubtitle = document.getElementById('factor-subtitle');
   const perspectivesContainer = document.getElementById('perspectives-container');
-  const btnPrevQuality = document.getElementById('btn-prev-quality');
-  const btnNextQuality = document.getElementById('btn-next-quality');
+  const factorStepCue = document.getElementById('quality-step-cue');
+  const btnPrevFactor = document.getElementById('btn-prev-factor');
+  const btnNextFactor = document.getElementById('btn-next-factor');
 
   const legendTogglesEl = document.getElementById('legend-toggles');
   const pentadSvg = document.getElementById('pentad-svg');
   const metricWeightedAvg = document.getElementById('metric-weighted-avg');
   const metricMaxGap = document.getElementById('metric-max-gap');
   const metricMaxGapName = document.getElementById('metric-max-gap-name');
-  const metricTopQuality = document.getElementById('metric-top-quality');
+  const metricTopFactor = document.getElementById('metric-top-factor');
   const insightsContainer = document.getElementById('insights-container');
   const scoreMatrixHead = document.getElementById('score-matrix-head');
   const scoreMatrixBody = document.getElementById('score-matrix-body');
@@ -320,15 +261,24 @@
     state.shellCollapsed = !!collapsed;
     saveState();
 
+    if (wizardProgressBar) {
+      wizardProgressBar.classList.toggle('is-collapsed', state.shellCollapsed);
+    }
     if (appHeaderProgressStrip) {
-      appHeaderProgressStrip.classList.toggle('hidden', state.shellCollapsed);
+      appHeaderProgressStrip.classList.toggle('is-collapsed', state.shellCollapsed);
     }
     if (appFooter) {
-      appFooter.classList.toggle('hidden', state.shellCollapsed);
+      appFooter.classList.toggle('is-collapsed', state.shellCollapsed);
+    }
+    if (appCollapsedShellBar) {
+      appCollapsedShellBar.classList.toggle('hidden', !state.shellCollapsed);
     }
     if (btnToggleAppShell) {
       btnToggleAppShell.setAttribute('aria-expanded', String(!state.shellCollapsed));
       btnToggleAppShell.textContent = state.shellCollapsed ? 'Expand Shell' : 'Collapse Shell';
+    }
+    if (btnExpandAppShellFloating) {
+      btnExpandAppShellFloating.setAttribute('aria-expanded', String(!state.shellCollapsed));
     }
 
     if (state.shellCollapsed && isHeaderCompact && appHeader) {
@@ -368,6 +318,12 @@
     });
   }
 
+  if (btnExpandAppShellFloating) {
+    btnExpandAppShellFloating.addEventListener('click', () => {
+      applyShellCollapseState(false, true);
+    });
+  }
+
   window.addEventListener('scroll', () => {
     if (!scrollTicking) {
       scrollTicking = true;
@@ -390,7 +346,6 @@
       renderPentadChart();
     }
   }, 120), { passive: true });
-
   if (appHeader && 'ResizeObserver' in window) {
     new ResizeObserver(syncHeaderToken).observe(appHeader);
   }
@@ -428,7 +383,7 @@
     const steps = [
       { id: 'welcome', label: '0. Welcome' },
       { id: 'lenses', label: '1. Lenses' },
-      { id: 'qualities', label: '2. 5 Qualities' },
+      { id: 'factors', label: '2. 5 Qualities' },
       { id: 'results', label: '3. Results' },
     ];
     const currentIdx = steps.findIndex((s) => s.id === state.stage);
@@ -454,6 +409,7 @@
         `;
       })
       .join('');
+
     wizardProgressBar.querySelectorAll('button').forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = btn.getAttribute('data-jump-stage');
@@ -468,7 +424,7 @@
     renderWizardProgress();
     stageWelcome.classList.add('hidden');
     stageLenses.classList.add('hidden');
-    stageQualities.classList.add('hidden');
+    stageFactors.classList.add('hidden');
     stageGenerating.classList.add('hidden');
     stageResults.classList.add('hidden');
 
@@ -477,10 +433,10 @@
     } else if (state.stage === 'lenses') {
       renderStep1Lenses();
       stageLenses.classList.remove('hidden');
-    } else if (state.stage === 'qualities') {
-      renderQualityTabs();
-      renderActiveQuality();
-      stageQualities.classList.remove('hidden');
+    } else if (state.stage === 'factors') {
+      renderFactorTabs();
+      renderActiveFactor();
+      stageFactors.classList.remove('hidden');
     } else if (state.stage === 'results') {
       renderResultsStage();
       stageResults.classList.remove('hidden');
@@ -492,7 +448,7 @@
   function showCompletionScreen() {
     stageWelcome.classList.add('hidden');
     stageLenses.classList.add('hidden');
-    stageQualities.classList.add('hidden');
+    stageFactors.classList.add('hidden');
     stageResults.classList.add('hidden');
     stageGenerating.classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -536,6 +492,7 @@
         </button>
       `;
     }).join('');
+
     step1LensGrid.querySelectorAll('button').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-select-lens');
@@ -552,20 +509,20 @@
     });
   }
 
-  function renderQualityTabs() {
-    const activeCircles = getActiveCircles();
-    qualityTabsEl.innerHTML = QUALITIES.map((q, idx) => {
-      const isActive = idx === state.activeQualityIndex;
-      const isDone = !!state.completedQualities[q.id];
-      const sum = activeCircles.reduce((acc, p) => acc + state.scores[q.id][p.id], 0);
-      const avg = (sum / activeCircles.length).toFixed(1);
+  function renderFactorTabs() {
+    const activeLenses = getActiveLenses();
+    factorTabsEl.innerHTML = FACTORS.map((f, idx) => {
+      const isActive = idx === state.activeFactorIndex;
+      const isDone = !!state.completedFactors[f.id];
+      const sum = activeLenses.reduce((acc, p) => acc + state.scores[f.id][p.id], 0);
+      const avg = (sum / activeLenses.length).toFixed(1);
 
       return `
         <button
           type="button"
           role="tab"
           aria-selected="${isActive}"
-          data-quality-index="${idx}"
+          data-factor-index="${idx}"
           class="px-1.5 py-2 rounded-xl text-center transition border cursor-pointer ${
             isActive
               ? 'bg-[#111315] text-white border-[#111315] shadow-sm'
@@ -575,51 +532,52 @@
           }"
         >
           <div class="text-[11px] sm:text-xs font-extrabold truncate">
-            ${isDone && !isActive ? '✓ ' : ''}${q.name}
+            ${isDone && !isActive ? '✓ ' : ''}${f.name}
           </div>
           <div class="font-mono-num text-[10px] mt-0.5 ${isActive ? 'text-gray-300' : 'text-[#4a4f57]'}">
-            ${avg} / 5${q.isAnchor ? ' · 1.5×' : ''}
+            ${avg} / 5${f.isAnchor ? ' · 1.5×' : ''}
           </div>
         </button>
       `;
     }).join('');
-    qualityTabsEl.querySelectorAll('button').forEach((btn) => {
+
+    factorTabsEl.querySelectorAll('button').forEach((btn) => {
       btn.addEventListener('click', () => {
-        state.completedQualities[QUALITIES[state.activeQualityIndex].id] = true;
-        state.activeQualityIndex = Number(btn.getAttribute('data-quality-index'));
+        state.completedFactors[FACTORS[state.activeFactorIndex].id] = true;
+        state.activeFactorIndex = Number(btn.getAttribute('data-factor-index'));
         saveState();
-        renderQualityTabs();
-        renderActiveQuality(QUALITIES[state.activeQualityIndex].name);
+        renderFactorTabs();
+        renderActiveFactor(FACTORS[state.activeFactorIndex].name);
       });
     });
   }
 
-  function renderActiveQuality(justCompletedName = null) {
-    const quality = QUALITIES[state.activeQualityIndex];
-    const activeCircles = getActiveCircles();
+  function renderActiveFactor(justCompletedName = null) {
+    const factor = FACTORS[state.activeFactorIndex];
+    const activeLenses = getActiveLenses();
 
-    qualityStepBadge.textContent = `Quality ${state.activeQualityIndex + 1} of ${QUALITIES.length}`;
-    qualityTitle.textContent = `${quality.name} (${quality.code})`;
-    qualitySubtitle.textContent = quality.subtitle;
+    factorStepBadge.textContent = `Quality ${state.activeFactorIndex + 1} of ${FACTORS.length}`;
+    factorTitle.textContent = `${factor.name} (${factor.code})`;
+    factorSubtitle.textContent = factor.subtitle;
 
-    if (quality.isAnchor) {
-      qualityAnchorBadge.classList.remove('hidden');
+    if (factor.isAnchor) {
+      factorAnchorBadge.classList.remove('hidden');
     } else {
-      qualityAnchorBadge.classList.add('hidden');
+      factorAnchorBadge.classList.add('hidden');
     }
 
     if (justCompletedName) {
-      qualityStepCue.textContent = `✓ Completed ${justCompletedName} — Now on ${quality.name} (${state.activeQualityIndex + 1} of ${QUALITIES.length})`;
-      activeQualityCard.classList.remove('factor-card-flash');
-      void activeQualityCard.offsetWidth;
-      activeQualityCard.classList.add('factor-card-flash');
+      factorStepCue.textContent = `✓ Completed ${justCompletedName} — Now on ${factor.name} (${state.activeFactorIndex + 1} of ${FACTORS.length})`;
+      activeFactorCard.classList.remove('factor-card-flash');
+      void activeFactorCard.offsetWidth;
+      activeFactorCard.classList.add('factor-card-flash');
     } else {
-      qualityStepCue.textContent = `Quality ${state.activeQualityIndex + 1} of ${QUALITIES.length} · Rate each selected lens below, then tap Next Quality.`;
+      factorStepCue.textContent = `Quality ${state.activeFactorIndex + 1} of ${FACTORS.length} · Rate each selected lens below, then tap Next Quality.`;
     }
 
-    perspectivesContainer.innerHTML = activeCircles
+    perspectivesContainer.innerHTML = activeLenses
       .map((p) => {
-        const val = state.scores[quality.id][p.id];
+        const val = state.scores[factor.id][p.id];
         return `
           <div class="bg-[#faf9f6] border border-[#e2e0d8] rounded-2xl p-4 transition hover:border-[#cfcbb8]">
             <div class="flex items-start justify-between gap-3 mb-1.5">
@@ -630,7 +588,7 @@
                   <span class="text-xs font-normal text-[#4a4f57]">· ${p.roleLabel}</span>
                 </div>
                 <p class="text-xs sm:text-sm text-[#32363c] mt-1.5 leading-relaxed">
-                  ${quality.prompts[p.id]}
+                  ${factor.prompts[p.id]}
                 </p>
               </div>
               <div
@@ -650,7 +608,7 @@
                 max="5"
                 step="1"
                 value="${val}"
-                aria-label="${quality.name} - ${p.primaryTitle}"
+                aria-label="${factor.name} - ${p.primaryTitle}"
                 data-perspective-id="${p.id}"
                 style="--thumb-color:${p.color}"
                 class="pentad-slider flex-1"
@@ -661,22 +619,23 @@
         `;
       })
       .join('');
+
     perspectivesContainer.querySelectorAll('input[type="range"]').forEach((slider) => {
       slider.addEventListener('input', (e) => {
         const pId = e.target.getAttribute('data-perspective-id');
         const newVal = Number(e.target.value);
-        state.scores[quality.id][pId] = newVal;
+        state.scores[factor.id][pId] = newVal;
         const badge = document.getElementById(`val-badge-${pId}`);
         if (badge) badge.textContent = `${newVal} / 5`;
         saveState();
-        renderQualityTabs();
+        renderFactorTabs();
       });
     });
 
-    btnPrevQuality.textContent =
-      state.activeQualityIndex === 0 ? '← Back to Lenses' : '← Previous Quality';
-    btnNextQuality.textContent =
-      state.activeQualityIndex === QUALITIES.length - 1
+    btnPrevFactor.textContent =
+      state.activeFactorIndex === 0 ? '← Back to Lenses' : '← Previous Quality';
+    btnNextFactor.textContent =
+      state.activeFactorIndex === FACTORS.length - 1
         ? 'Finish 5 Qualities →'
         : 'Next Quality →';
   }
@@ -693,7 +652,8 @@
       primaryCardTitle.textContent = 'Your Alignment Map & Numbers';
       primaryCardDesc.textContent =
         'Table is pinned below the map so you can compare shapes and scores together.';
- btnFlipView.setAttribute('aria-pressed', 'true');
+
+      btnFlipView.setAttribute('aria-pressed', 'true');
       btnFlipView.className =
         'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition cursor-not-allowed bg-[#f1efe9] border-[#d4d1c7] text-[#4a4f57] opacity-75';
       flipEyeIcon.innerHTML = getEyeIconSvg(true, '#4a4f57');
@@ -701,6 +661,7 @@
       flipBadge.textContent = 'Pinned';
       flipBadge.className =
         'text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#fef3c7] text-[#92400e]';
+
       btnPinTable.setAttribute('aria-pressed', 'true');
       btnPinTable.className =
         'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition cursor-pointer bg-[#111315] border-[#111315] text-white';
@@ -717,6 +678,7 @@
         primaryCardTitle.textContent = 'Check-In by the Numbers';
         primaryCardDesc.textContent =
           'Side-by-side scores across your selected lenses. Tap Hide or switch back to see the map.';
+
         btnFlipView.setAttribute('aria-pressed', 'true');
         btnFlipView.className =
           'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition cursor-pointer bg-[#eff6ff] border-[#93c5fd] text-[#111315]';
@@ -741,6 +703,7 @@
         flipBadge.className =
           'text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#e6e3da] text-[#4a4f57]';
       }
+
       btnPinTable.setAttribute('aria-pressed', 'false');
       btnPinTable.className =
         'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition cursor-pointer bg-white border-[#d4d1c7] text-[#111315] hover:bg-[#f4f3ef]';
@@ -759,7 +722,8 @@
     saveState();
     syncCardAndTableLayout();
   }
- btnFlipView.addEventListener('click', () => {
+
+  btnFlipView.addEventListener('click', () => {
     if (state.tablePinned) {
       pinNoticeBanner.classList.remove('hidden');
       pinNoticeText.textContent =
@@ -771,7 +735,8 @@
     saveState();
     syncCardAndTableLayout();
   });
- btnPinTable.addEventListener('click', togglePinState);
+
+  btnPinTable.addEventListener('click', togglePinState);
   btnAccordionToggle.addEventListener('click', togglePinState);
   document.getElementById('btn-unpin-inline').addEventListener('click', () => {
     state.tablePinned = false;
@@ -780,8 +745,8 @@
   });
 
   function renderLegendToggles() {
-    const activeCircles = getActiveCircles();
-    legendTogglesEl.innerHTML = activeCircles
+    const activeLenses = getActiveLenses();
+    legendTogglesEl.innerHTML = activeLenses
       .map((p) => {
         const isVisible = state.visiblePerspectives[p.id];
         const chipStyle = isVisible
@@ -810,6 +775,7 @@
         `;
       })
       .join('');
+
     legendTogglesEl.querySelectorAll('button').forEach((btn) => {
       btn.addEventListener('click', () => {
         const pId = btn.getAttribute('data-toggle-perspective');
@@ -821,15 +787,15 @@
     });
   }
 
-  // Centered pentad geometry inside 560x440 viewBox with refined baseMaxRadius
+  // Expanded pentad sizing inside 560x440 viewBox with clamped label bounds and card padding
   function renderPentadChart() {
     const isNarrowPortrait = window.innerWidth < 480;
     const cx = 280;
-    const cy = 220;
-    const baseMaxRadius = isNarrowPortrait ? 96 : 112;
-    const labelOffset = isNarrowPortrait ? 18 : 22;
-    const totalVertices = QUALITIES.length;
-    const activeCircles = getActiveCircles();
+    const cy = 222;
+    const baseMaxRadius = isNarrowPortrait ? 108 : 126;
+    const labelOffset = isNarrowPortrait ? 20 : 24;
+    const totalVertices = FACTORS.length;
+    const activeLenses = getActiveLenses();
 
     function getAngle(index) {
       return -Math.PI / 2 + (index * 2 * Math.PI) / totalVertices;
@@ -846,8 +812,8 @@
     let svgParts = [];
 
     for (let level = 1; level <= 5; level++) {
-      const ringPoints = QUALITIES.map((q, idx) => {
-        const r = (level / 5) * baseMaxRadius * q.weight;
+      const ringPoints = FACTORS.map((f, idx) => {
+        const r = (level / 5) * baseMaxRadius * f.weight;
         const pt = polarToCartesian(idx, r);
         return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
       }).join(' ');
@@ -863,8 +829,8 @@
       `);
     }
 
-    QUALITIES.forEach((q, idx) => {
-      const outerRadius = baseMaxRadius * q.weight;
+    FACTORS.forEach((f, idx) => {
+      const outerRadius = baseMaxRadius * f.weight;
       const endPt = polarToCartesian(idx, outerRadius);
       const labelPt = polarToCartesian(idx, outerRadius + labelOffset);
 
@@ -874,12 +840,12 @@
           y1="${cy}"
           x2="${endPt.x.toFixed(1)}"
           y2="${endPt.y.toFixed(1)}"
-          stroke="${q.isAnchor ? '#d97706' : '#dcd9ce'}"
-          stroke-width="${q.isAnchor ? '1.5' : '1'}"
+          stroke="${f.isAnchor ? '#d97706' : '#dcd9ce'}"
+          stroke-width="${f.isAnchor ? '1.5' : '1'}"
         />
       `);
 
-      if (q.isAnchor) {
+      if (f.isAnchor) {
         svgParts.push(`
           <circle cx="${endPt.x.toFixed(1)}" cy="${endPt.y.toFixed(1)}" r="3.5" fill="#d97706" />
         `);
@@ -889,8 +855,8 @@
       if (labelPt.x < cx - 18) textAnchor = 'end';
       if (labelPt.x > cx + 18) textAnchor = 'start';
 
-      const clampedX = Math.max(28, Math.min(532, labelPt.x));
-      const clampedY = Math.max(26, Math.min(414, labelPt.y));
+      const clampedX = Math.max(24, Math.min(536, labelPt.x));
+      const clampedY = Math.max(24, Math.min(416, labelPt.y));
 
       svgParts.push(`
         <g>
@@ -898,11 +864,11 @@
             x="${clampedX.toFixed(1)}"
             y="${(clampedY - 2).toFixed(1)}"
             text-anchor="${textAnchor}"
-            font-size="${isNarrowPortrait ? '11.5' : '12.5'}"
+            font-size="${isNarrowPortrait ? '12' : '12.5'}"
             font-weight="700"
             fill="#111315"
           >
-            ${q.name}
+            ${f.name}
           </text>
           <text
             x="${clampedX.toFixed(1)}"
@@ -910,20 +876,20 @@
             text-anchor="${textAnchor}"
             font-size="10.5"
             font-weight="600"
-            fill="${q.isAnchor ? '#b45309' : '#4a4f57'}"
+            fill="${f.isAnchor ? '#b45309' : '#4a4f57'}"
           >
-            ${q.isAnchor ? 'Foundation · 1.5×' : q.code}
+            ${f.isAnchor ? 'Foundation · 1.5×' : f.code}
           </text>
         </g>
       `);
     });
 
-    activeCircles.forEach((p) => {
+    activeLenses.forEach((p) => {
       if (!state.visiblePerspectives[p.id]) return;
 
-      const coords = QUALITIES.map((q, idx) => {
-        const score = state.scores[q.id][p.id];
-        const radius = (score / 5) * baseMaxRadius * q.weight;
+      const coords = FACTORS.map((f, idx) => {
+        const score = state.scores[f.id][p.id];
+        const radius = (score / 5) * baseMaxRadius * f.weight;
         return polarToCartesian(idx, radius);
       });
 
@@ -958,161 +924,118 @@
   }
 
   function computeDiagnostics() {
-    const activeCircles = getActiveCircles();
+    const activeLenses = getActiveLenses();
     let weightedSum = 0;
     let totalWeight = 0;
 
-    const qualityStats = QUALITIES.map((q) => {
-      const s = state.scores[q.id];
-      const vals = activeCircles.map((p) => s[p.id]);
+    const factorStats = FACTORS.map((f) => {
+      const s = state.scores[f.id];
+      const vals = activeLenses.map((p) => s[p.id]);
       const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
       const maxVal = Math.max(...vals);
       const minVal = Math.min(...vals);
       const spread = maxVal - minVal;
 
-      const highestCircles = activeCircles.filter((p) => s[p.id] === maxVal);
-      const lowestCircles = activeCircles.filter((p) => s[p.id] === minVal);
+      let highestLens = activeLenses[0];
+      let lowestLens = activeLenses[0];
+      activeLenses.forEach((p) => {
+        if (s[p.id] > s[highestLens.id]) highestLens = p;
+        if (s[p.id] < s[lowestLens.id]) lowestLens = p;
+      });
 
-      weightedSum += avg * q.weight;
-      totalWeight += q.weight;
+      weightedSum += avg * f.weight;
+      totalWeight += f.weight;
 
       return {
-        quality: q,
+        factor: f,
         scores: s,
         avg,
-        maxVal,
-        minVal,
         spread,
-        highestCircles,
-        lowestCircles,
+        highestLens,
+        lowestLens,
       };
     });
 
     const overallWeightedIndex = weightedSum / totalWeight;
-    const maxSpreadAcrossAll = Math.max(...qualityStats.map((item) => item.spread));
-
-    const sortedBySpread = [...qualityStats].sort((a, b) => {
-      if (b.spread !== a.spread) return b.spread - a.spread;
-      if (b.quality.weight !== a.quality.weight) return b.quality.weight - a.quality.weight;
-      return priorityRank(a.quality.id) - priorityRank(b.quality.id);
-    });
-
-    const sortedByAvgDesc = [...qualityStats].sort((a, b) => {
-      if (Math.abs(b.avg - a.avg) > 1e-6) return b.avg - a.avg;
-      if (b.quality.weight !== a.quality.weight) return b.quality.weight - a.quality.weight;
-      return priorityRank(a.quality.id) - priorityRank(b.quality.id);
-    });
-
-    const sortedByAvgAsc = [...qualityStats].sort((a, b) => {
-      if (Math.abs(a.avg - b.avg) > 1e-6) return a.avg - b.avg;
-      if (b.quality.weight !== a.quality.weight) return b.quality.weight - a.quality.weight;
-      return priorityRank(a.quality.id) - priorityRank(b.quality.id);
-    });
+    const sortedBySpread = [...factorStats].sort((a, b) => b.spread - a.spread);
+    const sortedByAvg = [...factorStats].sort((a, b) => b.avg - a.avg);
 
     return {
-      activeCircles,
+      activeLenses,
       overallWeightedIndex,
-      maxSpreadAcrossAll,
-      qualityStats,
-      largestGapQuality: sortedBySpread[0],
-      strongestQuality: sortedByAvgDesc[0],
-      weakestQuality: sortedByAvgAsc[0],
+      factorStats,
+      largestGapFactor: sortedBySpread[0],
+      strongestFactor: sortedByAvg[0],
+      weakestFactor: sortedByAvg[sortedByAvg.length - 1],
     };
-  }
-
-  function getAltitudeBand(avg) {
-    if (avg >= 4.0) return 'high';
-    if (avg >= 2.6) return 'middle';
-    return 'low';
   }
 
   function buildInsightCardsHtml(diag) {
     const insights = [];
-    const circlePhrase = formatSpatialPhraseList(diag.activeCircles);
 
-    if (diag.activeCircles.length === 1) {
-      const solo = diag.activeCircles[0];
-      const topName = diag.strongestQuality.quality.name;
-      const lowName = diag.weakestQuality.quality.name;
-
+    if (diag.activeLenses.length === 1) {
+      const solo = diag.activeLenses[0];
       insights.push(`
         <div class="p-4 rounded-2xl bg-[#f8f7f4] border border-[#e2e0d8]">
           <div class="font-bold text-[#111315] text-xs uppercase tracking-wider mb-1">
-            Single-Circle View · ${solo.primaryTitle}
+            Single-Lens Snapshot · ${solo.primaryTitle}
           </div>
           <p>
-            Checking in <strong>${solo.spatialPhrase}</strong>, <strong>${topName}</strong> reads strongest while <strong>${lowName}</strong> feels most strained. <strong>Next step:</strong> Add another circle such as your team or the broader organization to compare how daily work and stated priorities line up.
+            You checked in through <strong>${solo.primaryTitle}</strong>. Your highest score is <strong>${diag.strongestFactor.factor.name} (${diag.strongestFactor.avg.toFixed(1)}/5)</strong> and your lowest is <strong>${diag.weakestFactor.factor.name} (${diag.weakestFactor.avg.toFixed(1)}/5)</strong>. Tap <em>Edit Lenses</em> above and add <strong>Leadership / Organization</strong> or <strong>Your Team</strong> to compare views side by side.
           </p>
         </div>
       `);
-    } else if (diag.maxSpreadAcrossAll <= 1) {
-      const band = getAltitudeBand(diag.overallWeightedIndex);
-      let bandHeading = 'Steady Middle Ground Across Circles';
-      let bandBody = `Your views ${circlePhrase} sit close together in a mixed middle range. <strong>Next step:</strong> Pick one quality where daily friction shows up most often and talk through what a clearer shared standard looks like.`;
-
-      if (band === 'high') {
-        bandHeading = 'Strong Alignment Across Selected Circles';
-        bandBody = `Your views ${circlePhrase} sit close together at a high level, showing steady alignment between daily practice and stated expectations. <strong>Next step:</strong> Protect what is working well—especially around keeping promises and sustainable pace—as priorities shift.`;
-      } else if (band === 'low') {
-        bandHeading = 'Shared Strain Across Selected Circles';
-        bandBody = `Your views ${circlePhrase} sit close together under shared strain, pointing to systemic pressure rather than a single isolated blind spot. <strong>Next step:</strong> Focus on one practical relief point together so day-to-day execution has room to breathe.`;
-      }
-
-      insights.push(`
-        <div class="p-4 rounded-2xl bg-[#f0fdf4] border border-[#bbf7d0]">
-          <div class="font-bold text-[#166534] text-xs uppercase tracking-wider mb-1">
-            ${bandHeading}
-          </div>
-          <p>${bandBody}</p>
-        </div>
-      `);
-    } else {
-      const item = diag.largestGapQuality;
-      const highPhrase = formatSpatialPhraseList(item.highestCircles);
-      const lowPhrase = formatSpatialPhraseList(item.lowestCircles);
-      const seamNote = item.quality.isAnchor
-        ? ' Because this is a foundational 1.5× quality, a split here can ripple into how other qualities hold up.'
-        : '';
-
+    } else if (diag.largestGapFactor.spread >= 2) {
+      const item = diag.largestGapFactor;
+      const highScore = item.scores[item.highestLens.id];
+      const lowScore = item.scores[item.lowestLens.id];
       insights.push(`
         <div class="p-4 rounded-2xl bg-[#fff7ed] border border-[#fed7aa]">
           <div class="font-bold text-[#9a3412] text-xs uppercase tracking-wider mb-1">
-            Where Friction Lives · ${item.quality.name} (${item.spread}-Point Spread)
+            Where Friction Lives · ${item.factor.name} (${item.spread}-Point Gap)
           </div>
           <p>
-            Your reading on <strong>${item.quality.name}</strong> pulls apart most noticeably—stronger <strong>${highPhrase}</strong> and lower <strong>${lowPhrase}</strong>.${seamNote} <strong>Next step:</strong> Compare what feels assumed ${highPhrase} with what happens day to day ${lowPhrase}, then test one small adjustment.
+            Your views differ most on <strong>${item.factor.name}</strong>—<strong>${item.highestLens.primaryTitle}</strong> scored <strong>${highScore}/5</strong> while <strong>${item.lowestLens.primaryTitle}</strong> scored <strong>${lowScore}/5</strong>. That gap shows where expectations and daily reality are out of sync. <strong>Next step:</strong> Compare what ${item.highestLens.primaryTitle.toLowerCase()} assumes is happening with what ${item.lowestLens.primaryTitle.toLowerCase()} actually experiences day to day.
+          </p>
+        </div>
+      `);
+    } else {
+      insights.push(`
+        <div class="p-4 rounded-2xl bg-[#f0fdf4] border border-[#bbf7d0]">
+          <div class="font-bold text-[#166534] text-xs uppercase tracking-wider mb-1">
+            Strong Sync Across Selected Lenses
+          </div>
+          <p>
+            All of your selected lenses sit within <strong>${diag.largestGapFactor.spread} point${diag.largestGapFactor.spread === 1 ? '' : 's'}</strong> of each other, showing a consistent picture across those viewpoints right now.
           </p>
         </div>
       `);
     }
 
-    const honourStat = diag.qualityStats.find((x) => x.quality.id === 'honour');
-    const enduranceStat = diag.qualityStats.find((x) => x.quality.id === 'endurance');
-    const strainedFoundations = [];
-    if (honourStat && honourStat.avg < 3.0) strainedFoundations.push('Honour');
-    if (enduranceStat && enduranceStat.avg < 3.0) strainedFoundations.push('Endurance');
-
-    if (strainedFoundations.length > 0) {
-      const joined = strainedFoundations.join(' and ');
+    const honourStat = diag.factorStats.find((x) => x.factor.id === 'honour');
+    const enduranceStat = diag.factorStats.find((x) => x.factor.id === 'endurance');
+    if (honourStat.avg < 3.0 || enduranceStat.avg < 3.0) {
+      const strained = [];
+      if (honourStat.avg < 3.0) strained.push(`Honour (${honourStat.avg.toFixed(1)}/5)`);
+      if (enduranceStat.avg < 3.0) strained.push(`Endurance (${enduranceStat.avg.toFixed(1)}/5)`);
       insights.push(`
         <div class="p-4 rounded-2xl bg-[#fefce8] border border-[#fde047]">
           <div class="font-bold text-[#854d0e] text-xs uppercase tracking-wider mb-1">
-            Foundation Check · ${strainedFoundations.join(' & ')}
+            Foundation Check · ${strained.join(' & ')}
           </div>
           <p>
-            <strong>${joined}</strong> sits below the midpoint across ${circlePhrase}. Because keeping promises and sustaining a realistic pace hold the other qualities together, <strong>Next step:</strong> Ease pressure on ${joined.toLowerCase()} first before adding extra commitments.
+            <strong>${strained.join(' and ')}</strong> scored below 3.0. Because keeping promises (<em>Honour</em>) and working at a sustainable pace (<em>Endurance</em>) hold the other qualities together, focus on fixing promises or daily pace here before taking on new extras.
           </p>
         </div>
       `);
     } else {
-      const nextQualityName = diag.weakestQuality.quality.name;
       insights.push(`
         <div class="p-4 rounded-2xl bg-[#f8f7f4] border border-[#e2e0d8]">
           <div class="font-bold text-[#111315] text-xs uppercase tracking-wider mb-1">
-            Practical Focus · ${nextQualityName}
+            Suggested Next Move · Focus on ${diag.weakestFactor.factor.name}
           </div>
           <p>
-            Across ${circlePhrase}, <strong>${nextQualityName}</strong> carries the lightest score relative to the other qualities. <strong>Next step:</strong> Choose one concrete habit or handoff tweak around ${nextQualityName.toLowerCase()} to test over the next couple of weeks, then check in again.
+            Your lowest score across the five qualities is <strong>${diag.weakestFactor.factor.name} (${diag.weakestFactor.avg.toFixed(1)}/5)</strong>. Pick one realistic fix to test over the next couple of weeks, then run another quick CH²E² check-in to see if the gap closes.
           </p>
         </div>
       `);
@@ -1123,22 +1046,21 @@
 
   function renderResultsStage() {
     const diag = computeDiagnostics();
-    const activeCircles = diag.activeCircles;
 
     metricWeightedAvg.textContent = `${diag.overallWeightedIndex.toFixed(1)} / 5`;
-    metricMaxGap.textContent = `${diag.largestGapQuality.spread} pt${diag.largestGapQuality.spread === 1 ? '' : 's'}`;
+    metricMaxGap.textContent = `${diag.largestGapFactor.spread} pt${diag.largestGapFactor.spread === 1 ? '' : 's'}`;
     metricMaxGapName.textContent =
-      diag.largestGapQuality.spread > 0
-        ? `Widest on ${diag.largestGapQuality.quality.name}`
-        : 'All selected circles match';
-    metricTopQuality.textContent = diag.strongestQuality.quality.name;
+      diag.largestGapFactor.spread > 0
+        ? `Widest on ${diag.largestGapFactor.factor.name}`
+        : 'All selected lenses match';
+    metricTopFactor.textContent = diag.strongestFactor.factor.name;
 
     insightsContainer.innerHTML = buildInsightCardsHtml(diag);
 
     scoreMatrixHead.innerHTML = `
       <tr class="border-b border-[#e2e0d8] text-[#4a4f57] text-xs">
         <th class="py-2 pr-2 font-bold">Quality</th>
-        ${activeCircles
+        ${diag.activeLenses
           .map(
             (p) =>
               `<th class="py-2 px-1.5 font-bold text-center" style="color:${p.color}">${p.shortLabel}</th>`
@@ -1148,15 +1070,15 @@
       </tr>
     `;
 
-    scoreMatrixBody.innerHTML = diag.qualityStats
+    scoreMatrixBody.innerHTML = diag.factorStats
       .map((item) => {
-        const { quality, scores, spread } = item;
+        const { factor, scores, spread } = item;
         return `
           <tr>
             <td class="py-2 pr-2 font-sans font-semibold text-[#111315]">
-              ${quality.name}${quality.isAnchor ? ' <span class="text-[10px] text-[#b45309]">(1.5×)</span>' : ''}
+              ${factor.name}${factor.isAnchor ? ' <span class="text-[10px] text-[#b45309]">(1.5×)</span>' : ''}
             </td>
-            ${activeCircles
+            ${diag.activeLenses
               .map((p) => `<td class="py-2 px-1.5 text-center">${scores[p.id]}</td>`)
               .join('')}
             <td class="py-2 pl-2 text-right font-bold ${spread >= 2 ? 'text-[#c2410c]' : 'text-[#4a4f57]'}">
@@ -1186,50 +1108,49 @@
       `Context: ${contextLine}`,
       `Date: ${dateStr}`,
       `CH²E² Score: ${diag.overallWeightedIndex.toFixed(1)} / 5.0`,
-      `Biggest Gap: ${diag.largestGapQuality.quality.name} (${diag.largestGapQuality.spread} pts)`,
+      `Biggest Gap: ${diag.largestGapFactor.factor.name} (${diag.largestGapFactor.spread} pts)`,
       '',
-      `QUALITY SCORES (${diag.activeCircles.map((p) => p.primaryTitle).join(' | ')}):`,
+      `QUALITY SCORES (${diag.activeLenses.map((p) => p.primaryTitle).join(' | ')}):`,
     ];
 
-    diag.qualityStats.forEach((item) => {
-      const { quality, scores, spread } = item;
-      const circleBreakdown = diag.activeCircles
+    diag.factorStats.forEach((item) => {
+      const { factor, scores, spread } = item;
+      const lensBreakdown = diag.activeLenses
         .map((p) => `${p.shortLabel}=${scores[p.id]}`)
         .join(', ');
-      lines.push(`- ${quality.name}: ${circleBreakdown} (Gap: ${spread})`);
+      lines.push(`- ${factor.name}: ${lensBreakdown} (Gap: ${spread})`);
     });
 
-    return lines.join('
-');
+    return lines.join('\n');
   }
 
   function downloadWordRtf() {
     const diag = computeDiagnostics();
-    const contextLine = (state.context.trim() || 'General CH2E2 Check-In').replace(/[\{}]/g, '');
+    const contextLine = (state.context.trim() || 'General CH2E2 Check-In').replace(/[\\{}]/g, '');
     const dateStr = new Date().toLocaleDateString();
 
-    const rowsRtf = diag.qualityStats
+    const rowsRtf = diag.factorStats
       .map((item) => {
-        const { quality, scores, spread } = item;
-        const circleBreakdown = diag.activeCircles
+        const { factor, scores, spread } = item;
+        const lensBreakdown = diag.activeLenses
           .map((p) => `${p.primaryTitle} = ${scores[p.id]}/5`)
           .join(', ');
-        return `\b ${quality.name}\b0 : ${circleBreakdown} (Gap: ${spread})\par `;
+        return `\\b ${factor.name}\\b0 : ${lensBreakdown} (Gap: ${spread})\\par `;
       })
       .join('');
 
     const rtfContent =
-      `{\rtf1\ansi\deff0` +
-      `{\fonttbl{\f0 Helvetica;}}` +
-      `\fs32\b CH2E2 (pronounced "Chi") Check-In Report\b0\fs22\par ` +
-      `\par ` +
-      `\b Context:\b0  ${contextLine}\par ` +
-      `\b Date:\b0  ${dateStr}\par ` +
-      `\b CH2E2 Score:\b0  ${diag.overallWeightedIndex.toFixed(1)} / 5.0\par ` +
-      `\b Biggest Gap:\b0  ${diag.largestGapQuality.quality.name} (${diag.largestGapQuality.spread} pts)\par ` +
-      `\par ` +
-      `\fs24\b Check-In by the Numbers\b0\fs22\par ` +
-      `\par ` +
+      `{\\rtf1\\ansi\\deff0` +
+      `{\\fonttbl{\\f0 Helvetica;}}` +
+      `\\fs32\\b CH2E2 (pronounced "Chi") Check-In Report\\b0\\fs22\\par ` +
+      `\\par ` +
+      `\\b Context:\\b0  ${contextLine}\\par ` +
+      `\\b Date:\\b0  ${dateStr}\\par ` +
+      `\\b CH2E2 Score:\\b0  ${diag.overallWeightedIndex.toFixed(1)} / 5.0\\par ` +
+      `\\b Biggest Gap:\\b0  ${diag.largestGapFactor.factor.name} (${diag.largestGapFactor.spread} pts)\\par ` +
+      `\\par ` +
+      `\\fs24\\b Check-In by the Numbers\\b0\\fs22\\par ` +
+      `\\par ` +
       rowsRtf +
       `}`;
 
@@ -1251,13 +1172,13 @@
     const dateStr = new Date().toLocaleString();
     const svgMarkup = pentadSvg.innerHTML;
 
-    const tableRows = diag.qualityStats
+    const tableRows = diag.factorStats
       .map((item) => {
-        const { quality, scores, spread } = item;
+        const { factor, scores, spread } = item;
         return `
           <tr class="border-b border-[#e5e3dc]">
-            <td class="py-2 pr-2 font-semibold text-[#111315]">${quality.name}</td>
-            ${diag.activeCircles
+            <td class="py-2 pr-2 font-semibold text-[#111315]">${factor.name}</td>
+            ${diag.activeLenses
               .map((p) => `<td class="py-2 px-2 text-center font-mono-num">${scores[p.id]} / 5</td>`)
               .join('')}
             <td class="py-2 pl-2 text-right font-mono-num font-bold">${spread}</td>
@@ -1279,11 +1200,11 @@
         </div>
         <div class="bg-[#faf9f6] border border-[#e2e0d8] rounded-xl p-3">
           <div class="text-[11px] font-bold uppercase text-[#4a4f57]">Biggest Gap</div>
-          <div class="font-mono-num text-lg font-extrabold text-[#111315]">${diag.largestGapQuality.spread} pt${diag.largestGapQuality.spread === 1 ? '' : 's'}</div>
+          <div class="font-mono-num text-lg font-extrabold text-[#111315]">${diag.largestGapFactor.spread} pt${diag.largestGapFactor.spread === 1 ? '' : 's'}</div>
         </div>
         <div class="bg-[#faf9f6] border border-[#e2e0d8] rounded-xl p-3">
           <div class="text-[11px] font-bold uppercase text-[#4a4f57]">Strongest Sync</div>
-          <div class="text-base font-extrabold text-[#111315] truncate">${diag.strongestQuality.quality.name}</div>
+          <div class="text-base font-extrabold text-[#111315] truncate">${diag.strongestFactor.factor.name}</div>
         </div>
       </div>
 
@@ -1299,7 +1220,7 @@
           <thead>
             <tr class="border-b border-[#e2e0d8] text-[#4a4f57]">
               <th class="py-1.5 pr-2">Quality</th>
-              ${diag.activeCircles.map((p) => `<th class="py-1.5 px-2 text-center">${p.shortLabel}</th>`).join('')}
+              ${diag.activeLenses.map((p) => `<th class="py-1.5 px-2 text-center">${p.shortLabel}</th>`).join('')}
               <th class="py-1.5 pl-2 text-right">Gap</th>
             </tr>
           </thead>
@@ -1312,6 +1233,7 @@
         ${buildInsightCardsHtml(diag)}
       </div>
     `;
+
     pdfModal.classList.remove('hidden');
   }
 
@@ -1325,12 +1247,17 @@
     state.context = e.target.value;
     saveState();
   });
+
   document.getElementById('btn-start-checkin').addEventListener('click', () => {
+    if (contextInput) {
+      state.context = contextInput.value;
+    }
     state.stage = 'lenses';
     saveState();
     renderStage();
   });
- document.getElementById('btn-select-all-lenses').addEventListener('click', () => {
+
+  document.getElementById('btn-select-all-lenses').addEventListener('click', () => {
     PERSPECTIVES.forEach((p) => {
       state.selectedLenses[p.id] = true;
       state.visiblePerspectives[p.id] = true;
@@ -1338,7 +1265,8 @@
     saveState();
     renderStep1Lenses();
   });
- document.getElementById('btn-select-you-org').addEventListener('click', () => {
+
+  document.getElementById('btn-select-you-org').addEventListener('click', () => {
     PERSPECTIVES.forEach((p) => {
       const keep = p.id === 'insideOut' || p.id === 'leadership';
       state.selectedLenses[p.id] = keep;
@@ -1354,19 +1282,19 @@
     renderStage();
   });
 
-  document.getElementById('btn-go-to-qualities').addEventListener('click', () => {
-    state.stage = 'qualities';
+  document.getElementById('btn-go-to-factors').addEventListener('click', () => {
+    state.stage = 'factors';
     saveState();
     renderStage();
   });
 
-  btnPrevQuality.addEventListener('click', () => {
-    if (state.activeQualityIndex > 0) {
-      const prevName = QUALITIES[state.activeQualityIndex].name;
-      state.activeQualityIndex -= 1;
+  btnPrevFactor.addEventListener('click', () => {
+    if (state.activeFactorIndex > 0) {
+      const prevName = FACTORS[state.activeFactorIndex].name;
+      state.activeFactorIndex -= 1;
       saveState();
-      renderQualityTabs();
-      renderActiveQuality(prevName);
+      renderFactorTabs();
+      renderActiveFactor(prevName);
     } else {
       state.stage = 'lenses';
       saveState();
@@ -1374,23 +1302,23 @@
     }
   });
 
-  btnNextQuality.addEventListener('click', () => {
-    const currentQuality = QUALITIES[state.activeQualityIndex];
-    state.completedQualities[currentQuality.id] = true;
-    if (state.activeQualityIndex < QUALITIES.length - 1) {
-      state.activeQualityIndex += 1;
+  btnNextFactor.addEventListener('click', () => {
+    const currentFactor = FACTORS[state.activeFactorIndex];
+    state.completedFactors[currentFactor.id] = true;
+    if (state.activeFactorIndex < FACTORS.length - 1) {
+      state.activeFactorIndex += 1;
       saveState();
-      renderQualityTabs();
-      renderActiveQuality(currentQuality.name);
+      renderFactorTabs();
+      renderActiveFactor(currentFactor.name);
     } else {
       saveState();
       showCompletionScreen();
     }
   });
 
-  document.getElementById('btn-back-to-last-quality').addEventListener('click', () => {
-    state.activeQualityIndex = QUALITIES.length - 1;
-    state.stage = 'qualities';
+  document.getElementById('btn-back-to-last-factor').addEventListener('click', () => {
+    state.activeFactorIndex = FACTORS.length - 1;
+    state.stage = 'factors';
     saveState();
     renderStage();
   });
@@ -1408,7 +1336,7 @@
   });
 
   document.getElementById('btn-edit-scores').addEventListener('click', () => {
-    state.stage = 'qualities';
+    state.stage = 'factors';
     saveState();
     renderStage();
   });
