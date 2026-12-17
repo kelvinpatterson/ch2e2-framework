@@ -1,5 +1,17 @@
 (function () {
-  const STORAGE_KEY = 'ch2e2_checkin_state_v8';
+  const STORAGE_KEY = 'ch2e2-final-5files';
+  const LEGACY_STORAGE_KEYS = [
+    'ch2e2_strict_structure',
+    'ch2e2_checkin_state_v8',
+    'ch2e2_checkin_state_v7',
+    'ch2e2_checkin_state_v6',
+    'ch2e2_checkin_state_v5',
+    'ch2e2_checkin_state_v4',
+    'ch2e2_checkin_state_v3',
+    'ch2e2_checkin_state_v2',
+    'ch2e2_checkin_state_v1',
+    'ch2e2_checkin_state',
+  ];
   const COMPACT_ENTER_Y = 80;
   const COMPACT_EXIT_Y = 24;
 
@@ -168,44 +180,76 @@
     };
   }
 
-  let state = createDefaultState();
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && parsed.scores) {
-        // Automatic legacy state migration
-        const migratedIndex =
-          typeof parsed.activeQualityIndex === 'number'
-            ? parsed.activeQualityIndex
-            : typeof parsed.activeFactorIndex === 'number'
-            ? parsed.activeFactorIndex
-            : 0;
-        const migratedCompleted =
-          parsed.completedQualities && typeof parsed.completedQualities === 'object'
-            ? parsed.completedQualities
-            : parsed.completedFactors && typeof parsed.completedFactors === 'object'
-            ? parsed.completedFactors
-            : {};
-        state = {
-          ...createDefaultState(),
-          ...parsed,
-          activeQualityIndex: Math.max(0, Math.min(FACTORS.length - 1, migratedIndex)),
-          completedQualities: { ...migratedCompleted },
-          selectedLenses: {
-            ...createDefaultState().selectedLenses,
-            ...(parsed.selectedLenses || {}),
-          },
-          visiblePerspectives: {
-            ...createDefaultState().visiblePerspectives,
-            ...(parsed.visiblePerspectives || {}),
-          },
-        };
-        delete state.activeQualityIndex;
-        delete state.completedQualities;
+  function loadAndMigrateState() {
+    const defaults = createDefaultState();
+    try {
+      let raw = localStorage.getItem(STORAGE_KEY);
+      let migratedFromLegacy = false;
+
+      if (!raw) {
+        for (const legacyKey of LEGACY_STORAGE_KEYS) {
+          const candidate = localStorage.getItem(legacyKey);
+          if (candidate) {
+            raw = candidate;
+            migratedFromLegacy = true;
+            break;
+          }
+        }
       }
+
+      if (!raw) return defaults;
+
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.scores) return defaults;
+
+      const migratedIndex =
+        typeof parsed.activeQualityIndex === 'number'
+          ? parsed.activeQualityIndex
+          : typeof parsed.activeFactorIndex === 'number'
+          ? parsed.activeFactorIndex
+          : 0;
+
+      const migratedCompleted =
+        parsed.completedQualities && typeof parsed.completedQualities === 'object'
+          ? parsed.completedQualities
+          : parsed.completedFactors && typeof parsed.completedFactors === 'object'
+          ? parsed.completedFactors
+          : {};
+
+      const merged = {
+        ...defaults,
+        ...parsed,
+        activeQualityIndex: Math.max(0, Math.min(FACTORS.length - 1, migratedIndex)),
+        completedQualities: { ...migratedCompleted },
+        selectedLenses: {
+          ...defaults.selectedLenses,
+          ...(parsed.selectedLenses || {}),
+        },
+        visiblePerspectives: {
+          ...defaults.visiblePerspectives,
+          ...(parsed.visiblePerspectives || {}),
+        },
+      };
+
+      // Remove deprecated legacy keys from the normalized state object
+      delete merged.activeFactorIndex;
+      delete merged.completedFactors;
+
+      if (
+        migratedFromLegacy ||
+        typeof parsed.activeFactorIndex === 'number' ||
+        (parsed.completedFactors && !parsed.completedQualities)
+      ) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+      }
+
+      return merged;
+    } catch (e) {
+      return defaults;
     }
-  } catch (e) {}
+  }
+
+  let state = loadAndMigrateState();
 
   function saveState() {
     try {
@@ -222,10 +266,9 @@
   const appHeader = document.getElementById('app-header');
   const appHeaderProgressStrip = document.getElementById('app-header-progress-strip');
   const appFooter = document.getElementById('app-footer');
-  const appCollapsedShellBar = document.getElementById('app-collapsed-shell-bar');
   const btnToggleAppShell = document.getElementById('btn-toggle-app-shell');
-  const btnExpandAppShellFloating = document.getElementById('btn-expand-app-shell-floating');
   const wizardProgressBar = document.getElementById('app-header-progress-wrap');
+
   const stageWelcome = document.getElementById('stage-welcome');
   const stageLenses = document.getElementById('stage-lenses');
   const stageFactors = document.getElementById('stage-factors');
@@ -234,6 +277,7 @@
 
   const contextInput = document.getElementById('context-input');
   const step1LensGrid = document.getElementById('step1-lens-grid');
+
   const factorTabsEl = document.getElementById('factor-tabs');
   const activeFactorCard = document.getElementById('active-factor-card');
   const factorStepBadge = document.getElementById('factor-step-badge');
@@ -270,8 +314,8 @@
   const btnAccordionToggle = document.getElementById('btn-accordion-toggle');
   const accordionChevron = document.getElementById('accordion-chevron');
   const accordionLabel = document.getElementById('accordion-label');
-  const toastBanner = document.getElementById('toast-banner');
 
+  const toastBanner = document.getElementById('toast-banner');
   const pdfModal = document.getElementById('pdf-preview-modal');
   const pdfModalBody = document.getElementById('pdf-modal-body');
 
@@ -297,15 +341,9 @@
     if (appFooter) {
       appFooter.classList.toggle('is-collapsed', state.shellCollapsed);
     }
-    if (appCollapsedShellBar) {
-      appCollapsedShellBar.classList.toggle('hidden', !state.shellCollapsed);
-    }
     if (btnToggleAppShell) {
       btnToggleAppShell.setAttribute('aria-expanded', String(!state.shellCollapsed));
-      btnToggleAppShell.textContent = state.shellCollapsed ? 'Expand Shell' : 'Collapse Shell';
-    }
-    if (btnExpandAppShellFloating) {
-      btnExpandAppShellFloating.setAttribute('aria-expanded', String(!state.shellCollapsed));
+      btnToggleAppShell.textContent = state.shellCollapsed ? 'Full View' : 'Compact View';
     }
 
     if (state.shellCollapsed && isHeaderCompact && appHeader) {
@@ -316,12 +354,9 @@
     }
 
     syncHeaderToken();
+
     if (notify) {
-      showToast(
-        state.shellCollapsed
-          ? 'Shell collapsed for extra vertical screen space'
-          : 'Shell expanded'
-      );
+      showToast(state.shellCollapsed ? 'Switched to Compact View' : 'Switched to Full View');
     }
   }
 
@@ -345,12 +380,6 @@
     });
   }
 
-  if (btnExpandAppShellFloating) {
-    btnExpandAppShellFloating.addEventListener('click', () => {
-      applyShellCollapseState(false, true);
-    });
-  }
-
   window.addEventListener('scroll', () => {
     if (!scrollTicking) {
       scrollTicking = true;
@@ -367,12 +396,14 @@
       renderPentadChart();
     }
   }, { passive: true });
+
   window.addEventListener('orientationchange', () => setTimeout(() => {
     syncHeaderToken();
     if (state.stage === 'results') {
       renderPentadChart();
     }
   }, 120), { passive: true });
+
   if (appHeader && 'ResizeObserver' in window) {
     new ResizeObserver(syncHeaderToken).observe(appHeader);
   }
@@ -409,12 +440,11 @@
   function renderWizardProgress() {
     const steps = [
       { id: 'welcome', label: '0. Welcome' },
-      { id: 'lenses', label: '1. Lenses' },
+      { id: 'lenses', label: '1. Viewpoints' },
       { id: 'factors', label: '2. 5 Qualities' },
       { id: 'results', label: '3. Results' },
     ];
     const currentIdx = steps.findIndex((s) => s.id === state.stage);
-
     wizardProgressBar.innerHTML = steps
       .map((s, idx) => {
         const isCurrent = s.id === state.stage;
@@ -543,7 +573,6 @@
       const isDone = !!state.completedQualities[f.id];
       const sum = activeLenses.reduce((acc, p) => acc + state.scores[f.id][p.id], 0);
       const avg = (sum / activeLenses.length).toFixed(1);
-
       return `
         <button
           type="button"
@@ -626,7 +655,6 @@
                 ${val} / 5
               </div>
             </div>
-
             <div class="mt-3 flex items-center gap-3">
               <span class="text-[11px] font-mono-num text-[#4a4f57]">1</span>
               <input
@@ -660,7 +688,7 @@
     });
 
     btnPrevFactor.textContent =
-      state.activeQualityIndex === 0 ? '← Back to Lenses' : '← Previous Quality';
+      state.activeQualityIndex === 0 ? '← Back to Viewpoints' : '← Previous Quality';
     btnNextFactor.textContent =
       state.activeQualityIndex === FACTORS.length - 1
         ? 'Finish 5 Qualities →'
@@ -675,7 +703,6 @@
       frameMapView.classList.remove('hidden');
       frameTableView.classList.remove('hidden');
       pinNoticeBanner.classList.remove('hidden');
-
       primaryCardTitle.textContent = 'Your Alignment Map & Numbers';
       primaryCardDesc.textContent =
         'Table is pinned below the map so you can compare shapes and scores together.';
@@ -698,7 +725,6 @@
       accordionLabel.textContent = 'Collapse Numbers Table Below Map';
     } else {
       pinNoticeBanner.classList.add('hidden');
-
       if (isFlipped) {
         frameMapView.classList.add('hidden');
         frameTableView.classList.remove('hidden');
@@ -844,7 +870,6 @@
         const pt = polarToCartesian(idx, r);
         return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
       }).join(' ');
-
       svgParts.push(`
         <polygon
           points="${ringPoints}"
@@ -913,13 +938,11 @@
 
     activeLenses.forEach((p) => {
       if (!state.visiblePerspectives[p.id]) return;
-
       const coords = FACTORS.map((f, idx) => {
         const score = state.scores[f.id][p.id];
         const radius = (score / 5) * baseMaxRadius * f.weight;
         return polarToCartesian(idx, radius);
       });
-
       const pointsAttr = coords.map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(' ');
 
       svgParts.push(`
@@ -931,7 +954,6 @@
           stroke-linejoin="round"
         />
       `);
-
       coords.forEach((pt) => {
         svgParts.push(`
           <circle
@@ -1251,7 +1273,7 @@
         const { factor, scores, spread } = item;
         return `
           <tr class="border-b border-[#e5e3dc]">
-            <td class="py-2 pr-2 font-semibold text-[#111315]">${factor.name}</td>
+            <td class="py-2 pr-2 font-semibold text-[#111315]">${factor.name}${factor.isAnchor ? ' <span class="text-[10px] text-[#b45309]">(1.5×)</span>' : ''}</td>
             ${diag.activeLenses
               .map((p) => `<td class="py-2 px-2 text-center font-mono-num">${scores[p.id]} / 5</td>`)
               .join('')}
@@ -1445,7 +1467,6 @@
       showToast('Use your browser or device share/print menu to save PDF');
     }
   });
-
   document.getElementById('btn-modal-close').addEventListener('click', closePdfPreviewModal);
   document.getElementById('btn-modal-download-rtf').addEventListener('click', downloadWordRtf);
   pdfModal.addEventListener('click', (e) => {
@@ -1464,10 +1485,8 @@
 
   document.getElementById('btn-print').addEventListener('click', handlePrintPdfAction);
   document.getElementById('btn-results-print').addEventListener('click', handlePrintPdfAction);
-
   document.getElementById('btn-doc').addEventListener('click', downloadWordRtf);
   document.getElementById('btn-results-doc').addEventListener('click', downloadWordRtf);
-
   document.getElementById('btn-copy').addEventListener('click', triggerCopySummary);
   document.getElementById('btn-results-copy').addEventListener('click', triggerCopySummary);
 
