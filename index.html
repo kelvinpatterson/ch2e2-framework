@@ -17,7 +17,6 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <!-- Extracted Styles -->
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body class="min-h-screen flex flex-col">
@@ -42,7 +41,7 @@
           aria-controls="site-header-nav"
           class="hidden px-3 py-1.5 rounded-full text-xs font-semibold text-[#111315] hover:bg-[#f1efe9] bg-[#f8f7f4] border border-[#d4d1c7] transition cursor-pointer shrink-0 whitespace-nowrap"
         >
-          Expand Header
+          Full View
         </button>
       </div>
 
@@ -77,7 +76,7 @@
             aria-controls="site-header-nav"
             class="px-3 py-1.5 rounded-full text-xs font-semibold text-[#4a4f57] hover:text-[#111315] bg-[#f8f7f4] hover:bg-[#f1efe9] border border-[#e2e0d8] transition cursor-pointer shrink-0 whitespace-nowrap"
           >
-            Collapse Header
+            Compact View
           </button>
         </div>
       </nav>
@@ -117,7 +116,7 @@
             <li class="flex items-start gap-2.5">
               <span class="mt-1.5 w-2 h-2 rounded-full bg-[#111315] shrink-0"></span>
               <span>
-                <strong class="text-[#111315]">Friendship Lens:</strong> Using five everyday qualities of strong working relationships—Cooperation, Honour, Harmony, Endurance, and Enthusiasm—to spot where trust or effort is breaking down.
+                <strong class="text-[#111315]">Friendship Viewpoint:</strong> Using five everyday qualities of strong working relationships—Cooperation, Honour, Harmony, Endurance, and Enthusiasm—to spot where trust or effort is breaking down.
               </span>
             </li>
             <li class="flex items-start gap-2.5">
@@ -213,7 +212,7 @@
         <ul class="space-y-2.5 text-xs sm:text-sm text-[#4a4f57] leading-relaxed">
           <li class="flex items-start gap-2.5">
             <span class="mt-1.5 w-2 h-2 rounded-full bg-[#111315] shrink-0"></span>
-            <span><strong class="text-[#111315]">Show where work is getting stuck:</strong> Point to specific handoffs, rushed timelines, or conflicting priorities instead of carrying the frustration alone.</span>
+            <span><strong class="text-[#111315]">Show where work is getting stuck:</strong> Point to specific shared steps, rushed timelines, or conflicting priorities instead of carrying the frustration alone.</span>
           </li>
           <li class="flex items-start gap-2.5">
             <span class="mt-1.5 w-2 h-2 rounded-full bg-[#111315] shrink-0"></span>
@@ -394,7 +393,7 @@
                 </span>
               </div>
               <h3 class="text-sm sm:text-base font-bold text-[#111315] mb-1">
-                Beyond the Persona Prompt: A Functional Lens for Prompt Architecture
+                Beyond the Persona Prompt: A Functional Framework for Prompt Architecture
               </h3>
               <p class="text-xs sm:text-sm text-[#4a4f57] leading-relaxed">
                 Looking past surface persona labels to how <strong class="font-semibold text-[#111315]">Identity</strong>, <strong class="font-semibold text-[#111315]">Methodology</strong>, and <strong class="font-semibold text-[#111315]">Assurance</strong> guide real analysis, process, and verification in AI workflows.
@@ -422,40 +421,42 @@
 
   <!-- Footer -->
   <footer class="border-t border-[#e2e0d8] bg-white mt-auto min-h-[48vh]">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#4a4f57]">
-      <div class="flex flex-wrap items-center gap-2">
-        <span>CH²E² (pronounced “Chi”) · Engagement Through Friendship Framework</span>
-        <span aria-hidden="true">·</span>
-        <span>Connect:</span>
-        <a
-          href="https://www.linkedin.com/in/kelvin-patterson-81866a20?utm_source=share_via&utm_content=profile&utm_medium=member_android"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Kelvin Patterson on LinkedIn (opens in a new tab)"
-          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#f8f7f4] hover:bg-[#efede6] text-[#111315] font-semibold border border-[#d4d1c7] transition"
-        >
-          <span>LinkedIn</span>
-          <span aria-hidden="true">↗</span>
-        </a>
-        <a
-          href="https://share.google/hAnmH3yJrbZirEubz"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Kelvin Patterson on Behance (opens in a new tab)"
-          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#f8f7f4] hover:bg-[#efede6] text-[#111315] font-semibold border border-[#d4d1c7] transition"
-        >
-          <span>Behance</span>
-          <span aria-hidden="true">↗</span>
-        </a>
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#4a4f57]">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+        <p>CH²E² (pronounced “Chi”) · Engagement Through Friendship Framework</p>
+        <div class="flex items-center gap-2">
+          <a
+            href="https://www.linkedin.com/in/kelvin-patterson-81866a20?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_android"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-social-badge="linkedin"
+            aria-label="LinkedIn profile"
+            class="social-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#e2e0d8] bg-[#f8f7f4] text-[#111315] font-semibold hover:bg-[#efede6] transition"
+          >
+            <span class="social-icon-slot" aria-hidden="true"></span>
+            <span>LinkedIn</span>
+          </a>
+          <a
+            href="https://share.google/hAnmH3yJrbZirEubz"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-social-badge="behance"
+            aria-label="Behance portfolio"
+            class="social-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#e2e0d8] bg-[#f8f7f4] text-[#111315] font-semibold hover:bg-[#efede6] transition"
+          >
+            <span class="social-icon-slot" aria-hidden="true"></span>
+            <span>Behance</span>
+          </a>
+        </div>
       </div>
-      <div class="flex items-center gap-4">
+      <div class="flex items-center gap-4 shrink-0">
         <a href="#top" class="hover:text-[#111315] transition">Back to top ↑</a>
         <a href="./app.html" class="font-semibold text-[#111315] hover:underline">Start Your 3-Minute Check-In →</a>
       </div>
     </div>
   </footer>
 
-  <!-- Extracted Navigation Script -->
+  <!-- Smooth Scroll, Collapsible Header, Social Icons & Active Section Navigation Script -->
   <script src="./js/index.js"></script>
 </body>
 </html>
