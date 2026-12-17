@@ -272,6 +272,7 @@
   const qualityAnchorBadge = document.getElementById('quality-anchor-badge');
   const qualityTitle = document.getElementById('quality-title');
   const qualitySubtitle = document.getElementById('quality-subtitle');
+  const qualityTopCue = document.getElementById('quality-top-cue');
   const qualityStepCue = document.getElementById('quality-step-cue');
   const perspectivesContainer = document.getElementById('perspectives-container');
   const btnPrevQuality = document.getElementById('btn-prev-quality');
@@ -612,13 +613,21 @@
       qualityAnchorBadge.classList.add('hidden');
     }
 
+    if (qualityTopCue) {
+      qualityTopCue.textContent = `Quality ${state.activeQualityIndex + 1} of ${QUALITIES.length} · Rate each selected lens below, then tap Next Quality.`;
+    }
+
     if (justCompletedName) {
-      qualityStepCue.textContent = `✓ Completed ${justCompletedName} — Now on ${quality.name} (${state.activeQualityIndex + 1} of ${QUALITIES.length})`;
+      if (qualityStepCue) {
+        qualityStepCue.textContent = `✓ Completed ${justCompletedName} — Now on ${quality.name} (${state.activeQualityIndex + 1} of ${QUALITIES.length})`;
+        qualityStepCue.classList.remove('hidden');
+      }
       activeQualityCard.classList.remove('factor-card-flash');
       void activeQualityCard.offsetWidth;
       activeQualityCard.classList.add('factor-card-flash');
-    } else {
-      qualityStepCue.textContent = `Quality ${state.activeQualityIndex + 1} of ${QUALITIES.length} · Rate each selected lens below, then tap Next Quality.`;
+    } else if (qualityStepCue) {
+      qualityStepCue.textContent = '';
+      qualityStepCue.classList.add('hidden');
     }
 
     perspectivesContainer.innerHTML = activeCircles
