@@ -3,84 +3,1226 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CH²E² Check-In Workspace</title>
-  <link rel="stylesheet" href="css/styles.css" />
+  <title>CH²E² (pronounced “Chi”) Check-In</title>
+  <!-- Tailwind CSS for clean, responsive layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <!-- Extracted Styles -->
+  <link rel="stylesheet" href="./css/styles.css" />
+  <style>
+    .hidden {
+      display: none !important;
+    }
+    .is-collapsed {
+      display: none !important;
+    }
+  </style>
 </head>
-<body class="page-app">
-  <header id="app-header" class="site-header">
-    <div id="app-header-main" class="container header-inner">
-      <a href="index.html" class="brand-mark">
-        <span class="brand-glyph">CH²E²</span>
-        <span id="app-header-tagline" class="brand-subtitle">Values-Alignment Check-In</span>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header Bar -->
+  <header id="app-header" class="bg-white border-b border-[#e2e0d8] sticky top-0 z-30 no-print">
+    <div id="app-header-main" class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2 sm:gap-2.5 group min-w-0 flex-1 sm:flex-initial">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold tracking-wide bg-[#111315] text-white shrink-0">
+          CH²E²
+        </span>
+        <span style="font-size: clamp(0.6875rem, 1.9vw, 0.875rem);" class="font-medium tracking-tight leading-snug text-[#4a4f57] group-hover:text-[#111315] transition">
+          (pronounced “Chi”) — <h1 class="inline font-bold text-[#111315]">Check-In</h1><span id="app-header-tagline"> for seeing whether stated values match how work gets done day to day across work, projects, duties, and responsibilities.</span>
+        </span>
       </a>
-      <nav class="header-actions" aria-label="Workspace Controls">
-        <button id="btn-toggle-app-shell" type="button" class="btn btn-ghost" aria-pressed="false">Compact View</button>
-        <button id="btn-reset-state" type="button" class="btn btn-secondary">Reset Check-In</button>
-      </nav>
+
+      <!-- Action Toolbar -->
+      <div class="flex flex-wrap items-center gap-2">
+        <a
+          href="./index.html"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#111315] bg-[#f8f7f4] hover:bg-[#efede6] border border-[#e2e0d8] transition"
+        >
+          ← About CH²E²
+        </a>
+        <button
+          id="btn-reset"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#4a4f57] bg-[#f4f3ef] hover:bg-[#e9e7e0] border border-[#e2e0d8] transition cursor-pointer"
+        >
+          Start Over
+        </button>
+        <button
+          id="btn-print"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#111315] bg-white hover:bg-[#f4f3ef] border border-[#d4d1c7] transition cursor-pointer"
+        >
+          Print / PDF
+        </button>
+        <button
+          id="btn-doc"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#111315] bg-white hover:bg-[#f4f3ef] border border-[#d4d1c7] transition cursor-pointer"
+        >
+          Word (.rtf)
+        </button>
+        <button
+          id="btn-copy"
+          type="button"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#111315] hover:bg-[#2a2e33] transition shadow-sm cursor-pointer"
+        >
+          Copy Summary
+        </button>
+        <button
+          id="btn-toggle-app-shell"
+          type="button"
+          aria-expanded="true"
+          aria-controls="app-header-progress-wrap app-footer"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#111315] bg-[#f8f7f4] hover:bg-[#efede6] border border-[#d4d1c7] transition cursor-pointer shrink-0 whitespace-nowrap"
+        >
+          Collapse Shell
+        </button>
+      </div>
     </div>
-    <div id="app-header-progress-wrap" class="container"></div>
+
+    <!-- Step Progress Bar -->
+    <div id="app-header-progress-strip" class="bg-[#faf9f6] border-t border-[#eceae2]">
+      <div id="app-header-progress-wrap" class="max-w-4xl mx-auto px-4 sm:px-6 py-2 grid grid-cols-4 gap-1.5 transition-all"></div>
+    </div>
   </header>
 
-  <main id="app-shell" class="container app-main">
-    <section id="before-checkin-panel" class="card before-checkin-card" aria-label="Before Check-In">
-      <div class="eyebrow">Before Check-In</div>
-      <h2>Settle into your observer seat before rating</h2>
-      <p>
-        Reflect from where you sit—personally, within your team, within your department, and within your organization—across everyday work, projects, duties, and responsibilities.
-      </p>
-      <div class="before-checkin-actions">
-        <button id="btn-begin-checkin" type="button" class="btn btn-primary">Begin Check-In</button>
-      </div>
-    </section>
+  <!-- Toast Notification Banner -->
+  <div
+    id="toast-banner"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 hidden bg-[#111315] text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-white/10 max-w-md"
+  ></div>
 
-    <aside class="quality-nav" aria-label="Qualities">
-      <div id="quality-tabs" class="quality-tab-list"></div>
-    </aside>
+  <!-- Print-Only Header -->
+  <div class="hidden print-only max-w-4xl mx-auto px-6 pt-6 pb-2 border-b border-gray-300">
+    <h1 class="text-2xl font-extrabold">CH²E² (pronounced “Chi”) Check-In Report</h1>
+    <p class="text-xs text-gray-600 mt-1" id="print-timestamp"></p>
+  </div>
 
-    <section class="workspace-panel">
-      <div id="active-quality-panel" class="card"></div>
-
-      <div id="quality-step-cue" class="step-cue" aria-live="polite"></div>
-
-      <div class="step-controls">
-        <button id="btn-prev-quality" type="button" class="btn btn-secondary">Previous Quality</button>
-        <button id="btn-next-quality" type="button" class="btn btn-primary">Next Quality</button>
-      </div>
-
-      <section class="report-section" aria-label="Diagnostic Report and Pentad Map">
-        <div class="report-toolbar">
-          <h2>Diagnostic Report &amp; Pentad Map</h2>
-          <div class="export-actions">
-            <button id="btn-copy-report" type="button" class="btn btn-secondary">Copy Plain Text</button>
-            <button id="btn-export-rtf" type="button" class="btn btn-secondary">Download RTF</button>
-            <button id="btn-preview-pdf" type="button" class="btn btn-primary">Preview PDF</button>
-          </div>
+  <!-- Print / Save PDF Preview Modal -->
+  <div
+    id="pdf-preview-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pdf-modal-title"
+    class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto no-print"
+  >
+    <div class="max-w-3xl mx-auto bg-white border border-[#e2e0d8] rounded-3xl shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 sm:px-7 py-4 bg-[#faf9f6] border-b border-[#e2e0d8] flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#15803d]">
+            PDF &amp; Print Preview
+          </span>
+          <h2 id="pdf-modal-title" class="text-lg sm:text-xl font-extrabold text-[#111315]">
+            CH²E² (pronounced “Chi”) Check-In Report
+          </h2>
         </div>
-
-        <div id="pentad-map-frame" class="p-6 pentad-frame">
-          <svg id="pentad-svg" viewBox="0 0 560 440" width="100%" height="440" role="img" aria-label="CH²E² Five-Quality Pentad Map"></svg>
-        </div>
-
-        <div id="diagnostic-cards" class="diagnostic-cards-grid"></div>
-
-        <pre id="plain-text-report" class="plain-text-box"></pre>
-      </section>
-    </section>
-  </main>
-
-  <div id="pdf-preview-modal" class="modal-backdrop" hidden aria-modal="true" role="dialog" aria-labelledby="pdf-modal-title">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="pdf-modal-title">CH²E² Report Preview</h3>
-        <div class="modal-actions">
-          <button id="btn-print-pdf" type="button" class="btn btn-primary">Print / Save PDF</button>
-          <button id="btn-close-pdf" type="button" class="btn btn-secondary">Close</button>
+        <div class="flex items-center gap-2">
+          <button
+            id="btn-modal-print-now"
+            type="button"
+            class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-white bg-[#111315] hover:bg-[#2a2e33] transition cursor-pointer shadow-sm"
+          >
+            Print / Save as PDF
+          </button>
+          <button
+            id="btn-modal-close"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#111315] bg-white hover:bg-[#efede6] border border-[#d4d1c7] transition cursor-pointer"
+          >
+            Close
+          </button>
         </div>
       </div>
-      <div id="pdf-preview-body" class="modal-body"></div>
+
+      <div id="pdf-modal-body" class="p-5 sm:p-7 space-y-5 max-h-[75vh] overflow-y-auto text-sm text-[#111315]"></div>
+
+      <div class="px-5 sm:px-7 py-3.5 bg-[#faf9f6] border-t border-[#e2e0d8] flex flex-wrap items-center justify-between gap-2 text-xs text-[#4a4f57]">
+        <span>Tip: On GitHub Pages or a full browser tab, <strong>Print / Save as PDF</strong> opens your system print/PDF save dialog. You can also download Word (.rtf) anytime.</span>
+        <button
+          id="btn-modal-download-rtf"
+          type="button"
+          class="font-bold text-[#111315] underline cursor-pointer"
+        >
+          Download Word (.rtf)
+        </button>
+      </div>
     </div>
   </div>
 
-  <script src="js/app.js"></script>
+  <!-- Main Wizard Container -->
+  <main id="top" class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 min-w-0">
+
+    <!-- STAGE 0: WELCOME / START HERE -->
+    <section id="stage-welcome" class="bg-white border border-[#e2e0d8] rounded-3xl p-6 sm:p-9 shadow-sm space-y-6 no-print">
+      <div class="space-y-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f8f7f4] border border-[#e2e0d8] text-xs font-bold text-[#111315]">
+          <span>Start Here · CH²E² (pronounced “Chi”)</span>
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#111315] leading-tight">
+          Welcome to Your CH²E² Check-In
+        </h2>
+        <p class="text-base sm:text-lg text-[#32363c] leading-relaxed">
+          From where you sit—personally, within your team, within your department, and within your organization—<strong>CH²E²</strong> (pronounced “Chi”) helps you see whether stated values match how work gets done day to day across work, projects, duties, and responsibilities.
+        </p>
+        <p class="text-xs sm:text-sm text-[#4a4f57] leading-relaxed bg-[#f8f7f4] border border-[#e2e0d8] rounded-2xl p-4">
+          <strong class="text-[#111315]">What CH²E² covers:</strong> Five everyday qualities across work, projects, duties, and responsibilities—<strong>Cooperation</strong>, <strong>Honour</strong> (1.5× priority weight), <strong>Harmony</strong>, <strong>Endurance</strong> (1.5× priority weight), and <strong>Enthusiasm</strong>.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 border-t border-[#e2e0d8] pt-4">
+        <div class="bg-[#faf9f6] border border-[#e2e0d8] rounded-xl px-3.5 py-2.5 flex items-center gap-2.5">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-[#111315] text-white text-xs font-extrabold flex items-center justify-center">1</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-[#111315]">Pick Your Vantage Points</div>
+            <div class="text-[11px] text-[#4a4f57] truncate">Personally, team, dept, or org</div>
+          </div>
+        </div>
+        <div class="bg-[#faf9f6] border border-[#e2e0d8] rounded-xl px-3.5 py-2.5 flex items-center gap-2.5">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-[#111315] text-white text-xs font-extrabold flex items-center justify-center">2</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-[#111315]">Rate 5 Qualities</div>
+            <div class="text-[11px] text-[#4a4f57] truncate">1–5 alignment check</div>
+          </div>
+        </div>
+        <div class="bg-[#faf9f6] border border-[#e2e0d8] rounded-xl px-3.5 py-2.5 flex items-center gap-2.5">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-[#111315] text-white text-xs font-extrabold flex items-center justify-center">3</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-[#111315]">See Map &amp; 2-Week Habit</div>
+            <div class="text-[11px] text-[#4a4f57] truncate">Spot strain &amp; try a 2-week test</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-[#f8f7f4] border border-[#e2e0d8] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <label for="context-input" class="text-xs font-bold uppercase tracking-wider text-[#111315] block">
+            What work, projects, duties, or responsibilities are you checking in on? (Optional)
+          </label>
+          <p class="text-xs text-[#4a4f57] mt-0.5">
+            e.g., Shared Handoffs, Weekly Deliverables, or Ongoing Duties
+          </p>
+        </div>
+        <input
+          id="context-input"
+          type="text"
+          placeholder="Name a workflow, project, or duty..."
+          class="w-full sm:w-72 px-3.5 py-2.5 text-sm bg-white border border-[#d4d1c7] rounded-xl focus:outline-none focus:border-[#111315] transition"
+        />
+      </div>
+
+      <div class="pt-2 flex items-center justify-end">
+        <button
+          id="btn-start-checkin"
+          type="button"
+          class="w-full sm:w-auto px-7 py-3.5 rounded-full text-sm sm:text-base font-bold text-white bg-[#111315] hover:bg-[#262a2f] transition shadow-sm cursor-pointer"
+        >
+          Begin Check-In: Choose Your Vantage Points →
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 1: STEP 1 — SELECT VANTAGE POINTS -->
+    <section id="stage-lenses" class="hidden bg-white border border-[#e2e0d8] rounded-3xl p-6 sm:p-8 shadow-sm space-y-6 no-print">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-[#4a4f57]">
+          Step 1 of 3 · Choose Where You Sit
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#111315] mt-1">
+          Which Vantage Points Do You Want to Include?
+        </h2>
+        <p class="text-sm text-[#4a4f57] mt-2 leading-relaxed">
+          Select where you sit across your work, projects, duties, and responsibilities: personally, within your team, within your department, and within your organization.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="btn-select-all-lenses"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#f8f7f4] hover:bg-[#efede6] text-[#111315] border border-[#e2e0d8] transition cursor-pointer"
+        >
+          Select All 4 Vantage Points
+        </button>
+        <button
+          id="btn-select-you-org"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#f8f7f4] hover:bg-[#efede6] text-[#111315] border border-[#e2e0d8] transition cursor-pointer"
+        >
+          Personally vs. Organization
+        </button>
+      </div>
+
+      <div id="step1-lens-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+      <div class="pt-4 border-t border-[#e2e0d8] flex items-center justify-between gap-3">
+        <button
+          id="btn-back-to-welcome"
+          type="button"
+          class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#111315] bg-[#f4f3ef] hover:bg-[#e8e6de] transition cursor-pointer"
+        >
+          ← Back to Welcome
+        </button>
+        <button
+          id="btn-go-to-qualities"
+          type="button"
+          class="px-6 py-3 rounded-full text-xs sm:text-sm font-bold text-white bg-[#111315] hover:bg-[#262a2f] transition shadow-sm cursor-pointer"
+        >
+          Next: Rate the 5 Qualities →
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 2: STEP 2 — RATE THE 5 QUALITIES -->
+    <section id="stage-qualities" class="hidden space-y-5 no-print">
+      <div class="bg-white border border-[#e2e0d8] rounded-2xl p-4 sm:p-5 shadow-sm">
+        <span class="text-xs font-bold uppercase tracking-wider text-[#4a4f57]">
+          Step 2 of 3 · Rate the Five Qualities
+        </span>
+        <p class="text-xs sm:text-sm text-[#4a4f57] mt-1 leading-relaxed">
+          Honour and Endurance carry a 1.5× priority weight when spotting alignment strain across work, projects, duties, and responsibilities.
+        </p>
+
+        <div class="mt-4 grid grid-cols-5 gap-1.5" id="quality-tabs" role="tablist" aria-label="CH2E2 Qualities"></div>
+      </div>
+
+      <div id="active-quality-card" class="bg-white border border-[#e2e0d8] rounded-3xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="pb-4 border-b border-[#e2e0d8]">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="quality-step-badge" class="text-xs font-bold uppercase tracking-wider text-[#4a4f57]">
+              Quality 1 of 5
+            </span>
+            <span
+              id="quality-anchor-badge"
+              class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#fef3c7] text-[#92400e] border border-[#fde68a]"
+            >
+              Priority Weight · 1.5×
+            </span>
+          </div>
+          <h2 id="quality-title" class="text-2xl font-extrabold text-[#111315] mt-1">
+            Cooperation
+          </h2>
+          <p id="quality-subtitle" class="text-sm text-[#4a4f57] mt-1 leading-relaxed">
+            Working together as equals and sharing effort across everyday work, projects, duties, and responsibilities.
+          </p>
+        </div>
+
+        <div id="perspectives-container" class="space-y-4"></div>
+
+        <!-- #quality-step-cue placed below active quality rating controls and above Previous/Next controls -->
+        <div id="quality-step-cue" class="text-xs font-medium text-[#15803d] bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl px-3 py-2">
+          Quality 1 of 5 · Select a score (1–5) for each vantage point, then choose Previous or Next Quality.
+        </div>
+
+        <div class="pt-4 border-t border-[#e2e0d8] flex items-center justify-between gap-3">
+          <button
+            id="btn-prev-quality"
+            type="button"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#111315] bg-[#f4f3ef] hover:bg-[#e8e6de] transition cursor-pointer"
+          >
+            ← Previous
+          </button>
+
+          <button
+            id="btn-next-quality"
+            type="button"
+            class="px-6 py-3 rounded-full text-xs sm:text-sm font-bold text-white bg-[#111315] hover:bg-[#262a2f] transition shadow-sm cursor-pointer"
+          >
+            Next Quality →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 2.5: ALL 5 QUALITIES COMPLETE -->
+    <section id="stage-generating" class="hidden bg-white border border-[#e2e0d8] rounded-3xl p-8 sm:p-12 shadow-sm text-center space-y-5 no-print">
+      <div class="w-16 h-16 mx-auto rounded-full bg-[#15803d] text-white flex items-center justify-center font-extrabold text-xl shadow-sm">
+        ✓
+      </div>
+      <div class="space-y-2 max-w-md mx-auto">
+        <span class="text-xs font-bold uppercase tracking-wider text-[#15803d]">
+          All 5 Qualities Rated
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#111315]">
+          Your Check-In Is Ready to Map
+        </h2>
+        <p class="text-sm text-[#4a4f57] leading-relaxed">
+          You have rated Cooperation, Honour, Harmony, Endurance, and Enthusiasm across your selected vantage points.
+        </p>
+      </div>
+
+      <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button
+          id="btn-back-to-last-quality"
+          type="button"
+          class="w-full sm:w-auto px-5 py-3 rounded-xl text-xs sm:text-sm font-semibold text-[#111315] bg-[#f4f3ef] hover:bg-[#e8e6de] transition cursor-pointer"
+        >
+          ← Review Last Quality
+        </button>
+        <button
+          id="btn-view-my-results"
+          type="button"
+          class="w-full sm:w-auto px-7 py-3.5 rounded-full text-sm sm:text-base font-bold text-white bg-[#111315] hover:bg-[#262a2f] transition shadow-sm cursor-pointer"
+        >
+          View My Results →
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 3: STEP 3 — RESULTS -->
+    <section id="stage-results" class="hidden space-y-6 min-w-0">
+      <div class="bg-white border border-[#e2e0d8] rounded-3xl p-5 sm:p-7 shadow-sm print-card">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#15803d]">
+              Step 3 of 3 · Your Check-In Results
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#111315] mt-1">
+              Where Alignment and Strain Stand
+            </h2>
+            <p id="results-subtitle" class="text-xs sm:text-sm text-[#4a4f57] mt-1">
+              Observer view across work, projects, duties, and responsibilities with 1.5× priority weighting on Honour and Endurance.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <button
+              id="btn-edit-lenses"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#f8f7f4] hover:bg-[#efede6] text-[#111315] border border-[#e2e0d8] transition cursor-pointer"
+            >
+              Edit Vantage Points
+            </button>
+            <button
+              id="btn-edit-scores"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#f8f7f4] hover:bg-[#efede6] text-[#111315] border border-[#e2e0d8] transition cursor-pointer"
+            >
+              Adjust Scores
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRIMARY FRAME / CARD: MAP <-> NUMBERS FLIP + PIN CONTROL -->
+      <div id="pentad-map-card" class="bg-white border border-[#e2e0d8] rounded-3xl p-5 sm:p-7 shadow-sm print-card min-w-0">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#e2e0d8]">
+          <div class="min-w-0">
+            <h3 id="primary-card-title" class="text-lg font-extrabold text-[#111315]">
+              Your Alignment Pentad Map
+            </h3>
+            <p id="primary-card-desc" class="text-xs text-[#4a4f57] mt-0.5">
+              Compare how steady each quality feels across your selected vantage points.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 no-print shrink-0">
+            <button
+              id="btn-flip-view"
+              type="button"
+              aria-pressed="false"
+              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition cursor-pointer bg-[#f8f7f4] border-[#d4d1c7] text-[#111315] hover:bg-[#efede6]"
+            >
+              <span id="flip-label">Numbers Table</span>
+              <span id="flip-badge" class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#e6e3da] text-[#4a4f57]">
+                Show
+              </span>
+            </button>
+
+            <button
+              id="btn-pin-table"
+              type="button"
+              aria-pressed="false"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition cursor-pointer bg-white border-[#d4d1c7] text-[#111315] hover:bg-[#f4f3ef]"
+            >
+              <span id="pin-label">Pin Table Below</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4 no-print">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#4a4f57] mb-2">
+            Tap a Vantage Point to Show or Hide Its Layer:
+          </div>
+          <div id="legend-toggles" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- FRAME CONTENT: MAP VIEW (#pentad-map-frame keeps p-6 / 24px padding) -->
+        <div id="frame-map-view" class="mt-4 min-w-0 print-show-both">
+          <div id="pentad-map-frame" class="p-6 w-full min-w-0 flex items-center justify-center bg-[#faf9f6] border border-[#eceae2] rounded-2xl overflow-visible">
+            <svg
+              id="pentad-svg"
+              viewBox="0 0 560 440"
+              class="block w-full max-w-[460px] sm:max-w-[560px] lg:max-w-[620px] max-h-[72vh] h-auto select-none overflow-visible"
+              role="img"
+              aria-label="CH²E² Five-Quality Alignment Map"
+            ></svg>
+          </div>
+        </div>
+
+        <!-- FRAME CONTENT: NUMBERS TABLE VIEW -->
+        <div id="frame-table-view" class="hidden mt-4 pt-4 border-t border-[#e2e0d8] min-w-0 print-show-both">
+          <div class="overflow-x-auto bg-[#faf9f6] border border-[#e2e0d8] rounded-2xl p-3">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead id="score-matrix-head"></thead>
+              <tbody id="score-matrix-body" class="divide-y divide-[#e8e6de] font-mono-num"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PLAIN-LANGUAGE CHECK-IN REVIEW & TWO-WEEK HABIT -->
+      <div class="bg-white border border-[#e2e0d8] rounded-3xl p-5 sm:p-7 shadow-sm print-card space-y-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#4a4f57]">
+            Observer Review &amp; Two-Week Test Habit
+          </span>
+          <h3 class="text-xl font-extrabold text-[#111315] mt-1">
+            Your Check-In Review
+          </h3>
+        </div>
+
+        <div id="insights-container" class="space-y-3 text-xs sm:text-sm text-[#111315] leading-relaxed"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer id="app-footer" class="border-t border-[#e2e0d8] bg-white mt-auto no-print">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#4a4f57]">
+      <p>CH²E² (pronounced “Chi”) · Check whether stated values match how work gets done day to day</p>
+      <a href="./index.html" class="font-semibold text-[#111315] hover:underline">← About CH²E²</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "ch2e2_checkin_state_v8";
+
+      const VANTAGES = [
+        {
+          id: "personally",
+          label: "Personally",
+          shortLabel: "Personally",
+          desc: "From where you sit—personally—across your own work, projects, duties, and responsibilities.",
+          actorPhrase: "what you do personally"
+        },
+        {
+          id: "team",
+          label: "Within Your Team",
+          shortLabel: "Team",
+          desc: "From where you sit—within your team—across shared work, projects, duties, and responsibilities.",
+          actorPhrase: "what you do personally and what your team does or commits to"
+        },
+        {
+          id: "department",
+          label: "Within Your Department",
+          shortLabel: "Department",
+          desc: "From where you sit—within your department—across work, projects, duties, and responsibilities.",
+          actorPhrase: "what you do personally and what your department does or commits to"
+        },
+        {
+          id: "organization",
+          label: "Within Your Organization",
+          shortLabel: "Organization",
+          desc: "From where you sit—within your organization—across work, projects, duties, and responsibilities.",
+          actorPhrase: "what you do personally and what your organization does or commits to"
+        }
+      ];
+
+      const QUALITIES = [
+        {
+          id: "cooperation",
+          name: "Cooperation",
+          weight: 1.0,
+          summary: "Working together as equals and sharing effort across everyday work, projects, duties, and responsibilities.",
+          habitTitle: "10-minute shared-goal check before starting",
+          habitText:
+            "For the next two weeks, before starting shared work or projects, take 10 minutes to confirm who owns each step, what support is needed, and what done looks like. Check back in after two weeks to see if repeated back-and-forth drops."
+        },
+        {
+          id: "honour",
+          name: "Honour",
+          weight: 1.5,
+          summary: "Keeping commitments clear, reliable, and steady across duties and responsibilities.",
+          habitTitle: "3-minute commitment reset when dates or scope shift",
+          habitText:
+            "For the next two weeks, whenever a deadline or scope shifts on shared work or projects, take three minutes to name the change out loud, confirm who owns the next step, and agree on the updated date before moving on. Check back in after two weeks to see if expectations feel clearer."
+        },
+        {
+          id: "harmony",
+          name: "Harmony",
+          weight: 1.0,
+          summary: "Working through differences smoothly without letting unspoken strain build up.",
+          habitTitle: "Clear the air early",
+          habitText:
+            "Over the next two weeks, instead of letting a disagreement or unclear request sit unspoken until it turns into tension or a rigid rule, hold a 5-minute \"clear the air early\" check whenever different viewpoints appear. Name the exact sticking point, ask \"What would make this work smoothly across the work?\" and agree on one shared step before moving on. Check in again in two weeks to see if friction eased."
+        },
+        {
+          id: "endurance",
+          name: "Endurance",
+          weight: 1.5,
+          summary: "Sustaining steady pace and follow-through across ongoing duties and responsibilities over time.",
+          habitTitle: "Daily stopping point and request cap during busy stretches",
+          habitText:
+            "For the next two weeks, set a clear daily stopping point and cap non-urgent requests during peak work windows so ongoing projects and duties hold a sustainable pace. Check back in after two weeks to see if fatigue and late-cycle rushes ease."
+        },
+        {
+          id: "enthusiasm",
+          name: "Enthusiasm",
+          weight: 1.0,
+          summary: "Carrying genuine energy and care into daily work, projects, duties, and responsibilities.",
+          habitTitle: "Protect one block of meaningful work each week",
+          habitText:
+            "For the next two weeks, protect one focused block each week for meaningful work or projects and trim one low-value status check-in so energy stays grounded in real progress. Check back in after two weeks to see if daily momentum feels lighter."
+        }
+      ];
+
+      function createDefaultRatings() {
+        const ratings = {};
+        QUALITIES.forEach((q) => {
+          ratings[q.id] = { personally: 3, team: 3, department: 3, organization: 3 };
+        });
+        return ratings;
+      }
+
+      function createDefaultState() {
+        return {
+          stage: "welcome",
+          activeQualityIndex: 0,
+          selectedLenses: ["personally", "team", "department", "organization"],
+          visibleLayers: ["personally", "team", "department", "organization"],
+          contextNote: "",
+          shellExpanded: true,
+          tableViewActive: false,
+          tablePinnedBelow: false,
+          ratings: createDefaultRatings()
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const base = createDefaultState();
+          if (!parsed || typeof parsed !== "object") return base;
+
+          const validStages = ["welcome", "lenses", "qualities", "generating", "results"];
+          if (validStages.includes(parsed.stage)) base.stage = parsed.stage;
+          if (typeof parsed.activeQualityIndex === "number") {
+            base.activeQualityIndex = Math.max(0, Math.min(QUALITIES.length - 1, parsed.activeQualityIndex));
+          }
+          if (Array.isArray(parsed.selectedLenses) && parsed.selectedLenses.length > 0) {
+            base.selectedLenses = parsed.selectedLenses.filter((id) => VANTAGES.some((v) => v.id === id));
+            if (base.selectedLenses.length === 0) base.selectedLenses = ["personally"];
+          }
+          if (Array.isArray(parsed.visibleLayers)) {
+            base.visibleLayers = parsed.visibleLayers.filter((id) => VANTAGES.some((v) => v.id === id));
+          }
+          if (typeof parsed.contextNote === "string") base.contextNote = parsed.contextNote;
+          if (typeof parsed.shellExpanded === "boolean") base.shellExpanded = parsed.shellExpanded;
+          if (typeof parsed.tableViewActive === "boolean") base.tableViewActive = parsed.tableViewActive;
+          if (typeof parsed.tablePinnedBelow === "boolean") base.tablePinnedBelow = parsed.tablePinnedBelow;
+
+          QUALITIES.forEach((q) => {
+            const src = parsed.ratings && parsed.ratings[q.id] ? parsed.ratings[q.id] : {};
+            VANTAGES.forEach((v) => {
+              const num = Number(src[v.id]);
+              if (Number.isFinite(num) && num >= 1 && num <= 5) {
+                base.ratings[q.id][v.id] = num;
+              }
+            });
+          });
+          return base;
+        } catch (_) {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById("toast-banner");
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.remove("hidden");
+        clearTimeout(window.__ch2e2ToastTimer);
+        window.__ch2e2ToastTimer = setTimeout(() => {
+          toast.classList.add("hidden");
+        }, 2600);
+      }
+
+      function syncShell() {
+        const btn = document.getElementById("btn-toggle-app-shell");
+        const progressWrap = document.getElementById("app-header-progress-wrap");
+        const footer = document.getElementById("app-footer");
+        const expanded = Boolean(state.shellExpanded);
+
+        if (btn) {
+          btn.setAttribute("aria-expanded", String(expanded));
+          btn.textContent = expanded ? "Collapse Shell" : "Expand Shell";
+        }
+        if (progressWrap) {
+          progressWrap.classList.toggle("is-collapsed", !expanded);
+        }
+        if (footer) {
+          footer.classList.toggle("is-collapsed", !expanded);
+        }
+      }
+
+      function setStage(nextStage) {
+        state.stage = nextStage;
+        saveState();
+        render();
+      }
+
+      function renderStages() {
+        const stages = {
+          welcome: document.getElementById("stage-welcome"),
+          lenses: document.getElementById("stage-lenses"),
+          qualities: document.getElementById("stage-qualities"),
+          generating: document.getElementById("stage-generating"),
+          results: document.getElementById("stage-results")
+        };
+
+        Object.entries(stages).forEach(([key, el]) => {
+          if (!el) return;
+          el.classList.toggle("hidden", state.stage !== key);
+        });
+
+        const progressWrap = document.getElementById("app-header-progress-wrap");
+        if (progressWrap) {
+          const steps = [
+            { id: "welcome", label: "0. Start" },
+            { id: "lenses", label: "1. Vantage Points" },
+            { id: "qualities", label: "2. 5 Qualities" },
+            { id: "results", label: "3. Results" }
+          ];
+          const activeIdx =
+            state.stage === "welcome" ? 0 :
+            state.stage === "lenses" ? 1 :
+            state.stage === "qualities" || state.stage === "generating" ? 2 : 3;
+
+          progressWrap.innerHTML = steps
+            .map((s, i) => {
+              const activeCls = i <= activeIdx ? "bg-[#111315] text-white" : "bg-[#eceae2] text-[#4a4f57]";
+              return `<div class="rounded-lg px-2 py-1 text-[11px] font-bold text-center ${activeCls}">${s.label}</div>`;
+            })
+            .join("");
+        }
+      }
+
+      function renderLensesStage() {
+        const grid = document.getElementById("step1-lens-grid");
+        if (!grid) return;
+
+        grid.innerHTML = VANTAGES.map((v) => {
+          const checked = state.selectedLenses.includes(v.id);
+          return `
+            <label class="flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition ${
+              checked ? "bg-[#f8f7f4] border-[#111315]" : "bg-white border-[#e2e0d8]"
+            }">
+              <input type="checkbox" class="mt-1 lens-checkbox" value="${v.id}" ${checked ? "checked" : ""} />
+              <div>
+                <div class="text-sm font-bold text-[#111315]">${v.label}</div>
+                <p class="text-xs text-[#4a4f57] mt-0.5">${v.desc}</p>
+              </div>
+            </label>
+          `;
+        }).join("");
+
+        grid.querySelectorAll(".lens-checkbox").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const chosen = Array.from(grid.querySelectorAll(".lens-checkbox"))
+              .filter((input) => input.checked)
+              .map((input) => input.value);
+            if (chosen.length === 0) {
+              cb.checked = true;
+              showToast("Keep at least one vantage point selected.");
+              return;
+            }
+            state.selectedLenses = chosen;
+            state.visibleLayers = chosen.slice();
+            saveState();
+            renderLensesStage();
+          });
+        });
+      }
+
+      function renderQualitiesStage() {
+        const tabsEl = document.getElementById("quality-tabs");
+        const stepBadge = document.getElementById("quality-step-badge");
+        const anchorBadge = document.getElementById("quality-anchor-badge");
+        const titleEl = document.getElementById("quality-title");
+        const subtitleEl = document.getElementById("quality-subtitle");
+        const perspContainer = document.getElementById("perspectives-container");
+        const cueEl = document.getElementById("quality-step-cue");
+
+        const q = QUALITIES[state.activeQualityIndex] || QUALITIES[0];
+
+        if (tabsEl) {
+          tabsEl.innerHTML = QUALITIES.map((item, idx) => {
+            const isActive = idx === state.activeQualityIndex;
+            return `
+              <button
+                type="button"
+                data-q-idx="${idx}"
+                class="quality-tab-btn px-2 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                  isActive ? "bg-[#111315] text-white border-[#111315]" : "bg-[#faf9f6] text-[#111315] border-[#e2e0d8]"
+                }"
+              >
+                ${item.name}
+              </button>
+            `;
+          }).join("");
+
+          tabsEl.querySelectorAll(".quality-tab-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.activeQualityIndex = Number(btn.getAttribute("data-q-idx"));
+              saveState();
+              renderQualitiesStage();
+            });
+          });
+        }
+
+        if (stepBadge) stepBadge.textContent = `Quality ${state.activeQualityIndex + 1} of ${QUALITIES.length}`;
+        if (anchorBadge) anchorBadge.classList.toggle("hidden", !(q.weight > 1));
+        if (titleEl) titleEl.textContent = q.name;
+        if (subtitleEl) subtitleEl.textContent = q.summary;
+
+        const activeLenses = VANTAGES.filter((v) => state.selectedLenses.includes(v.id));
+        if (perspContainer) {
+          perspContainer.innerHTML = activeLenses
+            .map((v) => {
+              const currentScore = Number(state.ratings[q.id][v.id] || 3);
+              const scoreButtons = [1, 2, 3, 4, 5]
+                .map((n) => {
+                  const selected = currentScore === n;
+                  return `
+                    <button
+                      type="button"
+                      data-vantage="${v.id}"
+                      data-score="${n}"
+                      class="score-choice-btn w-10 h-10 rounded-xl font-mono-num text-xs font-bold border transition cursor-pointer ${
+                        selected ? "bg-[#111315] text-white border-[#111315]" : "bg-white text-[#111315] border-[#d4d1c7]"
+                      }"
+                    >
+                      ${n}
+                    </button>
+                  `;
+                })
+                .join("");
+
+              return `
+                <div class="p-4 rounded-2xl bg-[#faf9f6] border border-[#e2e0d8] space-y-2.5">
+                  <div class="text-xs sm:text-sm font-bold text-[#111315]">
+                    From where you sit—${v.label.toLowerCase()}—how steady is ${q.name} across your work, projects, duties, and responsibilities?
+                  </div>
+                  <div class="flex items-center gap-2">${scoreButtons}</div>
+                </div>
+              `;
+            })
+            .join("");
+
+          perspContainer.querySelectorAll(".score-choice-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const vId = btn.getAttribute("data-vantage");
+              const sc = Number(btn.getAttribute("data-score"));
+              state.ratings[q.id][vId] = sc;
+              saveState();
+              renderQualitiesStage();
+            });
+          });
+        }
+
+        if (cueEl) {
+          cueEl.textContent = `${q.name} (${state.activeQualityIndex + 1} of ${QUALITIES.length}) · Select a score (1–5) for each vantage point, then choose Previous or Next Quality.`;
+        }
+      }
+
+      function computeStrainRanking() {
+        const activeLenses = VANTAGES.filter((v) => state.selectedLenses.includes(v.id));
+        return QUALITIES.map((q) => {
+          let sum = 0;
+          let lowestVantage = activeLenses[0] || VANTAGES[0];
+          let lowestVal = 6;
+          activeLenses.forEach((v) => {
+            const val = Number(state.ratings[q.id][v.id] || 3);
+            sum += val;
+            if (val < lowestVal) {
+              lowestVal = val;
+              lowestVantage = v;
+            }
+          });
+          const avg = activeLenses.length > 0 ? sum / activeLenses.length : 3;
+          const strainScore = (5 - avg) * q.weight;
+          return { quality: q, avg, strainScore, lowestVantage };
+        }).sort((a, b) => b.strainScore - a.strainScore);
+      }
+
+      function buildReportText() {
+        const ranked = computeStrainRanking();
+        const top = ranked[0];
+        const second = ranked[1];
+        const noteLine = state.contextNote ? `Focus Context: ${state.contextNote}` : "Focus Context: Everyday work, projects, duties, and responsibilities";
+
+        return [
+          "CH²E² (pronounced “Chi”) CHECK-IN REPORT",
+          noteLine,
+          "",
+          `Primary Strain Focus: ${top.quality.name} (${top.quality.weight > 1 ? "1.5× priority weight" : "1.0× weight"})`,
+          `Observer Vantage: From where you sit—${top.lowestVantage.label.toLowerCase()}—strain in ${top.quality.name} reflects ${top.lowestVantage.actorPhrase} across work, projects, duties, and responsibilities.`,
+          `2-Week Test Habit (${top.quality.habitTitle}): ${top.quality.habitText}`,
+          "",
+          `Secondary Quality to Watch: ${second.quality.name}`,
+          `2-Week Test Habit (${second.quality.habitTitle}): ${second.quality.habitText}`,
+          "",
+          `Harmony Check Habit (${QUALITIES[2].habitTitle}): ${QUALITIES[2].habitText}`,
+          "",
+          "Next Step: Pick one recurring part of your work, projects, duties, or responsibilities and run a two-week test habit without adding extra overhead."
+        ].join("\n");
+      }
+
+      function renderResultsStage() {
+        const svg = document.getElementById("pentad-svg");
+        const legendEl = document.getElementById("legend-toggles");
+        const thead = document.getElementById("score-matrix-head");
+        const tbody = document.getElementById("score-matrix-body");
+        const insightsEl = document.getElementById("insights-container");
+        const mapView = document.getElementById("frame-map-view");
+        const tableView = document.getElementById("frame-table-view");
+        const flipBtn = document.getElementById("btn-flip-view");
+        const pinBtn = document.getElementById("btn-pin-table");
+
+        const activeLenses = VANTAGES.filter((v) => state.selectedLenses.includes(v.id));
+        const colors = ["#1e4e79", "#15803d", "#b45309", "#6d28d9"];
+
+        if (legendEl) {
+          legendEl.innerHTML = activeLenses
+            .map((v, idx) => {
+              const shown = state.visibleLayers.includes(v.id);
+              return `
+                <button
+                  type="button"
+                  data-layer-id="${v.id}"
+                  class="layer-toggle-btn flex items-center justify-between px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${
+                    shown ? "bg-[#f8f7f4] border-[#111315] text-[#111315]" : "bg-white border-[#e2e0d8] text-[#526071]"
+                  }"
+                >
+                  <span><strong style="color:${colors[idx % colors.length]}">●</strong> ${v.label}</span>
+                  <span>${shown ? "Shown" : "Hidden"}</span>
+                </button>
+              `;
+            })
+            .join("");
+
+          legendEl.querySelectorAll(".layer-toggle-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const id = btn.getAttribute("data-layer-id");
+              if (state.visibleLayers.includes(id)) {
+                state.visibleLayers = state.visibleLayers.filter((x) => x !== id);
+              } else {
+                state.visibleLayers.push(id);
+              }
+              saveState();
+              renderResultsStage();
+            });
+          });
+        }
+
+        if (svg) {
+          const cx = 280;
+          const cy = 228;
+          const maxR = 112;
+
+          const spokes = QUALITIES.map((q, i) => {
+            const angle = -Math.PI / 2 + (i * 2 * Math.PI) / QUALITIES.length;
+            const x2 = cx + maxR * Math.cos(angle);
+            const y2 = cy + maxR * Math.sin(angle);
+            const lx = cx + (maxR + 30) * Math.cos(angle);
+            const ly = cy + (maxR + 26) * Math.sin(angle);
+            const anchor = lx < cx - 18 ? "end" : lx > cx + 18 ? "start" : "middle";
+            const weightTag = q.weight > 1 ? " (1.5×)" : "";
+            return `
+              <line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#cbd5e1" stroke-width="1" />
+              <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle" fill="#18202c" font-size="12" font-weight="700">${q.name}${weightTag}</text>
+            `;
+          }).join("");
+
+          const polygons = activeLenses
+            .filter((v) => state.visibleLayers.includes(v.id))
+            .map((v, idx) => {
+              const pts = QUALITIES.map((q, i) => {
+                const angle = -Math.PI / 2 + (i * 2 * Math.PI) / QUALITIES.length;
+                const score = Number(state.ratings[q.id][v.id] || 3);
+                const r = maxR * Math.max(0.15, Math.min(1, score / 5));
+                return `${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`;
+              }).join(" ");
+              const col = colors[idx % colors.length];
+              return `<polygon points="${pts}" fill="${col}26" stroke="${col}" stroke-width="2" />`;
+            }).join("");
+
+          svg.innerHTML = `${spokes}${polygons}`;
+        }
+
+        if (thead && tbody) {
+          thead.innerHTML = `<tr class="border-b border-[#d5dce5] text-xs text-[#4a4f57]"><th class="py-2 pr-3">Quality</th>${activeLenses
+            .map((v) => `<th class="py-2 px-2">${v.shortLabel}</th>`)
+            .join("")}</tr>`;
+
+          tbody.innerHTML = QUALITIES.map((q) => {
+            const cells = activeLenses
+              .map((v) => `<td class="py-2 px-2 font-semibold">${Number(state.ratings[q.id][v.id] || 3)}</td>`)
+              .join("");
+            return `<tr><td class="py-2 pr-3 font-sans font-bold text-[#111315]">${q.name}${q.weight > 1 ? " · 1.5×" : ""}</td>${cells}</tr>`;
+          }).join("");
+        }
+
+        const showTable = Boolean(state.tableViewActive || state.tablePinnedBelow);
+        if (mapView) mapView.classList.toggle("hidden", Boolean(state.tableViewActive && !state.tablePinnedBelow));
+        if (tableView) tableView.classList.toggle("hidden", !showTable);
+        if (flipBtn) {
+          flipBtn.setAttribute("aria-pressed", String(Boolean(state.tableViewActive)));
+          const badge = document.getElementById("flip-badge");
+          if (badge) badge.textContent = state.tableViewActive ? "Map" : "Show";
+        }
+        if (pinBtn) {
+          pinBtn.setAttribute("aria-pressed", String(Boolean(state.tablePinnedBelow)));
+          const pinLabel = document.getElementById("pin-label");
+          if (pinLabel) pinLabel.textContent = state.tablePinnedBelow ? "Unpin Table" : "Pin Table Below";
+        }
+
+        if (insightsEl) {
+          const ranked = computeStrainRanking();
+          const top = ranked[0];
+          const second = ranked[1];
+          const harmonyQ = QUALITIES[2];
+
+          insightsEl.innerHTML = `
+            <div class="p-4 rounded-2xl bg-[#faf9f6] border border-[#e2e0d8]">
+              <div class="font-bold text-[#111315]">Priority Alignment Focus: ${top.quality.name}${top.quality.weight > 1 ? " (1.5× Priority Weight)" : ""}</div>
+              <p class="mt-1 text-[#32363c]">
+                From where you sit—${top.lowestVantage.label.toLowerCase()}—strain in ${top.quality.name} shows up across ${top.lowestVantage.actorPhrase} within your work, projects, duties, and responsibilities.
+              </p>
+              <p class="mt-2 text-[#111315]">
+                <strong>2-Week Test Habit (${top.quality.habitTitle}):</strong> ${top.quality.habitText}
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#faf9f6] border border-[#e2e0d8]">
+              <div class="font-bold text-[#111315]">Secondary Quality to Watch: ${second.quality.name}${second.quality.weight > 1 ? " (1.5× Priority Weight)" : ""}</div>
+              <p class="mt-1 text-[#32363c]">
+                <strong>2-Week Test Habit (${second.quality.habitTitle}):</strong> ${second.quality.habitText}
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#faf9f6] border border-[#e2e0d8]">
+              <div class="font-bold text-[#111315]">Harmony 5-Minute Check (${harmonyQ.habitTitle})</div>
+              <p class="mt-1 text-[#32363c]">${harmonyQ.habitText}</p>
+            </div>
+          `;
+        }
+      }
+
+      function render() {
+        syncShell();
+        renderStages();
+        if (state.stage === "lenses") renderLensesStage();
+        if (state.stage === "qualities") renderQualitiesStage();
+        if (state.stage === "results") renderResultsStage();
+      }
+
+      function bindEvents() {
+        const startBtn = document.getElementById("btn-start-checkin");
+        if (startBtn) {
+          startBtn.addEventListener("click", () => {
+            const ctxInput = document.getElementById("context-input");
+            if (ctxInput) state.contextNote = ctxInput.value.trim();
+            setStage("lenses");
+          });
+        }
+
+        const shellBtn = document.getElementById("btn-toggle-app-shell");
+        if (shellBtn) {
+          shellBtn.addEventListener("click", () => {
+            state.shellExpanded = !state.shellExpanded;
+            saveState();
+            syncShell();
+          });
+        }
+
+        const backWelcomeBtn = document.getElementById("btn-back-to-welcome");
+        if (backWelcomeBtn) backWelcomeBtn.addEventListener("click", () => setStage("welcome"));
+
+        const allLensesBtn = document.getElementById("btn-select-all-lenses");
+        if (allLensesBtn) {
+          allLensesBtn.addEventListener("click", () => {
+            state.selectedLenses = VANTAGES.map((v) => v.id);
+            state.visibleLayers = state.selectedLenses.slice();
+            saveState();
+            renderLensesStage();
+          });
+        }
+
+        const youOrgBtn = document.getElementById("btn-select-you-org");
+        if (youOrgBtn) {
+          youOrgBtn.addEventListener("click", () => {
+            state.selectedLenses = ["personally", "organization"];
+            state.visibleLayers = ["personally", "organization"];
+            saveState();
+            renderLensesStage();
+          });
+        }
+
+        const goQualitiesBtn = document.getElementById("btn-go-to-qualities");
+        if (goQualitiesBtn) {
+          goQualitiesBtn.addEventListener("click", () => {
+            state.activeQualityIndex = 0;
+            setStage("qualities");
+          });
+        }
+
+        const prevQBtn = document.getElementById("btn-prev-quality");
+        if (prevQBtn) {
+          prevQBtn.addEventListener("click", () => {
+            if (state.activeQualityIndex === 0) {
+              setStage("lenses");
+            } else {
+              state.activeQualityIndex -= 1;
+              saveState();
+              renderQualitiesStage();
+            }
+          });
+        }
+
+        const nextQBtn = document.getElementById("btn-next-quality");
+        if (nextQBtn) {
+          nextQBtn.addEventListener("click", () => {
+            if (state.activeQualityIndex < QUALITIES.length - 1) {
+              state.activeQualityIndex += 1;
+              saveState();
+              renderQualitiesStage();
+            } else {
+              setStage("generating");
+            }
+          });
+        }
+
+        const backLastQBtn = document.getElementById("btn-back-to-last-quality");
+        if (backLastQBtn) {
+          backLastQBtn.addEventListener("click", () => {
+            state.activeQualityIndex = QUALITIES.length - 1;
+            setStage("qualities");
+          });
+        }
+
+        const viewResultsBtn = document.getElementById("btn-view-my-results");
+        if (viewResultsBtn) viewResultsBtn.addEventListener("click", () => setStage("results"));
+
+        const editLensesBtn = document.getElementById("btn-edit-lenses");
+        if (editLensesBtn) editLensesBtn.addEventListener("click", () => setStage("lenses"));
+
+        const editScoresBtn = document.getElementById("btn-edit-scores");
+        if (editScoresBtn) editScoresBtn.addEventListener("click", () => setStage("qualities"));
+
+        const flipBtn = document.getElementById("btn-flip-view");
+        if (flipBtn) {
+          flipBtn.addEventListener("click", () => {
+            state.tableViewActive = !state.tableViewActive;
+            saveState();
+            renderResultsStage();
+          });
+        }
+
+        const pinBtn = document.getElementById("btn-pin-table");
+        if (pinBtn) {
+          pinBtn.addEventListener("click", () => {
+            state.tablePinnedBelow = !state.tablePinnedBelow;
+            saveState();
+            renderResultsStage();
+          });
+        }
+
+        const resetBtn = document.getElementById("btn-reset");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            state = createDefaultState();
+            saveState();
+            showToast("Check-in reset.");
+            render();
+          });
+        }
+
+        const copyBtn = document.getElementById("btn-copy");
+        if (copyBtn) {
+          copyBtn.addEventListener("click", () => {
+            const text = buildReportText();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(() => showToast("Summary copied.")).catch(() => showToast("Summary ready."));
+            } else {
+              showToast("Summary ready.");
+            }
+          });
+        }
+
+        const docBtn = document.getElementById("btn-doc");
+        if (docBtn) {
+          docBtn.addEventListener("click", () => {
+            const rtf = `{\rtf1\ansi\deff0\f0\fs22 ${buildReportText().replace(/\n/g, "\par ")}}`;
+            const blob = new Blob([rtf], { type: "application/rtf" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "ch2e2-check-in-report.rtf";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast("Word (.rtf) downloaded.");
+          });
+        }
+
+        const printBtn = document.getElementById("btn-print");
+        const modal = document.getElementById("pdf-preview-modal");
+        const modalBody = document.getElementById("pdf-modal-body");
+        const closeModalBtn = document.getElementById("btn-modal-close");
+        const modalPrintNowBtn = document.getElementById("btn-modal-print-now");
+        const modalDocBtn = document.getElementById("btn-modal-download-rtf");
+
+        if (printBtn && modal && modalBody) {
+          printBtn.addEventListener("click", () => {
+            modalBody.innerHTML = `<pre class="whitespace-pre-wrap font-sans text-sm">${buildReportText()}</pre>`;
+            modal.classList.remove("hidden");
+          });
+        }
+        if (closeModalBtn && modal) {
+          closeModalBtn.addEventListener("click", () => modal.classList.add("hidden"));
+        }
+        if (modalPrintNowBtn) {
+          modalPrintNowBtn.addEventListener("click", () => window.print());
+        }
+        if (modalDocBtn && docBtn) {
+          modalDocBtn.addEventListener("click", () => docBtn.click());
+        }
+      }
+
+      const ctxEl = document.getElementById("context-input");
+      if (ctxEl && state.contextNote) ctxEl.value = state.contextNote;
+
+      bindEvents();
+      render();
+    })();
+  </script>
 </body>
 </html>
