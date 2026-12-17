@@ -7,46 +7,46 @@
     {
       id: 'insideOut',
       primaryTitle: 'You',
-      roleLabel: 'Doing the Work · Your Day-to-Day Reality',
+      roleLabel: 'Personally · Doing the Work Day to Day',
       shortLabel: 'You',
       color: '#c2410c',
       fill: 'rgba(194, 65, 12, 0.16)',
       chipBg: '#fff7ed',
       chipBorder: '#fdba74',
-      description: 'What you see from your seat about daily workflows, support, and getting real work done.',
+      description: 'What is visible personally about daily work, projects, duties, and responsibilities.',
     },
     {
       id: 'insiderSeam',
       primaryTitle: 'Your Team',
-      roleLabel: 'Working Together · Immediate Handoffs & Support',
+      roleLabel: 'Within Your Team · Shared Steps & Follow-Through',
       shortLabel: 'Your Team',
       color: '#15803d',
       fill: 'rgba(21, 128, 61, 0.16)',
       chipBg: '#f0fdf4',
       chipBorder: '#86efac',
-      description: 'How your immediate team shares the load, handles handoffs, and backs each other up.',
+      description: 'How shared work, steps, duties, and mutual follow-through hold up within your team.',
     },
     {
       id: 'outsideIn',
       primaryTitle: 'Your Department',
-      roleLabel: 'Working in the Middle · Rules, Metrics & Service',
+      roleLabel: 'Within Your Department · Priorities & Shared Commitments',
       shortLabel: 'Your Department',
       color: '#1d4ed8',
       fill: 'rgba(29, 78, 216, 0.14)',
       chipBg: '#eff6ff',
       chipBorder: '#93c5fd',
-      description: 'Where department priorities, metrics, and everyday service meet across teams and customers.',
+      description: 'How priorities, rules, and shared commitments line up with daily work within your department.',
     },
     {
       id: 'leadership',
       primaryTitle: 'Leadership / Organization',
-      roleLabel: 'Stated Promise · Targets, Policy & Public Image',
+      roleLabel: 'Within Your Organization · Stated Promises & Direction',
       shortLabel: 'Organization',
       color: '#6d28d9',
       fill: 'rgba(109, 40, 217, 0.14)',
       chipBg: '#f5f3ff',
       chipBorder: '#c4b5fd',
-      description: 'What leadership and the organization state as priorities, policies, and outward promises.',
+      description: 'How stated promises, priorities, and follow-through show up within your organization.',
     },
   ];
 
@@ -58,12 +58,14 @@
       name: 'Cooperation',
       weight: 1.0,
       isAnchor: false,
-      subtitle: 'Helping each other solve problems rather than passing delays or extra work onto the next person.',
+      subtitle: 'Sharing the work and coordinating steps cleanly rather than passing delays or extra duties along.',
+      twoWeekHabit: 'Name one shared project or recurring step each week and confirm ownership and follow-through together before work begins.',
+      nextStepPrompt: 'Where would clarifying shared steps early prevent unnecessary rework or delays?',
       prompts: {
-        insideOut: 'From your seat: Do you get the help and cooperation you need to get work done cleanly?',
-        insiderSeam: 'With your team: Do teammates step in and share the load instead of passing delays along?',
-        outsideIn: 'Across your department: Do different groups coordinate smoothly rather than pushing friction onto others?',
-        leadership: 'Across leadership / organization: Are priorities and incentives set up to support shared follow-through?',
+        insideOut: 'Personally: Do work, projects, and duties get the cooperation needed to finish steps cleanly?',
+        insiderSeam: 'Within your team: Are responsibilities shared and followed through on instead of passing delays along?',
+        outsideIn: 'Within your department: Do different groups coordinate steps smoothly around shared commitments?',
+        leadership: 'Within your organization: Do priorities and direction support shared follow-through on projects and duties?',
       },
     },
     {
@@ -72,12 +74,14 @@
       name: 'Honour',
       weight: 1.5,
       isAnchor: true,
-      subtitle: 'Matching everyday decisions and actions to what is promised—even when chasing numbers on paper looks better.',
+      subtitle: 'Matching everyday decisions and actions to shared commitments—even when shortcuts look faster on paper.',
+      twoWeekHabit: 'Pause before closing a task or project to confirm that what was delivered matches the commitment that was actually promised.',
+      nextStepPrompt: 'Which shared commitment feels hardest to keep in practice right now?',
       prompts: {
-        insideOut: 'From your seat: Can you stand behind what is promised without cutting corners?',
-        insiderSeam: 'With your team: Do everyday team decisions match the commitments made to others?',
-        outsideIn: 'Across your department: Does daily work follow through on what is promised in practice?',
-        leadership: 'Across leadership / organization: Do everyday actions and decisions match stated values and promises?',
+        insideOut: 'Personally: Can everyday work, duties, and responsibilities stay aligned with what was promised without cutting corners?',
+        insiderSeam: 'Within your team: Do everyday decisions match the shared commitments made on projects and duties?',
+        outsideIn: 'Within your department: Does daily work follow through on stated promises and responsibilities in practice?',
+        leadership: 'Within your organization: Do everyday actions and direction match stated values and shared commitments?',
       },
     },
     {
@@ -86,12 +90,14 @@
       name: 'Harmony',
       weight: 1.0,
       isAnchor: false,
-      subtitle: 'Resolving disagreements and tricky cases smoothly without rigid rules or gridlock getting in the way.',
+      subtitle: 'Working through disagreements and tricky steps smoothly without rigid rules or gridlock getting in the way.',
+      twoWeekHabit: 'Run a 5-minute "clear the air early" check whenever priorities collide or a shared step feels stuck.',
+      nextStepPrompt: 'Where would a quick conversation surface friction before it builds into gridlock?',
       prompts: {
-        insideOut: 'From your seat: Can you raise questions or tricky cases early without getting stuck in gridlock?',
-        insiderSeam: 'With your team: Can your team work through disagreements and edge cases constructively?',
-        outsideIn: 'Across your department: Do processes leave room to solve real issues smoothly instead of creating bottlenecks?',
-        leadership: 'Across leadership / organization: Does leadership balance clear standards with practical problem-solving?',
+        insideOut: 'Personally: Can questions or tricky responsibilities be raised early without getting stuck in gridlock?',
+        insiderSeam: 'Within your team: Are disagreements and edge cases worked through constructively across shared duties?',
+        outsideIn: 'Within your department: Do steps leave room to solve real issues smoothly instead of creating bottlenecks?',
+        leadership: 'Within your organization: Do clear standards balance practical problem-solving across projects and duties?',
       },
     },
     {
@@ -100,12 +106,14 @@
       name: 'Endurance',
       weight: 1.5,
       isAnchor: true,
-      subtitle: 'Holding up under steady pressure over time without relying on late nights, burning out, or constant heroics.',
+      subtitle: 'Holding up under steady pressure over time without relying on late nights, burnout, or constant heroics.',
+      twoWeekHabit: 'Protect one realistic boundary per week by dropping or rescheduling low-value duties before adding new work.',
+      nextStepPrompt: 'What recurring strain or overloaded schedule would need to shift to keep the pace sustainable?',
       prompts: {
-        insideOut: 'From your seat: Is your day-to-day pace sustainable without constant strain?',
-        insiderSeam: 'With your team: Can your team sustain good work over time without relying on last-minute heroics?',
-        outsideIn: 'Across your department: Does daily work hold up steadily across busy stretches and shifting demands?',
-        leadership: 'Across leadership / organization: Do timelines and expectations support a sustainable pace over time?',
+        insideOut: 'Personally: Is the day-to-day pace of work, projects, and duties sustainable without constant strain?',
+        insiderSeam: 'Within your team: Can quality follow-through hold up over time without relying on last-minute heroics?',
+        outsideIn: 'Within your department: Do daily responsibilities stay manageable across busy stretches and shifting demands?',
+        leadership: 'Within your organization: Do timelines and expectations support a sustainable pace over time?',
       },
     },
     {
@@ -114,12 +122,14 @@
       name: 'Enthusiasm',
       weight: 1.0,
       isAnchor: false,
-      subtitle: 'Bringing real care and constructive energy to the work rather than just checking boxes or going through the motions.',
+      subtitle: 'Bringing genuine care and constructive energy to work rather than just checking boxes or going through the motions.',
+      twoWeekHabit: 'Start one weekly check-in by naming a concrete piece of work or follow-through that made a real difference.',
+      nextStepPrompt: 'What part of the work still energizes effort—and what feels purely mechanical?',
       prompts: {
-        insideOut: 'From your seat: Do you bring real care and constructive energy to your day-to-day work?',
-        insiderSeam: 'With your team: Does your team bring genuine care and energy rather than just going through the motions?',
-        outsideIn: 'Across your department: Does everyday work feel attentive and engaged rather than purely mechanical?',
-        leadership: 'Across leadership / organization: Does the work environment encourage genuine care and constructive energy?',
+        insideOut: 'Personally: Does day-to-day work invite genuine care and constructive energy?',
+        insiderSeam: 'Within your team: Is genuine care and energy visible in shared projects rather than going through the motions?',
+        outsideIn: 'Within your department: Does everyday work feel attentive and engaged across duties and responsibilities?',
+        leadership: 'Within your organization: Does the environment encourage genuine care and constructive energy?',
       },
     },
   ];
@@ -137,8 +147,8 @@
     return {
       stage: 'welcome',
       context: '',
-      activeFactorIndex: 0,
-      completedFactors: {},
+      activeQualityIndex: 0,
+      completedQualities: {},
       selectedLenses: {
         insideOut: true,
         insiderSeam: true,
@@ -164,9 +174,24 @@
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.scores) {
+        // Automatic legacy state migration
+        const migratedIndex =
+          typeof parsed.activeQualityIndex === 'number'
+            ? parsed.activeQualityIndex
+            : typeof parsed.activeFactorIndex === 'number'
+            ? parsed.activeFactorIndex
+            : 0;
+        const migratedCompleted =
+          parsed.completedQualities && typeof parsed.completedQualities === 'object'
+            ? parsed.completedQualities
+            : parsed.completedFactors && typeof parsed.completedFactors === 'object'
+            ? parsed.completedFactors
+            : {};
         state = {
           ...createDefaultState(),
           ...parsed,
+          activeQualityIndex: Math.max(0, Math.min(FACTORS.length - 1, migratedIndex)),
+          completedQualities: { ...migratedCompleted },
           selectedLenses: {
             ...createDefaultState().selectedLenses,
             ...(parsed.selectedLenses || {}),
@@ -176,6 +201,8 @@
             ...(parsed.visiblePerspectives || {}),
           },
         };
+        delete state.activeQualityIndex;
+        delete state.completedQualities;
       }
     }
   } catch (e) {}
@@ -498,7 +525,7 @@
         const id = btn.getAttribute('data-select-lens');
         const currentlySelected = Object.values(state.selectedLenses).filter(Boolean).length;
         if (state.selectedLenses[id] && currentlySelected <= 1) {
-          showToast('Keep at least one lens selected for your check-in');
+          showToast('Keep at least one viewpoint selected for your check-in');
           return;
         }
         state.selectedLenses[id] = !state.selectedLenses[id];
@@ -512,8 +539,8 @@
   function renderFactorTabs() {
     const activeLenses = getActiveLenses();
     factorTabsEl.innerHTML = FACTORS.map((f, idx) => {
-      const isActive = idx === state.activeFactorIndex;
-      const isDone = !!state.completedFactors[f.id];
+      const isActive = idx === state.activeQualityIndex;
+      const isDone = !!state.completedQualities[f.id];
       const sum = activeLenses.reduce((acc, p) => acc + state.scores[f.id][p.id], 0);
       const avg = (sum / activeLenses.length).toFixed(1);
 
@@ -543,20 +570,20 @@
 
     factorTabsEl.querySelectorAll('button').forEach((btn) => {
       btn.addEventListener('click', () => {
-        state.completedFactors[FACTORS[state.activeFactorIndex].id] = true;
-        state.activeFactorIndex = Number(btn.getAttribute('data-factor-index'));
+        state.completedQualities[FACTORS[state.activeQualityIndex].id] = true;
+        state.activeQualityIndex = Number(btn.getAttribute('data-factor-index'));
         saveState();
         renderFactorTabs();
-        renderActiveFactor(FACTORS[state.activeFactorIndex].name);
+        renderActiveFactor(FACTORS[state.activeQualityIndex].name);
       });
     });
   }
 
   function renderActiveFactor(justCompletedName = null) {
-    const factor = FACTORS[state.activeFactorIndex];
+    const factor = FACTORS[state.activeQualityIndex];
     const activeLenses = getActiveLenses();
 
-    factorStepBadge.textContent = `Quality ${state.activeFactorIndex + 1} of ${FACTORS.length}`;
+    factorStepBadge.textContent = `Quality ${state.activeQualityIndex + 1} of ${FACTORS.length}`;
     factorTitle.textContent = `${factor.name} (${factor.code})`;
     factorSubtitle.textContent = factor.subtitle;
 
@@ -567,12 +594,12 @@
     }
 
     if (justCompletedName) {
-      factorStepCue.textContent = `✓ Completed ${justCompletedName} — Now on ${factor.name} (${state.activeFactorIndex + 1} of ${FACTORS.length})`;
+      factorStepCue.textContent = `✓ Completed ${justCompletedName} — Now on ${factor.name} (${state.activeQualityIndex + 1} of ${FACTORS.length})`;
       activeFactorCard.classList.remove('factor-card-flash');
       void activeFactorCard.offsetWidth;
       activeFactorCard.classList.add('factor-card-flash');
     } else {
-      factorStepCue.textContent = `Quality ${state.activeFactorIndex + 1} of ${FACTORS.length} · Rate each selected lens below, then tap Next Quality.`;
+      factorStepCue.textContent = `Quality ${state.activeQualityIndex + 1} of ${FACTORS.length} · Rate each selected viewpoint below, then tap Next Quality.`;
     }
 
     perspectivesContainer.innerHTML = activeLenses
@@ -633,9 +660,9 @@
     });
 
     btnPrevFactor.textContent =
-      state.activeFactorIndex === 0 ? '← Back to Lenses' : '← Previous Quality';
+      state.activeQualityIndex === 0 ? '← Back to Lenses' : '← Previous Quality';
     btnNextFactor.textContent =
-      state.activeFactorIndex === FACTORS.length - 1
+      state.activeQualityIndex === FACTORS.length - 1
         ? 'Finish 5 Qualities →'
         : 'Next Quality →';
   }
@@ -677,7 +704,7 @@
         frameTableView.classList.remove('hidden');
         primaryCardTitle.textContent = 'Check-In by the Numbers';
         primaryCardDesc.textContent =
-          'Side-by-side scores across your selected lenses. Tap Hide or switch back to see the map.';
+          'Side-by-side scores across your selected viewpoints. Tap Hide or switch back to see the map.';
 
         btnFlipView.setAttribute('aria-pressed', 'true');
         btnFlipView.className =
@@ -791,8 +818,8 @@
   function renderPentadChart() {
     const isNarrowPortrait = window.innerWidth < 480;
     const cx = 280;
-    const cy = 222;
-    const baseMaxRadius = isNarrowPortrait ? 108 : 126;
+    const cy = 236;
+    const baseMaxRadius = isNarrowPortrait ? 108 : 122;
     const labelOffset = isNarrowPortrait ? 20 : 24;
     const totalVertices = FACTORS.length;
     const activeLenses = getActiveLenses();
@@ -855,7 +882,7 @@
       if (labelPt.x < cx - 18) textAnchor = 'end';
       if (labelPt.x > cx + 18) textAnchor = 'start';
 
-      const clampedX = Math.max(24, Math.min(536, labelPt.x));
+      const clampedX = Math.max(32, Math.min(528, labelPt.x));
       const clampedY = Math.max(24, Math.min(416, labelPt.y));
 
       svgParts.push(`
@@ -972,30 +999,32 @@
 
   function buildInsightCardsHtml(diag) {
     const insights = [];
+    const focusItem =
+      diag.activeLenses.length > 1 && diag.largestGapFactor.spread >= 2
+        ? diag.largestGapFactor
+        : diag.weakestFactor;
 
     if (diag.activeLenses.length === 1) {
       const solo = diag.activeLenses[0];
       insights.push(`
         <div class="p-4 rounded-2xl bg-[#f8f7f4] border border-[#e2e0d8]">
           <div class="font-bold text-[#111315] text-xs uppercase tracking-wider mb-1">
-            Single-Lens Snapshot · ${solo.primaryTitle}
+            Single-Viewpoint Snapshot · ${solo.primaryTitle}
           </div>
           <p>
-            You checked in through <strong>${solo.primaryTitle}</strong>. Your highest score is <strong>${diag.strongestFactor.factor.name} (${diag.strongestFactor.avg.toFixed(1)}/5)</strong> and your lowest is <strong>${diag.weakestFactor.factor.name} (${diag.weakestFactor.avg.toFixed(1)}/5)</strong>. Tap <em>Edit Lenses</em> above and add <strong>Leadership / Organization</strong> or <strong>Your Team</strong> to compare views side by side.
+            This check-in reflects <strong>${solo.primaryTitle}</strong> (${solo.roleLabel}). <strong>${diag.strongestFactor.factor.name}</strong> reads strongest right now, while <strong>${diag.weakestFactor.factor.name}</strong> shows the most room to strengthen shared commitments and daily follow-through.
           </p>
         </div>
       `);
     } else if (diag.largestGapFactor.spread >= 2) {
       const item = diag.largestGapFactor;
-      const highScore = item.scores[item.highestLens.id];
-      const lowScore = item.scores[item.lowestLens.id];
       insights.push(`
         <div class="p-4 rounded-2xl bg-[#fff7ed] border border-[#fed7aa]">
           <div class="font-bold text-[#9a3412] text-xs uppercase tracking-wider mb-1">
-            Where Friction Lives · ${item.factor.name} (${item.spread}-Point Gap)
+            Where Friction Lives · ${item.factor.name}
           </div>
           <p>
-            Your views differ most on <strong>${item.factor.name}</strong>—<strong>${item.highestLens.primaryTitle}</strong> scored <strong>${highScore}/5</strong> while <strong>${item.lowestLens.primaryTitle}</strong> scored <strong>${lowScore}/5</strong>. That gap shows where expectations and daily reality are out of sync. <strong>Next step:</strong> Compare what ${item.highestLens.primaryTitle.toLowerCase()} assumes is happening with what ${item.lowestLens.primaryTitle.toLowerCase()} actually experiences day to day.
+            Expectations and daily experience differ most on <strong>${item.factor.name}</strong> between <strong>${item.highestLens.primaryTitle}</strong> and <strong>${item.lowestLens.primaryTitle}</strong>. <strong>Next step:</strong> ${item.factor.nextStepPrompt}
           </p>
         </div>
       `);
@@ -1003,10 +1032,10 @@
       insights.push(`
         <div class="p-4 rounded-2xl bg-[#f0fdf4] border border-[#bbf7d0]">
           <div class="font-bold text-[#166534] text-xs uppercase tracking-wider mb-1">
-            Strong Sync Across Selected Lenses
+            Consistent Picture Across Selected Viewpoints
           </div>
           <p>
-            All of your selected lenses sit within <strong>${diag.largestGapFactor.spread} point${diag.largestGapFactor.spread === 1 ? '' : 's'}</strong> of each other, showing a consistent picture across those viewpoints right now.
+            The selected viewpoints tell a closely aligned story across work, projects, duties, and responsibilities right now.
           </p>
         </div>
       `);
@@ -1016,30 +1045,47 @@
     const enduranceStat = diag.factorStats.find((x) => x.factor.id === 'endurance');
     if (honourStat.avg < 3.0 || enduranceStat.avg < 3.0) {
       const strained = [];
-      if (honourStat.avg < 3.0) strained.push(`Honour (${honourStat.avg.toFixed(1)}/5)`);
-      if (enduranceStat.avg < 3.0) strained.push(`Endurance (${enduranceStat.avg.toFixed(1)}/5)`);
+      if (honourStat.avg < 3.0) strained.push('Honour (1.5×)');
+      if (enduranceStat.avg < 3.0) strained.push('Endurance (1.5×)');
       insights.push(`
         <div class="p-4 rounded-2xl bg-[#fefce8] border border-[#fde047]">
           <div class="font-bold text-[#854d0e] text-xs uppercase tracking-wider mb-1">
             Foundation Check · ${strained.join(' & ')}
           </div>
           <p>
-            <strong>${strained.join(' and ')}</strong> scored below 3.0. Because keeping promises (<em>Honour</em>) and working at a sustainable pace (<em>Endurance</em>) hold the other qualities together, focus on fixing promises or daily pace here before taking on new extras.
-          </p>
-        </div>
-      `);
-    } else {
-      insights.push(`
-        <div class="p-4 rounded-2xl bg-[#f8f7f4] border border-[#e2e0d8]">
-          <div class="font-bold text-[#111315] text-xs uppercase tracking-wider mb-1">
-            Suggested Next Move · Focus on ${diag.weakestFactor.factor.name}
-          </div>
-          <p>
-            Your lowest score across the five qualities is <strong>${diag.weakestFactor.factor.name} (${diag.weakestFactor.avg.toFixed(1)}/5)</strong>. Pick one realistic fix to test over the next couple of weeks, then run another quick CH²E² check-in to see if the gap closes.
+            Because keeping shared commitments (<em>Honour</em>) and maintaining a sustainable pace (<em>Endurance</em>) carry <strong>1.5×</strong> priority weight and anchor the other qualities, stabilize promises and daily workload here before taking on extra duties.
           </p>
         </div>
       `);
     }
+
+    insights.push(`
+      <div class="p-4 rounded-2xl bg-[#f8f7f4] border border-[#e2e0d8]">
+        <div class="font-bold text-[#111315] text-xs uppercase tracking-wider mb-1">
+          Suggested Next Move · 2-Week Test Habit for ${focusItem.factor.name}
+        </div>
+        <p class="mb-2">
+          <strong>Next step:</strong> ${focusItem.factor.nextStepPrompt}
+        </p>
+        <p>
+          <strong>2-week test habit:</strong> ${focusItem.factor.twoWeekHabit}
+        </p>
+      </div>
+    `);
+
+    insights.push(`
+      <div class="p-4 rounded-2xl bg-[#faf9f6] border border-[#e2e0d8]">
+        <div class="font-bold text-[#111315] text-xs uppercase tracking-wider mb-2">
+          All Five 2-Week Test Habits
+        </div>
+        <ul class="space-y-1.5 text-xs sm:text-sm text-[#32363c]">
+          ${FACTORS.map(
+            (f) =>
+              `<li><strong>${f.name}${f.isAnchor ? ' (1.5×)' : ''}:</strong> ${f.twoWeekHabit}</li>`
+          ).join('')}
+        </ul>
+      </div>
+    `);
 
     return insights.join('');
   }
@@ -1052,7 +1098,7 @@
     metricMaxGapName.textContent =
       diag.largestGapFactor.spread > 0
         ? `Widest on ${diag.largestGapFactor.factor.name}`
-        : 'All selected lenses match';
+        : 'All selected viewpoints match';
     metricTopFactor.textContent = diag.strongestFactor.factor.name;
 
     insightsContainer.innerHTML = buildInsightCardsHtml(diag);
@@ -1107,7 +1153,7 @@
       'CH²E² (pronounced “Chi”) CHECK-IN SUMMARY',
       `Context: ${contextLine}`,
       `Date: ${dateStr}`,
-      `CH²E² Score: ${diag.overallWeightedIndex.toFixed(1)} / 5.0`,
+      `CH²E² Score: ${diag.overallWeightedIndex.toFixed(1)} / 5.0 (Honour & Endurance weighted 1.5×)`,
       `Biggest Gap: ${diag.largestGapFactor.factor.name} (${diag.largestGapFactor.spread} pts)`,
       '',
       `QUALITY SCORES (${diag.activeLenses.map((p) => p.primaryTitle).join(' | ')}):`,
@@ -1118,7 +1164,19 @@
       const lensBreakdown = diag.activeLenses
         .map((p) => `${p.shortLabel}=${scores[p.id]}`)
         .join(', ');
-      lines.push(`- ${factor.name}: ${lensBreakdown} (Gap: ${spread})`);
+      lines.push(`- ${factor.name}${factor.isAnchor ? ' (1.5×)' : ''}: ${lensBreakdown} (Gap: ${spread})`);
+    });
+
+    lines.push('');
+    lines.push('NEXT STEP PROMPTS (SCORE-FREE):');
+    FACTORS.forEach((f) => {
+      lines.push(`- ${f.name}: ${f.nextStepPrompt}`);
+    });
+
+    lines.push('');
+    lines.push('2-WEEK TEST HABITS:');
+    FACTORS.forEach((f) => {
+      lines.push(`- ${f.name}${f.isAnchor ? ' (1.5×)' : ''}: ${f.twoWeekHabit}`);
     });
 
     return lines.join('\n');
@@ -1135,9 +1193,17 @@
         const lensBreakdown = diag.activeLenses
           .map((p) => `${p.primaryTitle} = ${scores[p.id]}/5`)
           .join(', ');
-        return `\\b ${factor.name}\\b0 : ${lensBreakdown} (Gap: ${spread})\\par `;
+        return `\\b ${factor.name}${factor.isAnchor ? ' (1.5x)' : ''}\\b0 : ${lensBreakdown} (Gap: ${spread})\\par `;
       })
       .join('');
+
+    const promptsRtf = FACTORS.map(
+      (f) => `\\b ${f.name}:\\b0  ${f.nextStepPrompt.replace(/[\\{}]/g, '')}\\par `
+    ).join('');
+
+    const habitsRtf = FACTORS.map(
+      (f) => `\\b ${f.name}${f.isAnchor ? ' (1.5x)' : ''}:\\b0  ${f.twoWeekHabit.replace(/[\\{}]/g, '')}\\par `
+    ).join('');
 
     const rtfContent =
       `{\\rtf1\\ansi\\deff0` +
@@ -1146,12 +1212,20 @@
       `\\par ` +
       `\\b Context:\\b0  ${contextLine}\\par ` +
       `\\b Date:\\b0  ${dateStr}\\par ` +
-      `\\b CH2E2 Score:\\b0  ${diag.overallWeightedIndex.toFixed(1)} / 5.0\\par ` +
+      `\\b CH2E2 Score:\\b0  ${diag.overallWeightedIndex.toFixed(1)} / 5.0 (Honour & Endurance weighted 1.5x)\\par ` +
       `\\b Biggest Gap:\\b0  ${diag.largestGapFactor.factor.name} (${diag.largestGapFactor.spread} pts)\\par ` +
       `\\par ` +
       `\\fs24\\b Check-In by the Numbers\\b0\\fs22\\par ` +
       `\\par ` +
       rowsRtf +
+      `\\par ` +
+      `\\fs24\\b Next Step Prompts (Score-Free)\\b0\\fs22\\par ` +
+      `\\par ` +
+      promptsRtf +
+      `\\par ` +
+      `\\fs24\\b 2-Week Test Habits\\b0\\fs22\\par ` +
+      `\\par ` +
+      habitsRtf +
       `}`;
 
     const blob = new Blob([rtfContent], { type: 'application/rtf' });
@@ -1289,9 +1363,9 @@
   });
 
   btnPrevFactor.addEventListener('click', () => {
-    if (state.activeFactorIndex > 0) {
-      const prevName = FACTORS[state.activeFactorIndex].name;
-      state.activeFactorIndex -= 1;
+    if (state.activeQualityIndex > 0) {
+      const prevName = FACTORS[state.activeQualityIndex].name;
+      state.activeQualityIndex -= 1;
       saveState();
       renderFactorTabs();
       renderActiveFactor(prevName);
@@ -1303,10 +1377,10 @@
   });
 
   btnNextFactor.addEventListener('click', () => {
-    const currentFactor = FACTORS[state.activeFactorIndex];
-    state.completedFactors[currentFactor.id] = true;
-    if (state.activeFactorIndex < FACTORS.length - 1) {
-      state.activeFactorIndex += 1;
+    const currentFactor = FACTORS[state.activeQualityIndex];
+    state.completedQualities[currentFactor.id] = true;
+    if (state.activeQualityIndex < FACTORS.length - 1) {
+      state.activeQualityIndex += 1;
       saveState();
       renderFactorTabs();
       renderActiveFactor(currentFactor.name);
@@ -1317,7 +1391,7 @@
   });
 
   document.getElementById('btn-back-to-last-factor').addEventListener('click', () => {
-    state.activeFactorIndex = FACTORS.length - 1;
+    state.activeQualityIndex = FACTORS.length - 1;
     state.stage = 'factors';
     saveState();
     renderStage();
