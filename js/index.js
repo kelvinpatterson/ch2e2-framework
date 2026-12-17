@@ -29,7 +29,7 @@
       }
       if (btnToggleHeader) {
         btnToggleHeader.setAttribute('aria-expanded', String(headerExpanded));
-        btnToggleHeader.textContent = headerExpanded ? 'Collapse Header' : 'Expand Header';
+        btnToggleHeader.textContent = headerExpanded ? 'Compact View' : 'Full View';
       }
       syncHeaderToken();
     }
