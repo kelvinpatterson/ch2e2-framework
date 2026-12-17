@@ -256,7 +256,7 @@
   const appHeader = document.getElementById('app-header');
   const appHeaderProgressStrip = document.getElementById('app-header-progress-strip');
   const appFooter = document.getElementById('app-footer');
-  const btnToggleAppShell = document.getElementById('btn-toggle-app-shell');
+  const btnToggleCompactView = document.getElementById('btn-toggle-compact-view');
   const wizardProgressBar = document.getElementById('app-header-progress-wrap');
   const stageWelcome = document.getElementById('stage-welcome');
   const stageLenses = document.getElementById('stage-lenses');
@@ -327,9 +327,9 @@
     if (appFooter) {
       appFooter.classList.toggle('hidden', state.shellCollapsed);
     }
-    if (btnToggleAppShell) {
-      btnToggleAppShell.setAttribute('aria-expanded', String(!state.shellCollapsed));
-      btnToggleAppShell.textContent = state.shellCollapsed ? 'Expand Shell' : 'Collapse Shell';
+    if (btnToggleCompactView) {
+      btnToggleCompactView.setAttribute('aria-pressed', String(!!state.shellCollapsed));
+      btnToggleCompactView.textContent = state.shellCollapsed ? 'Full View' : 'Compact View';
     }
 
     if (state.shellCollapsed && isHeaderCompact && appHeader) {
@@ -343,8 +343,8 @@
     if (notify) {
       showToast(
         state.shellCollapsed
-          ? 'Shell collapsed for extra vertical screen space'
-          : 'Shell expanded'
+          ? 'Compact View enabled for extra vertical screen space'
+          : 'Full View restored'
       );
     }
   }
@@ -363,8 +363,8 @@
     }
   }
 
-  if (btnToggleAppShell) {
-    btnToggleAppShell.addEventListener('click', () => {
+  if (btnToggleCompactView) {
+    btnToggleCompactView.addEventListener('click', () => {
       applyShellCollapseState(!state.shellCollapsed, true);
     });
   }
@@ -887,7 +887,7 @@
     QUALITIES.forEach((q, idx) => {
       const outerRadius = baseMaxRadius * q.weight;
       const endPt = polarToCartesian(idx, outerRadius);
-      const labelPt = polarToCartesian(idx, outerRadius + labelOffset);
+      const labelPt = polarToCartesian(idx, outerRadius + labelOffset + (q.isAnchor ? 4 : 0));
 
       svgParts.push(`
         <line
@@ -896,22 +896,22 @@
           x2="${endPt.x.toFixed(1)}"
           y2="${endPt.y.toFixed(1)}"
           stroke="${q.isAnchor ? '#d97706' : '#dcd9ce'}"
-          stroke-width="${q.isAnchor ? '1.5' : '1'}"
+          stroke-width="${q.isAnchor ? '1.6' : '1'}"
         />
       `);
 
       if (q.isAnchor) {
         svgParts.push(`
-          <circle cx="${endPt.x.toFixed(1)}" cy="${endPt.y.toFixed(1)}" r="3.5" fill="#d97706" />
+          <circle cx="${endPt.x.toFixed(1)}" cy="${endPt.y.toFixed(1)}" r="4" fill="#d97706" />
         `);
       }
 
       let textAnchor = 'middle';
-      if (labelPt.x < cx - 18) textAnchor = 'end';
-      if (labelPt.x > cx + 18) textAnchor = 'start';
+      if (labelPt.x < cx - 20) textAnchor = 'end';
+      if (labelPt.x > cx + 20) textAnchor = 'start';
 
-      const clampedX = Math.max(28, Math.min(532, labelPt.x));
-      const clampedY = Math.max(26, Math.min(414, labelPt.y));
+      const clampedX = Math.max(32, Math.min(528, labelPt.x));
+      const clampedY = Math.max(28, Math.min(412, labelPt.y));
 
       svgParts.push(`
         <g>
