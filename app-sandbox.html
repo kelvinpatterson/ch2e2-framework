@@ -325,7 +325,7 @@
           <p id="quality-subtitle" class="text-sm text-[#4a4f57] mt-1 leading-relaxed">
             Helping each other solve problems rather than passing delays or extra work onto the next person.
           </p>
-          <div id="quality-step-cue" class="mt-3 text-xs font-medium text-[#15803d] bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl px-3 py-2">
+          <div id="quality-top-cue" class="mt-3 text-xs font-medium text-[#15803d] bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl px-3 py-2">
             Quality 1 of 5 · Rate each selected lens below, then tap Next Quality.
           </div>
         </div>
@@ -363,22 +363,26 @@
           <!-- Populated by JS -->
         </div>
 
-        <div class="pt-4 border-t border-[#e2e0d8] flex items-center justify-between gap-3">
-          <button
-            id="btn-prev-quality"
-            type="button"
-            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#111315] bg-[#f4f3ef] hover:bg-[#e8e6de] transition cursor-pointer"
-          >
-            ← Previous
-          </button>
+        <div class="pt-4 border-t border-[#e2e0d8] space-y-3">
+          <div id="quality-step-cue" class="hidden text-xs font-medium text-[#15803d] bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl px-3 py-2"></div>
 
-          <button
-            id="btn-next-quality"
-            type="button"
-            class="px-6 py-3 rounded-full text-xs sm:text-sm font-bold text-white bg-[#111315] hover:bg-[#262a2f] transition shadow-sm cursor-pointer"
-          >
-            Next Quality →
-          </button>
+          <div class="flex items-center justify-between gap-3">
+            <button
+              id="btn-prev-quality"
+              type="button"
+              class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#111315] bg-[#f4f3ef] hover:bg-[#e8e6de] transition cursor-pointer"
+            >
+              ← Previous
+            </button>
+
+            <button
+              id="btn-next-quality"
+              type="button"
+              class="px-6 py-3 rounded-full text-xs sm:text-sm font-bold text-white bg-[#111315] hover:bg-[#262a2f] transition shadow-sm cursor-pointer"
+            >
+              Next Quality →
+            </button>
+          </div>
         </div>
       </div>
     </section>
