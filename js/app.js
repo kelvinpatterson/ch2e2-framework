@@ -2,8 +2,17 @@
   const STORAGE_KEY = 'ch2e2-final-5files';
   const LEGACY_STORAGE_KEYS = [
     'ch2e2_strict_structure',
+    'ch2e2_checkin_state_v8',
+    'ch2e2_checkin_state_v7',
+    'ch2e2_checkin_state_v6',
+    'ch2e2_checkin_state_v5',
+    'ch2e2_checkin_state_v4',
+    'ch2e2_checkin_state_v3',
+    'ch2e2_checkin_state_v2',
+    'ch2e2_checkin_state_v1',
     'ch2e2_checkin_state',
   ];
+
   const COMPACT_ENTER_Y = 80;
   const COMPACT_EXIT_Y = 24;
 
@@ -260,27 +269,24 @@
   const appFooter = document.getElementById('app-footer');
   const btnToggleAppShell = document.getElementById('btn-toggle-app-shell');
   const wizardProgressBar = document.getElementById('app-header-progress-wrap');
-
   const stageWelcome = document.getElementById('stage-welcome');
   const stageLenses = document.getElementById('stage-lenses');
   const stageFactors = document.getElementById('stage-factors');
   const stageGenerating = document.getElementById('stage-generating');
   const stageResults = document.getElementById('stage-results');
-
   const contextInput = document.getElementById('context-input');
   const step1LensGrid = document.getElementById('step1-lens-grid');
-
   const factorTabsEl = document.getElementById('factor-tabs');
   const activeFactorCard = document.getElementById('active-factor-card');
   const factorStepBadge = document.getElementById('factor-step-badge');
   const factorAnchorBadge = document.getElementById('factor-anchor-badge');
   const factorTitle = document.getElementById('factor-title');
   const factorSubtitle = document.getElementById('factor-subtitle');
+  const qualityInstructionCue = document.getElementById('quality-instruction-cue');
   const perspectivesContainer = document.getElementById('perspectives-container');
   const factorStepCue = document.getElementById('quality-step-cue');
   const btnPrevFactor = document.getElementById('btn-prev-factor');
   const btnNextFactor = document.getElementById('btn-next-factor');
-
   const legendTogglesEl = document.getElementById('legend-toggles');
   const pentadSvg = document.getElementById('pentad-svg');
   const metricWeightedAvg = document.getElementById('metric-weighted-avg');
@@ -290,7 +296,6 @@
   const insightsContainer = document.getElementById('insights-container');
   const scoreMatrixHead = document.getElementById('score-matrix-head');
   const scoreMatrixBody = document.getElementById('score-matrix-body');
-
   const primaryCardTitle = document.getElementById('primary-card-title');
   const primaryCardDesc = document.getElementById('primary-card-desc');
   const btnFlipView = document.getElementById('btn-flip-view');
@@ -306,7 +311,6 @@
   const btnAccordionToggle = document.getElementById('btn-accordion-toggle');
   const accordionChevron = document.getElementById('accordion-chevron');
   const accordionLabel = document.getElementById('accordion-label');
-
   const toastBanner = document.getElementById('toast-banner');
   const pdfModal = document.getElementById('pdf-preview-modal');
   const pdfModalBody = document.getElementById('pdf-modal-body');
@@ -372,29 +376,42 @@
     });
   }
 
-  window.addEventListener('scroll', () => {
-    if (!scrollTicking) {
-      scrollTicking = true;
-      requestAnimationFrame(() => {
-        updateHeaderCompactOnScroll();
-        scrollTicking = false;
-      });
-    }
-  }, { passive: true });
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        requestAnimationFrame(() => {
+          updateHeaderCompactOnScroll();
+          scrollTicking = false;
+        });
+      }
+    },
+    { passive: true }
+  );
 
-  window.addEventListener('resize', () => {
-    syncHeaderToken();
-    if (state.stage === 'results') {
-      renderPentadChart();
-    }
-  }, { passive: true });
+  window.addEventListener(
+    'resize',
+    () => {
+      syncHeaderToken();
+      if (state.stage === 'results') {
+        renderPentadChart();
+      }
+    },
+    { passive: true }
+  );
 
-  window.addEventListener('orientationchange', () => setTimeout(() => {
-    syncHeaderToken();
-    if (state.stage === 'results') {
-      renderPentadChart();
-    }
-  }, 120), { passive: true });
+  window.addEventListener(
+    'orientationchange',
+    () =>
+      setTimeout(() => {
+        syncHeaderToken();
+        if (state.stage === 'results') {
+          renderPentadChart();
+        }
+      }, 120),
+    { passive: true }
+  );
 
   if (appHeader && 'ResizeObserver' in window) {
     new ResizeObserver(syncHeaderToken).observe(appHeader);
@@ -490,6 +507,7 @@
       renderResultsStage();
       stageResults.classList.remove('hidden');
     }
+
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setTimeout(syncHeaderToken, 60);
   }
@@ -591,11 +609,14 @@
 
     factorTabsEl.querySelectorAll('button').forEach((btn) => {
       btn.addEventListener('click', () => {
-        state.completedQualities[FACTORS[state.activeQualityIndex].id] = true;
-        state.activeQualityIndex = Number(btn.getAttribute('data-factor-index'));
+        const targetIdx = Number(btn.getAttribute('data-factor-index'));
+        if (targetIdx === state.activeQualityIndex) return;
+        const previousQuality = FACTORS[state.activeQualityIndex];
+        state.completedQualities[previousQuality.id] = true;
+        state.activeQualityIndex = targetIdx;
         saveState();
         renderFactorTabs();
-        renderActiveFactor(FACTORS[state.activeQualityIndex].name);
+        renderActiveFactor(previousQuality.name);
       });
     });
   }
@@ -608,19 +629,25 @@
     factorTitle.textContent = `${factor.name} (${factor.code})`;
     factorSubtitle.textContent = factor.subtitle;
 
+    if (qualityInstructionCue) {
+      qualityInstructionCue.textContent = `Quality ${state.activeQualityIndex + 1} of ${FACTORS.length} · Rate each selected viewpoint below, then tap Next Quality.`;
+    }
+
     if (factor.isAnchor) {
       factorAnchorBadge.classList.remove('hidden');
     } else {
       factorAnchorBadge.classList.add('hidden');
     }
 
-    if (justCompletedName) {
+    if (justCompletedName && justCompletedName !== factor.name) {
       factorStepCue.textContent = `✓ Completed ${justCompletedName} — Now on ${factor.name} (${state.activeQualityIndex + 1} of ${FACTORS.length})`;
+      factorStepCue.classList.remove('hidden');
       activeFactorCard.classList.remove('factor-card-flash');
       void activeFactorCard.offsetWidth;
       activeFactorCard.classList.add('factor-card-flash');
     } else {
-      factorStepCue.textContent = `Quality ${state.activeQualityIndex + 1} of ${FACTORS.length} · Rate each selected viewpoint below, then tap Next Quality.`;
+      factorStepCue.textContent = '';
+      factorStepCue.classList.add('hidden');
     }
 
     perspectivesContainer.innerHTML = activeLenses
@@ -682,9 +709,7 @@
     btnPrevFactor.textContent =
       state.activeQualityIndex === 0 ? '← Back to Viewpoints' : '← Previous Quality';
     btnNextFactor.textContent =
-      state.activeQualityIndex === FACTORS.length - 1
-        ? 'Finish 5 Qualities →'
-        : 'Next Quality →';
+      state.activeQualityIndex === FACTORS.length - 1 ? 'Finish 5 Qualities →' : 'Next Quality →';
   }
 
   function syncCardAndTableLayout() {
@@ -712,7 +737,6 @@
       btnPinTable.className =
         'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition cursor-pointer bg-[#111315] border-[#111315] text-white';
       pinLabel.textContent = 'Unpin Table';
-
       accordionChevron.style.transform = 'rotate(90deg)';
       accordionLabel.textContent = 'Collapse Numbers Table Below Map';
     } else {
@@ -753,7 +777,6 @@
       btnPinTable.className =
         'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition cursor-pointer bg-white border-[#d4d1c7] text-[#111315] hover:bg-[#f4f3ef]';
       pinLabel.textContent = 'Pin Table Below';
-
       accordionChevron.style.transform = 'rotate(0deg)';
       accordionLabel.textContent = 'Expand Check-In by the Numbers Below Map';
     }
@@ -797,7 +820,6 @@
         const chipStyle = isVisible
           ? `background-color:${p.chipBg}; border-color:${p.chipBorder}; color:#111315;`
           : `background-color:#f1efe9; border-color:#d4d1c7; color:#4a4f57;`;
-
         return `
           <button
             type="button"
@@ -811,9 +833,11 @@
               <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${isVisible ? p.color : '#8c9199'}"></span>
               <span class="text-xs font-bold truncate">${p.primaryTitle}</span>
             </span>
-            <span class="text-[10px] font-bold uppercase tracking-wider shrink-0 px-1.5 py-0.5 rounded-md ${
-              isVisible ? 'bg-white/85 text-[#111315]' : 'bg-[#e6e3da] text-[#4a4f57]'
-            }">
+            <span
+              class="text-[10px] font-bold uppercase tracking-wider shrink-0 px-1.5 py-0.5 rounded-md ${
+                isVisible ? 'bg-white/85 text-[#111315]' : 'bg-[#e6e3da] text-[#4a4f57]'
+              }"
+            >
               ${isVisible ? 'Shown' : 'Hidden'}
             </span>
           </button>
@@ -855,7 +879,6 @@
     }
 
     let svgParts = [];
-
     for (let level = 1; level <= 5; level++) {
       const ringPoints = FACTORS.map((f, idx) => {
         const r = (level / 5) * baseMaxRadius * f.weight;
@@ -936,7 +959,6 @@
         return polarToCartesian(idx, radius);
       });
       const pointsAttr = coords.map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(' ');
-
       svgParts.push(`
         <polygon
           points="${pointsAttr}"
@@ -948,14 +970,7 @@
       `);
       coords.forEach((pt) => {
         svgParts.push(`
-          <circle
-            cx="${pt.x.toFixed(1)}"
-            cy="${pt.y.toFixed(1)}"
-            r="4"
-            fill="${p.color}"
-            stroke="#ffffff"
-            stroke-width="1.5"
-          />
+          <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4" fill="${p.color}" stroke="#ffffff" stroke-width="1.5" />
         `);
       });
     });
@@ -1094,8 +1109,7 @@
         </div>
         <ul class="space-y-1.5 text-xs sm:text-sm text-[#32363c]">
           ${FACTORS.map(
-            (f) =>
-              `<li><strong>${f.name}${f.isAnchor ? ' (1.5×)' : ''}:</strong> ${f.twoWeekHabit}</li>`
+            (f) => `<li><strong>${f.name}${f.isAnchor ? ' (1.5×)' : ''}:</strong> ${f.twoWeekHabit}</li>`
           ).join('')}
         </ul>
       </div>
@@ -1106,7 +1120,6 @@
 
   function renderResultsStage() {
     const diag = computeDiagnostics();
-
     metricWeightedAvg.textContent = `${diag.overallWeightedIndex.toFixed(1)} / 5`;
     metricMaxGap.textContent = `${diag.largestGapFactor.spread} pt${diag.largestGapFactor.spread === 1 ? '' : 's'}`;
     metricMaxGapName.textContent =
@@ -1212,11 +1225,12 @@
       .join('');
 
     const promptsRtf = FACTORS.map(
-      (f) => `\\b ${f.name}:\\b0  ${f.nextStepPrompt.replace(/[\\{}]/g, '')}\\par `
+      (f) => `\\b ${f.name}:\\b0 ${f.nextStepPrompt.replace(/[\\{}]/g, '')}\\par `
     ).join('');
 
     const habitsRtf = FACTORS.map(
-      (f) => `\\b ${f.name}${f.isAnchor ? ' (1.5x)' : ''}:\\b0  ${f.twoWeekHabit.replace(/[\\{}]/g, '')}\\par `
+      (f) =>
+        `\\b ${f.name}${f.isAnchor ? ' (1.5x)' : ''}:\\b0 ${f.twoWeekHabit.replace(/[\\{}]/g, '')}\\par `
     ).join('');
 
     const rtfContent =
@@ -1224,10 +1238,10 @@
       `{\\fonttbl{\\f0 Helvetica;}}` +
       `\\fs32\\b CH2E2 (pronounced "Chi") Check-In Report\\b0\\fs22\\par ` +
       `\\par ` +
-      `\\b Context:\\b0  ${contextLine}\\par ` +
-      `\\b Date:\\b0  ${dateStr}\\par ` +
-      `\\b CH2E2 Score:\\b0  ${diag.overallWeightedIndex.toFixed(1)} / 5.0 (Honour & Endurance weighted 1.5x)\\par ` +
-      `\\b Biggest Gap:\\b0  ${diag.largestGapFactor.factor.name} (${diag.largestGapFactor.spread} pts)\\par ` +
+      `\\b Context:\\b0 ${contextLine}\\par ` +
+      `\\b Date:\\b0 ${dateStr}\\par ` +
+      `\\b CH2E2 Score:\\b0 ${diag.overallWeightedIndex.toFixed(1)} / 5.0 (Honour & Endurance weighted 1.5x)\\par ` +
+      `\\b Biggest Gap:\\b0 ${diag.largestGapFactor.factor.name} (${diag.largestGapFactor.spread} pts)\\par ` +
       `\\par ` +
       `\\fs24\\b Check-In by the Numbers\\b0\\fs22\\par ` +
       `\\par ` +
@@ -1280,7 +1294,6 @@
         <div><strong class="text-[#111315]">Context:</strong> ${contextLine}</div>
         <div><strong class="text-[#111315]">Date:</strong> ${dateStr}</div>
       </div>
-
       <div class="grid grid-cols-3 gap-3 text-center">
         <div class="bg-[#faf9f6] border border-[#e2e0d8] rounded-xl p-3">
           <div class="text-[11px] font-bold uppercase text-[#4a4f57]">CH²E² Score</div>
@@ -1295,13 +1308,11 @@
           <div class="text-base font-extrabold text-[#111315] truncate">${diag.strongestFactor.factor.name}</div>
         </div>
       </div>
-
       <div class="bg-[#faf9f6] border border-[#e2e0d8] rounded-2xl p-3 flex justify-center">
         <svg viewBox="0 0 560 440" class="w-full max-w-[440px] h-auto overflow-visible" role="img" aria-label="Alignment Map Preview">
           ${svgMarkup}
         </svg>
       </div>
-
       <div class="overflow-x-auto border border-[#e2e0d8] rounded-2xl p-3">
         <div class="text-xs font-extrabold uppercase tracking-wider text-[#4a4f57] mb-2">Check-In by the Numbers</div>
         <table class="w-full text-left border-collapse text-xs">
@@ -1315,7 +1326,6 @@
           <tbody>${tableRows}</tbody>
         </table>
       </div>
-
       <div class="space-y-2.5">
         <div class="text-xs font-extrabold uppercase tracking-wider text-[#4a4f57]">Check-In Review &amp; Next Steps</div>
         ${buildInsightCardsHtml(diag)}
