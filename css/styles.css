@@ -49,27 +49,6 @@ body {
   color: #ffffff !important;
 }
 
-/* Footer social media badges & dynamically injected icons */
-.social-badge {
-  line-height: 1;
-}
-
-.social-icon-slot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-}
-
-.social-badge-icon {
-  display: block;
-  width: 14px;
-  height: 14px;
-  object-fit: contain;
-}
-
 /* ==========================================================================
    CH²E² Check-In Wizard Styles (app.html)
    ========================================================================== */
