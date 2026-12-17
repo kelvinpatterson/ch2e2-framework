@@ -6,10 +6,10 @@
       id: "cooperation",
       name: "Cooperation",
       weight: 1.0,
-      summary: "Working together as equals and sharing effort across everyday work and projects.",
-      habitTitle: "10-minute shared-goal alignment before starting",
+      summary: "Working together as equals and sharing effort across everyday work, projects, duties, and responsibilities.",
+      habitTitle: "10-minute shared-goal check before starting",
       habitText:
-        "For the next two weeks, before starting shared work or projects across teams, take 10 minutes to confirm who is doing what, what support each person needs, and what done looks like. Check back in after two weeks to see if repeated back-and-forth drops."
+        "For the next two weeks, before starting shared work or projects, take 10 minutes to confirm who is doing what, what support is needed, and what done looks like. Check back in after two weeks to see if repeated back-and-forth drops."
     },
     {
       id: "honour",
@@ -27,14 +27,14 @@
       summary: "Working through differences smoothly without letting unspoken strain build up.",
       habitTitle: "Clear the air early",
       habitText:
-        "Over the next two weeks, instead of letting a disagreement or unclear request sit unspoken until it turns into tension or a rigid rule, hold a 5-minute \"clear the air early\" check whenever two people see an issue differently. Name the exact sticking point, ask \"What would make this work smoothly for both of us?\" and agree on one shared step before moving on. Check in again in two weeks to see if friction eased."
+        "Over the next two weeks, instead of letting a disagreement or unclear request sit unspoken until it turns into tension or a rigid rule, hold a 5-minute \"clear the air early\" check whenever different viewpoints appear. Name the exact sticking point, ask \"What would make this work smoothly across the work?\" and agree on one shared step before moving on. Check in again in two weeks to see if friction eased."
     },
     {
       id: "endurance",
       name: "Endurance",
       weight: 1.5,
-      summary: "Sustaining steady pace and follow-through across ongoing duties over time.",
-      habitTitle: "Daily stopping boundary and request cap during busy stretches",
+      summary: "Sustaining steady pace and follow-through across ongoing duties and responsibilities over time.",
+      habitTitle: "Daily stopping point and request cap during busy stretches",
       habitText:
         "For the next two weeks, set a clear daily stopping point and cap non-urgent requests during peak work windows so ongoing projects and duties hold a sustainable pace. Check back in after two weeks to see if fatigue and late-cycle rushes ease."
     },
@@ -42,7 +42,7 @@
       id: "enthusiasm",
       name: "Enthusiasm",
       weight: 1.0,
-      summary: "Carrying genuine energy and care into daily work, projects, and responsibilities.",
+      summary: "Carrying genuine energy and care into daily work, projects, duties, and responsibilities.",
       habitTitle: "Protect one block of meaningful work each week",
       habitText:
         "For the next two weeks, protect one focused block each week for meaningful work or projects and trim one low-value status check-in so energy stays grounded in real progress. Check back in after two weeks to see if daily momentum feels lighter."
@@ -50,10 +50,30 @@
   ];
 
   const VANTAGES = [
-    { key: "personally", label: "Personally", phrase: "personally", groupActor: "personal routines and habits" },
-    { key: "team", label: "Within Your Team", phrase: "within your team", groupActor: "your team does or promises" },
-    { key: "department", label: "Within Your Department", phrase: "within your department", groupActor: "your department does or promises" },
-    { key: "organization", label: "Within Your Organization", phrase: "within your organization", groupActor: "your organization does or promises" }
+    {
+      key: "personally",
+      label: "Personally",
+      phrase: "personally",
+      groupActor: "your own daily work, projects, duties, and responsibilities"
+    },
+    {
+      key: "team",
+      label: "Within Your Team",
+      phrase: "within your team",
+      groupActor: "the team does or promises"
+    },
+    {
+      key: "department",
+      label: "Within Your Department",
+      phrase: "within your department",
+      groupActor: "the department does or promises"
+    },
+    {
+      key: "organization",
+      label: "Within Your Organization",
+      phrase: "within your organization",
+      groupActor: "the organization does or promises"
+    }
   ];
 
   function defaultRatings() {
@@ -66,6 +86,7 @@
 
   function createDefaultState() {
     return {
+      beforeCheckInDismissed: false,
       activeQualityIndex: 0,
       completedQualities: [],
       compactView: false,
@@ -73,48 +94,42 @@
     };
   }
 
-  function migrateState(raw) {
-    const base = createDefaultState();
-    if (!raw || typeof raw !== "object") return base;
-
-    const rawIndex =
-      typeof raw.activeQualityIndex === "number"
-        ? raw.activeQualityIndex
-        : typeof raw.activeFactorIndex === "number"
-          ? raw.activeFactorIndex
-          : 0;
-
-    base.activeQualityIndex = Math.max(0, Math.min(QUALITIES.length - 1, rawIndex));
-
-    const rawCompleted = Array.isArray(raw.completedQualities)
-      ? raw.completedQualities
-      : Array.isArray(raw.completedFactors)
-        ? raw.completedFactors
-        : [];
-    base.completedQualities = rawCompleted.filter((id) =>
-      QUALITIES.some((q) => q.id === id)
-    );
-
-    base.compactView = Boolean(raw.compactView);
-
-    QUALITIES.forEach((q) => {
-      const sourceScores = raw.ratings && raw.ratings[q.id] ? raw.ratings[q.id] : {};
-      VANTAGES.forEach((v) => {
-        const val = Number(sourceScores[v.key]);
-        if (Number.isFinite(val) && val >= 1 && val <= 6) {
-          base.ratings[q.id][v.key] = val;
-        }
-      });
-    });
-
-    return base;
-  }
-
   function loadState() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (!saved) return createDefaultState();
-      return migrateState(JSON.parse(saved));
+      const parsed = JSON.parse(saved);
+      const base = createDefaultState();
+      if (!parsed || typeof parsed !== "object") return base;
+
+      base.beforeCheckInDismissed = Boolean(parsed.beforeCheckInDismissed);
+
+      if (typeof parsed.activeQualityIndex === "number") {
+        base.activeQualityIndex = Math.max(
+          0,
+          Math.min(QUALITIES.length - 1, parsed.activeQualityIndex)
+        );
+      }
+
+      if (Array.isArray(parsed.completedQualities)) {
+        base.completedQualities = parsed.completedQualities.filter((id) =>
+          QUALITIES.some((q) => q.id === id)
+        );
+      }
+
+      base.compactView = Boolean(parsed.compactView);
+
+      QUALITIES.forEach((q) => {
+        const sourceScores = parsed.ratings && parsed.ratings[q.id] ? parsed.ratings[q.id] : {};
+        VANTAGES.forEach((v) => {
+          const val = Number(sourceScores[v.key]);
+          if (Number.isFinite(val) && val >= 1 && val <= 6) {
+            base.ratings[q.id][v.key] = val;
+          }
+        });
+      });
+
+      return base;
     } catch (_) {
       return createDefaultState();
     }
@@ -132,7 +147,7 @@
 
   function formatStrainStatement(vantage, qualityName) {
     if (vantage.key === "personally") {
-      return `From where you sit—personally—you sense strain in ${qualityName} resulting from what you do personally in your day-to-day work and responsibilities.`;
+      return `From where you sit—personally—you sense strain in ${qualityName} resulting from what you do personally across your work, projects, duties, and responsibilities.`;
     }
     return `From where you sit—${vantage.phrase}—you sense strain in ${qualityName} resulting from what you do personally and what ${vantage.groupActor}.`;
   }
@@ -172,6 +187,12 @@
     }).sort((a, b) => b.strainIndex - a.strainIndex);
   }
 
+  function renderBeforeCheckIn() {
+    const panel = document.getElementById("before-checkin-panel");
+    if (!panel) return;
+    panel.hidden = Boolean(state.beforeCheckInDismissed);
+  }
+
   function renderTabs() {
     const tabsEl = document.getElementById("quality-tabs");
     if (!tabsEl) return;
@@ -184,6 +205,7 @@
       const doneMark = state.completedQualities.includes(q.id) ? " ✓" : "";
       btn.textContent = `${q.name}${doneMark}`;
       btn.addEventListener("click", () => {
+        state.beforeCheckInDismissed = true;
         state.activeQualityIndex = idx;
         saveState();
         renderAll();
@@ -215,7 +237,7 @@
           .join("");
         return `
           <div class="vantage-row">
-            <span class="vantage-label">From where you sit—${v.phrase}—how steady is ${q.name} across your work, projects, and duties?</span>
+            <span class="vantage-label">From where you sit—${v.phrase}—how steady is ${q.name} across your work, projects, duties, and responsibilities?</span>
             <div class="scale-options">${buttons}</div>
           </div>
         `;
@@ -224,6 +246,7 @@
 
     panelEl.querySelectorAll(".scale-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
+        state.beforeCheckInDismissed = true;
         const vantageKey = btn.getAttribute("data-vantage");
         const val = Number(btn.getAttribute("data-val"));
         state.ratings[q.id][vantageKey] = val;
@@ -238,8 +261,8 @@
     if (cueEl) {
       const isConfirmed = state.completedQualities.includes(q.id);
       cueEl.textContent = isConfirmed
-        ? `${q.name} ratings recorded for this check-in. Use Previous Quality or Next Quality below to continue.`
-        : `Select a rating (1–6) for each vantage point in ${q.name}, then use Previous Quality or Next Quality below.`;
+        ? `${q.name} ratings saved for this check-in. Use Previous Quality or Next Quality below to continue.`
+        : `Choose a rating (1–6) for each vantage point in ${q.name}, then use Previous Quality or Next Quality below.`;
     }
   }
 
@@ -297,8 +320,8 @@
     const secondary = ranked[1];
 
     const overviewCard = {
-      title: "Where Strain Shows Up Across Your Check-In",
-      body: `Across your work, projects, and responsibilities, ${primary.quality.name.toLowerCase()} shows the highest weight-adjusted strain right now. ${formatStrainStatement(primary.lowestVantage, primary.quality.name)}`,
+      title: "What You're Observing Across Your Check-In",
+      body: `Across your work, projects, duties, and responsibilities, ${primary.quality.name} currently shows the strongest alignment strain. ${formatStrainStatement(primary.lowestVantage, primary.quality.name)}`,
       habitTitle: null,
       habitText: null
     };
@@ -319,7 +342,7 @@
 
     const nextStepCard = {
       title: "Next Step: One Small Two-Week Test",
-      body: `Pick one recurring piece of work, project, or responsibility and test ${primary.quality.habitTitle.toLowerCase()} for two weeks. Keep what helps everyday duties feel clearer and steadier; set aside anything that adds extra steps without helping the work.`,
+      body: `Choose one recurring part of your work, projects, duties, or responsibilities and try ${primary.quality.habitTitle.toLowerCase()} for two weeks. Keep what makes everyday duties feel clearer and steadier, and drop anything that only adds extra steps.`,
       habitTitle: null,
       habitText: null
     };
@@ -341,7 +364,7 @@
     });
 
     lines.push("");
-    lines.push("Vantage Check Across All Qualities");
+    lines.push("Observer Vantage Check Across Qualities");
     QUALITIES.forEach((q) => {
       const lowest = getLowestVantageForQuality(q.id);
       lines.push(`- ${q.name}: ${formatStrainStatement(lowest.vantage, q.name)}`);
@@ -428,8 +451,17 @@
 
   function syncViewMode() {
     const toggleBtn = document.getElementById("btn-toggle-app-shell");
+    const shellEl = document.getElementById("app-shell");
+    const headerEl = document.getElementById("app-header");
     const isCompact = Boolean(state.compactView);
+
     document.body.classList.toggle("is-compact", isCompact);
+    if (shellEl) {
+      shellEl.classList.toggle("is-compact", isCompact);
+    }
+    if (headerEl) {
+      headerEl.classList.toggle("is-compact", isCompact);
+    }
     if (toggleBtn) {
       toggleBtn.textContent = isCompact ? "Full View" : "Compact View";
       toggleBtn.setAttribute("aria-pressed", String(isCompact));
@@ -438,6 +470,7 @@
 
   function renderAll() {
     syncViewMode();
+    renderBeforeCheckIn();
     renderTabs();
     renderActiveQuality();
     renderPentad();
@@ -445,6 +478,15 @@
   }
 
   function bindEvents() {
+    const beginBtn = document.getElementById("btn-begin-checkin");
+    if (beginBtn) {
+      beginBtn.addEventListener("click", () => {
+        state.beforeCheckInDismissed = true;
+        saveState();
+        renderBeforeCheckIn();
+      });
+    }
+
     const toggleBtn = document.getElementById("btn-toggle-app-shell");
     if (toggleBtn) {
       toggleBtn.addEventListener("click", () => {
@@ -457,6 +499,7 @@
     const prevBtn = document.getElementById("btn-prev-quality");
     if (prevBtn) {
       prevBtn.addEventListener("click", () => {
+        state.beforeCheckInDismissed = true;
         state.activeQualityIndex = (state.activeQualityIndex - 1 + QUALITIES.length) % QUALITIES.length;
         saveState();
         renderAll();
@@ -466,6 +509,7 @@
     const nextBtn = document.getElementById("btn-next-quality");
     if (nextBtn) {
       nextBtn.addEventListener("click", () => {
+        state.beforeCheckInDismissed = true;
         state.activeQualityIndex = (state.activeQualityIndex + 1) % QUALITIES.length;
         saveState();
         renderAll();
