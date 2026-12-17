@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body class="min-h-screen flex flex-col">
+
   <!-- Top Header Bar -->
   <header id="app-header" class="bg-white border-b border-[#e2e0d8] sticky top-0 z-30 no-print">
     <div id="app-header-main" class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
@@ -27,13 +28,14 @@
           (pronounced “Chi”) — <h1 class="inline font-bold text-[#111315]">Check-In</h1><span id="app-header-tagline"> for seeing whether stated values match how work gets done day to day.</span>
         </span>
       </a>
+
       <!-- Action Toolbar -->
       <div class="flex flex-wrap items-center gap-2">
         <a
           href="./index.html"
           class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#111315] bg-[#f8f7f4] hover:bg-[#efede6] border border-[#e2e0d8] transition"
         >
-          ← Home
+          ← About CH²E²
         </a>
         <button
           id="btn-reset"
@@ -70,10 +72,11 @@
           aria-controls="app-header-progress-wrap app-footer"
           class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#111315] bg-[#f8f7f4] hover:bg-[#efede6] border border-[#d4d1c7] transition cursor-pointer shrink-0 whitespace-nowrap"
         >
-          Collapse Shell
+          Compact View
         </button>
       </div>
     </div>
+
     <!-- Step Progress Bar -->
     <div id="app-header-progress-strip" class="bg-[#faf9f6] border-t border-[#eceae2]">
       <div id="app-header-progress-wrap" class="max-w-4xl mx-auto px-4 sm:px-6 py-2 grid grid-cols-4 gap-1.5 transition-all">
@@ -81,21 +84,7 @@
       </div>
     </div>
   </header>
-  <!-- Floating Mobile/Compact Expand Shell Control (shown when shell is collapsed) -->
-  <div
-    id="app-collapsed-shell-bar"
-    class="hidden fixed bottom-4 left-4 z-40 no-print"
-  >
-    <button
-      id="btn-expand-app-shell-floating"
-      type="button"
-      aria-expanded="false"
-      class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold text-white bg-[#111315] hover:bg-[#2a2e33] border border-white/15 shadow-lg transition cursor-pointer"
-    >
-      <span>Expand Shell</span>
-      <span aria-hidden="true">↑</span>
-    </button>
-  </div>
+
   <!-- Toast Notification Banner -->
   <div
     id="toast-banner"
@@ -103,11 +92,13 @@
     aria-live="polite"
     class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 hidden bg-[#111315] text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-white/10 max-w-md"
   ></div>
+
   <!-- Print-Only Header -->
   <div class="hidden print-only max-w-4xl mx-auto px-6 pt-6 pb-2 border-b border-gray-300">
     <h1 class="text-2xl font-extrabold">CH²E² (pronounced “Chi”) Check-In Report</h1>
     <p class="text-xs text-gray-600 mt-1" id="print-timestamp"></p>
   </div>
+
   <!-- Print / Save PDF Preview Modal -->
   <div
     id="pdf-preview-modal"
@@ -143,9 +134,11 @@
           </button>
         </div>
       </div>
+
       <div id="pdf-modal-body" class="p-5 sm:p-7 space-y-5 max-h-[75vh] overflow-y-auto text-sm text-[#111315]">
         <!-- Populated dynamically when opened -->
       </div>
+
       <div class="px-5 sm:px-7 py-3.5 bg-[#faf9f6] border-t border-[#e2e0d8] flex flex-wrap items-center justify-between gap-2 text-xs text-[#4a4f57]">
         <span>Tip: On GitHub Pages or a full browser tab, <strong>Print / Save as PDF</strong> opens your system print/PDF save dialog. In embedded previews, you can review or download Word (.rtf) anytime.</span>
         <button
@@ -158,8 +151,10 @@
       </div>
     </div>
   </div>
+
   <!-- Main Wizard Container -->
   <main id="top" class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 min-w-0">
+
     <!-- STAGE 0: WELCOME / START HERE -->
     <section id="stage-welcome" class="bg-white border border-[#e2e0d8] rounded-3xl p-6 sm:p-9 shadow-sm space-y-6 no-print">
       <div class="space-y-3">
@@ -176,6 +171,7 @@
           <strong class="text-[#111315]">What CH²E² measures:</strong> Five everyday qualities of strong working relationships—<strong>Cooperation</strong>, <strong>Honour</strong>, <strong>Harmony</strong>, <strong>Endurance</strong>, and <strong>Enthusiasm</strong>. This is a practical check-in from your seat, not a blame game or a personal scorecard.
         </p>
       </div>
+
       <!-- What to Expect (Light, Compact 3-Step Strip) -->
       <div class="border-t border-[#e2e0d8] pt-4">
         <div class="flex items-center justify-between gap-2 mb-2.5">
@@ -207,6 +203,7 @@
           </div>
         </div>
       </div>
+
       <!-- Optional Context Input -->
       <div class="bg-[#f8f7f4] border border-[#e2e0d8] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -224,6 +221,7 @@
           class="w-full sm:w-72 px-3.5 py-2.5 text-sm bg-white border border-[#d4d1c7] rounded-xl focus:outline-none focus:border-[#111315] transition"
         />
       </div>
+
       <div class="pt-2 flex items-center justify-end">
         <button
           id="btn-start-checkin"
@@ -234,7 +232,8 @@
         </button>
       </div>
     </section>
-    <!-- STAGE 1: STEP 1 — SELECT YOUR LENSES -->
+
+    <!-- STAGE 1: STEP 1 — SELECT YOUR VIEWPOINTS -->
     <section id="stage-lenses" class="hidden bg-white border border-[#e2e0d8] rounded-3xl p-6 sm:p-8 shadow-sm space-y-6 no-print">
       <div>
         <span class="text-xs font-bold uppercase tracking-wider text-[#4a4f57]">
@@ -247,6 +246,7 @@
           Tap one, several, or all of the viewpoints below. You will rate the same five qualities across each perspective you choose—framed for how work is experienced—so you can see where expectations and daily reality line up or pull apart.
         </p>
       </div>
+
       <div class="flex flex-wrap items-center gap-2">
         <button
           id="btn-select-all-lenses"
@@ -263,9 +263,11 @@
           Just You vs. Organization
         </button>
       </div>
+
       <div id="step1-lens-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <!-- Populated by JS -->
       </div>
+
       <div class="pt-4 border-t border-[#e2e0d8] flex items-center justify-between gap-3">
         <button
           id="btn-back-to-welcome"
@@ -283,6 +285,7 @@
         </button>
       </div>
     </section>
+
     <!-- STAGE 2: STEP 2 — RATE THE 5 QUALITIES -->
     <section id="stage-factors" class="hidden space-y-5 no-print">
       <div class="bg-white border border-[#e2e0d8] rounded-2xl p-4 sm:p-5 shadow-sm">
@@ -296,10 +299,12 @@
             </p>
           </div>
         </div>
+
         <div class="mt-4 grid grid-cols-5 gap-1.5" id="factor-tabs" role="tablist" aria-label="CH2E2 Qualities">
           <!-- Populated by JS -->
         </div>
       </div>
+
       <div id="active-factor-card" class="bg-white border border-[#e2e0d8] rounded-3xl p-5 sm:p-7 shadow-sm space-y-5">
         <div class="pb-4 border-b border-[#e2e0d8]">
           <div class="flex flex-wrap items-center gap-2">
@@ -317,9 +322,10 @@
             Cooperation (C)
           </h2>
           <p id="factor-subtitle" class="text-sm text-[#4a4f57] mt-1 leading-relaxed">
-            Helping each other solve problems rather than passing delays or extra work onto the next person.
+            Sharing the work and coordinating steps cleanly rather than passing delays or extra duties along.
           </p>
         </div>
+
         <div class="bg-[#f8f7f4] border border-[#e2e0d8] rounded-xl p-3">
           <div class="flex flex-wrap items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#4a4f57] mb-2 gap-1">
             <span>How to Score (1 to 5)</span>
@@ -348,13 +354,16 @@
             </div>
           </div>
         </div>
+
         <div id="perspectives-container" class="space-y-4">
           <!-- Populated by JS -->
         </div>
+
         <div class="pt-4 border-t border-[#e2e0d8] space-y-3">
           <div id="quality-step-cue" class="text-xs font-medium text-[#15803d] bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl px-3 py-2">
             Quality 1 of 5 · Rate each selected viewpoint below, then tap Next Quality.
           </div>
+
           <div class="flex items-center justify-between gap-3">
             <button
               id="btn-prev-factor"
@@ -363,6 +372,7 @@
             >
               ← Previous
             </button>
+
             <button
               id="btn-next-factor"
               type="button"
@@ -374,6 +384,7 @@
         </div>
       </div>
     </section>
+
     <!-- STAGE 2.5: ALL 5 QUALITIES COMPLETE -->
     <section id="stage-generating" class="hidden bg-white border border-[#e2e0d8] rounded-3xl p-8 sm:p-12 shadow-sm text-center space-y-5 no-print">
       <div class="w-16 h-16 mx-auto rounded-full bg-[#15803d] text-white flex items-center justify-center font-extrabold text-xl shadow-sm">
@@ -390,6 +401,7 @@
           You have rated Cooperation, Honour, Harmony, Endurance, and Enthusiasm across your selected viewpoints. Ready to see where expectations and daily work line up or pull apart?
         </p>
       </div>
+
       <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
         <button
           id="btn-back-to-last-factor"
@@ -407,6 +419,7 @@
         </button>
       </div>
     </section>
+
     <!-- STAGE 3: STEP 3 — RESULTS -->
     <section id="stage-results" class="hidden space-y-6 min-w-0">
       <div class="bg-white border border-[#e2e0d8] rounded-3xl p-5 sm:p-7 shadow-sm print-card">
@@ -439,6 +452,7 @@
             </button>
           </div>
         </div>
+
         <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="bg-[#f8f7f4] border border-[#e2e0d8] rounded-2xl p-3.5">
             <div class="text-[11px] font-bold uppercase tracking-wider text-[#4a4f57]">CH²E² Score</div>
@@ -463,6 +477,7 @@
           </div>
         </div>
       </div>
+
       <!-- PRIMARY FRAME / CARD: MAP <-> NUMBERS FLIP + PIN CONTROL -->
       <div id="pentad-map-card" class="bg-white border border-[#e2e0d8] rounded-3xl p-5 sm:p-7 shadow-sm print-card min-w-0">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#e2e0d8]">
@@ -474,6 +489,7 @@
               Gaps show friction; overlaps show alignment. Toggle layers below or switch to the numbers table.
             </p>
           </div>
+
           <div class="flex flex-wrap items-center gap-2 no-print shrink-0">
             <button
               id="btn-flip-view"
@@ -487,6 +503,7 @@
                 Show
               </span>
             </button>
+
             <button
               id="btn-pin-table"
               type="button"
@@ -501,6 +518,7 @@
             </button>
           </div>
         </div>
+
         <div
           id="pin-notice-banner"
           role="status"
@@ -517,6 +535,7 @@
             Unpin
           </button>
         </div>
+
         <div class="mt-4 no-print">
           <div class="text-[11px] font-bold uppercase tracking-wider text-[#4a4f57] mb-2">
             Tap a Viewpoint to Show or Hide Its Layer:
@@ -525,6 +544,7 @@
             <!-- Populated by JS -->
           </div>
         </div>
+
         <!-- FRAME CONTENT: MAP VIEW -->
         <div id="frame-map-view" class="mt-4 min-w-0 print-show-both">
           <div id="pentad-map-frame" class="w-full min-w-0 flex items-center justify-center bg-[#faf9f6] border border-[#eceae2] rounded-2xl p-6 overflow-visible">
@@ -539,6 +559,7 @@
             </svg>
           </div>
         </div>
+
         <!-- FRAME CONTENT: NUMBERS TABLE VIEW -->
         <div id="frame-table-view" class="hidden mt-4 pt-4 border-t border-[#e2e0d8] min-w-0 print-show-both">
           <div class="flex items-center justify-between gap-2 mb-2.5">
@@ -562,6 +583,7 @@
             </table>
           </div>
         </div>
+
         <div id="numbers-accordion-bar" class="mt-4 pt-3 border-t border-[#eceae2] flex items-center justify-between gap-2 no-print">
           <button
             id="btn-accordion-toggle"
@@ -576,6 +598,7 @@
           </span>
         </div>
       </div>
+
       <!-- PLAIN-LANGUAGE CHECK-IN REVIEW & NEXT STEPS -->
       <div class="bg-white border border-[#e2e0d8] rounded-3xl p-5 sm:p-7 shadow-sm print-card space-y-4">
         <div>
@@ -589,9 +612,11 @@
             Plain-language takeaways on where you are aligned, where friction lives, and one practical fix to test.
           </p>
         </div>
+
         <div id="insights-container" class="space-y-3 text-xs sm:text-sm text-[#111315] leading-relaxed">
           <!-- Populated dynamically by JS -->
         </div>
+
         <div class="pt-4 border-t border-[#e2e0d8] flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
           <div>
             <div class="text-xs font-bold text-[#111315]">Save or Share Your Check-In</div>
@@ -624,13 +649,15 @@
       </div>
     </section>
   </main>
+
   <!-- Footer -->
   <footer id="app-footer" class="border-t border-[#e2e0d8] bg-white mt-auto no-print">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#4a4f57]">
       <p>CH²E² (pronounced “Chi”) · Check whether stated values match how work gets done day to day</p>
-      <a href="./index.html" class="font-semibold text-[#111315] hover:underline">← Back to Overview</a>
+      <a href="./index.html" class="font-semibold text-[#111315] hover:underline">← About CH²E²</a>
     </div>
   </footer>
+
   <!-- Application Logic -->
   <script src="./js/app.js"></script>
 </body>
